@@ -1,0 +1,63 @@
+---
+interface Props {
+  text: string;
+  href?: string;
+  target?: '_self' | '_blank';
+  variant?: 'primary' | 'secondary' | 'outline' | 'warning' | 'coral' | 'sand';
+  size?: 'sm' | 'md' | 'lg';
+  block?: boolean;
+  ariaLabel?: string;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  download?: boolean | string;
+  loading?: boolean;
+  class?: string;
+}
+
+const {
+  text, href, target = '_self', variant = 'primary', size = 'md', block = false,
+  ariaLabel = text, download = false, type, disabled = false, loading = false,
+  class: extraClass = '',
+} = Astro.props;
+
+const variants = {
+  primary: 'bg-[#141413] text-[#faf9f5] hover:bg-[#3d3d3a]',
+  secondary: 'bg-[#e8e6dc] text-[#3d3d3a] hover:bg-[#d1cfc5]',
+  outline: 'bg-transparent text-[#141413] border border-[#141413] hover:bg-[#f0eee6]',
+  warning: 'bg-[#141413] text-[#faf9f5] hover:bg-[#3d3d3a]',
+  coral: 'bg-[#d97757] text-[#faf9f5] hover:bg-[#c6613f]',
+  sand: 'bg-[#e8e6dc] text-[#3d3d3a] hover:bg-[#d1cfc5]',
+};
+
+const sizes = {
+  sm: 'px-4 py-2 text-sm rounded-lg min-h-[40px]',
+  md: 'px-6 py-3.5 text-base font-medium rounded-lg min-h-[48px]',
+  lg: 'px-6 py-3.5 text-base font-medium rounded-lg min-h-[52px]',
+};
+
+const width = block ? 'w-full' : '';
+const disabledClasses = disabled ? 'opacity-50 cursor-not-allowed pointer-events-none' : '';
+
+const Element = href ? 'a' : 'button';
+const displayText = loading ? '...' : text;
+---
+
+<Element
+  href={href}
+  target={href ? target : undefined}
+  download={href ? download || undefined : undefined}
+  aria-label={ariaLabel}
+  rel={href && target === '_blank' ? 'noopener noreferrer' : undefined}
+  type={!href ? type || 'button' : undefined}
+  disabled={!href ? disabled || loading : undefined}
+  class:list={[
+    'btn group inline-flex items-center justify-center font-sans cursor-pointer select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c6613f]',
+    `btn--${variant}`, variants[variant], sizes[size], width, extraClass, disabledClasses,
+  ]}
+>
+  <span class="flex items-center gap-2">
+    <slot name="icon-left" />
+    <span>{displayText}</span>
+    <slot name="icon-right" />
+  </span>
+</Element>

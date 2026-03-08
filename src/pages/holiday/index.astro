@@ -1,0 +1,34 @@
+---
+import Layout from '@layouts/Layout.astro';
+import PageHeader from '@components/layout/PageHeader.astro';
+import ContentList from '@components/content/ContentList.astro';
+import CtaRoom from '@components/layout/CtaRoom.astro';
+import { getHolidayGroups } from '@features/holiday/services/holiday';
+
+const { upcoming, past } = await getHolidayGroups();
+---
+
+<Layout title="Reisen - Alexander Bridge" description="Entdecken Sie unsere geplanten Bridge-Reisen">
+    <PageHeader
+    title="Reisen"
+    description="Entdecken Sie unsere geplanten Bridge-Reisen"
+  />
+  <div class="mt-12">
+    <ContentList items={upcoming} imagePosition="left" />
+  </div>
+  {past.length > 0 &&
+  <div class="mt-20 md:mt-28 border-t border-[var(--line)] pt-16 md:pt-20">
+    <PageHeader title="Vergangene Reisen" description="Ein Rückblick auf vergangene Bridge-Reisen" as="h2" />
+    <div class="mt-8"><ContentList items={past} imagePosition="left" /></div>
+  </div>}
+
+  <CtaRoom
+    eyebrow="Bridge-Reisen"
+    title="Lernen, wo andere Urlaub machen."
+    text="Bridge-Reisen mit Unterricht, Begleitung und Gesellschaft — von Lübeck bis Travemünde."
+    primaryText="Alle Reisen ansehen"
+    primaryHref="/holiday"
+    secondaryText="Kurse entdecken"
+    secondaryHref="/calendar/online"
+  />
+</Layout>

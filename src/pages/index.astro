@@ -1,0 +1,119 @@
+---
+import squareImage from '@assets/alex/square.webp';
+import Button from '@components/ui/Button.astro';
+import Card from '@components/ui/Card.astro';
+import CtaRoom from '@components/layout/CtaRoom.astro';
+import { getSortedBlogPosts } from '@features/blog/services/blog';
+import { getHolidayGroups } from '@features/holiday/services/holiday';
+import Hero from '@features/home/components/Hero.astro';
+import Layout from '@layouts/Layout.astro';
+import { ErrorHandler } from '@lib/error-handler';
+import { getBodyExcerpt, getBodyImages } from '@lib/content';
+import { Image } from 'astro:assets';
+import { type CollectionEntry } from 'astro:content';
+
+let blogPosts: CollectionEntry<'blog'>[] = [];
+let upcomingHolidays: CollectionEntry<'holiday'>[] = [];
+try {
+  blogPosts = await getSortedBlogPosts();
+  const groups = await getHolidayGroups();
+  upcomingHolidays = groups.upcoming.slice(0, 1);
+} catch (error) {
+  ErrorHandler.logError(error, 'Homepage Collections Loading');
+}
+const recentPosts = blogPosts.slice(0, 1);
+---
+
+<Layout title="Bridge mit Alexander" isHome>
+  <Hero />
+
+  <section id="why" class="home-section" aria-labelledby="why-title">
+    <div class="home-section__heading">
+      <p class="home-eyebrow home-eyebrow--purple">Ein Spiel fürs Leben</p>
+      <h2 id="why-title">Der perfekte Start in dein neues Hobby</h2>
+      <p>Gehirnjogging, Nervenkitzel und tolle Gesellschaft – Bridge verbindet alles.</p>
+    </div>
+    <div class="home-benefits">
+      <article class="home-benefit home-benefit--feature home-benefit--blue reveal">
+        <span class="home-icon home-icon--blue" aria-hidden="true"><span class="material-symbols-outlined">playing_cards</span></span>
+        <h3>Spielend leicht lernen</h3>
+        <p>Vergiss trockene Theorie. Von der ersten Stunde an spielst du mit echten Karten und lernst Schritt für Schritt.</p>
+        <span class="home-note">Direkter Einstieg ins Spiel</span>
+      </article>
+      <article class="home-benefit reveal">
+        <span class="home-icon home-icon--purple" aria-hidden="true"><span class="material-symbols-outlined">school</span></span>
+        <h3>Keine Vorkenntnisse nötig</h3>
+        <p>Wir erklären Regeln und Taktiken verständlich – ganz in deinem Tempo.</p>
+      </article>
+      <article class="home-benefit reveal">
+        <span class="home-icon home-icon--blue" aria-hidden="true"><span class="material-symbols-outlined">groups</span></span>
+        <h3>Gemeinsam statt einsam</h3>
+        <p>Bridge ist ein Partnerspiel. In lockeren Kursen lernst du neue Menschen kennen.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="about" class="home-section home-about" aria-labelledby="about-title">
+    <div class="home-about__portrait">
+      <Image src={squareImage} alt="Alexander Smirnov, Bridge-Großmeister und Coach" class="home-about__image" width={640} height={640} />
+    </div>
+    <div class="home-about__copy">
+      <p class="home-eyebrow home-eyebrow--purple">Großmeister & Coach</p>
+      <h2 id="about-title">Alexander Smirnov</h2>
+      <p class="home-about__lead">Dein Begleiter vom ersten Stich bis zum ersten Turnier.</p>
+      <p>Bridge ist meine Leidenschaft. Seit über 30 Jahren zeige ich Menschen, wie faszinierend dieses Spiel ist. Ich erkläre komplexe Regeln einfach, damit du schnell Freude am Spiel findest.</p>
+      <div class="home-offerings">
+        <div class="home-offering--blue">
+          <h3><span class="material-symbols-outlined" aria-hidden="true">school</span> Unterricht</h3>
+          <ul>
+            <li>Bridgeunterricht für alle Spielstufen</li>
+            <li>Einführungskurse & Schulungsreihen</li>
+            <li>Turniertraining nach DBV-Standards</li>
+          </ul>
+        </div>
+        <div class="home-offering--purple">
+          <h3><span class="material-symbols-outlined" aria-hidden="true">psychology</span> Coaching</h3>
+          <ul>
+            <li>Coaching für ambitionierte Spieler</li>
+            <li>Organisation von Bridge-Reisen</li>
+            <li>Entwicklung von Lehrmaterialien</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {upcomingHolidays.length > 0 && (
+    <section id="reisen" class="home-section" aria-labelledby="trips-title">
+      <div class="home-section__heading">
+        <p class="home-eyebrow">Lernen und unterwegs sein</p>
+        <h2 id="trips-title">Kommende Reisen</h2>
+        <p>Entdecke unsere nächsten Bridge-Reisen.</p>
+      </div>
+      <div class="home-feature-list">
+        {upcomingHolidays.map((holiday) => (
+          <Card title={holiday.data.title} images={getBodyImages(holiday.body)} href={`/holiday/${holiday.id}`} date={holiday.data.time} description={getBodyExcerpt(holiday.body)} imagePosition="left" />
+        ))}
+      </div>
+      <div class="home-section__action"><Button text="Alle Reisen entdecken" href="/holiday" variant="primary" size="lg" /></div>
+    </section>
+  )}
+
+  {recentPosts.length > 0 && (
+    <section id="blog" class="home-section" aria-labelledby="blog-title">
+      <div class="home-section__heading">
+        <p class="home-eyebrow home-eyebrow--purple">Aus dem Blog</p>
+        <h2 id="blog-title">Neuester Beitrag</h2>
+        <p>Aktuelle Bridge-Neuigkeiten und Tipps.</p>
+      </div>
+      <div class="home-feature-list">
+        {recentPosts.map((post) => (
+          <Card title={post.data.title} href={`/blog/${post.id}`} date={post.data.time} images={getBodyImages(post.body)} description={getBodyExcerpt(post.body)} imagePosition="left" />
+        ))}
+      </div>
+      <div class="home-section__action"><Button text="Alle Beiträge lesen" href="/blog" variant="outline" size="lg" /></div>
+    </section>
+  )}
+
+  <CtaRoom />
+</Layout>

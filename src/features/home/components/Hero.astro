@@ -1,0 +1,41 @@
+---
+import Button from '@components/ui/Button.astro';
+import { Image } from 'astro:assets';
+import grandmaImage from '../../../assets/grandma_playing_bridge_online.webp';
+---
+
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="home-hero__copy">
+    <p class="home-eyebrow">
+      Bridge für alle Spielstufen
+    </p>
+    <h1 id="home-title" data-animate-words>
+      Bridge lernen. Gemeinsam erleben.
+    </h1>
+    <p class="home-hero__intro">
+      Entdecke das spannendste Kartenspiel der Welt. Lerne Bridge von Grund auf
+      – mit viel Spaß, in deinem Tempo und ganz ohne Druck.
+    </p>
+    <div class="home-hero__actions">
+      <Button
+        text="Kurse entdecken"
+        href="/calendar/online"
+        variant="primary"
+        size="lg"
+      />
+      <Button text="Über Alexander" href="#about" variant="sand" size="lg" />
+    </div>
+  </div>
+  <figure class="home-hero__visual reveal">
+    <Image
+      src={grandmaImage}
+      alt="Eine ältere Frau sitzt lächelnd an ihrem Laptop"
+      class="home-hero__image"
+      width={1600}
+      height={900}
+      loading="eager"
+      fetchpriority="high"
+    />
+  </figure>
+</section>
+

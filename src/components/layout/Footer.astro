@@ -1,0 +1,88 @@
+---
+import Button from '../ui/Button.astro';
+
+const year = new Date().getFullYear();
+const emailHref = 'mailto:alexis-bridge@gmx.de';
+const whatsappHref = 'https://wa.me/+491794880345';
+
+const { class: extraClass = '' } = Astro.props;
+---
+
+<footer class={`site-footer ${extraClass}`}>
+  <div class="site-footer__grid">
+    <div class="site-footer__identity">
+      <span class="site-footer__kicker">Bridge-Unterricht · Lübeck & Online</span>
+      <span class="site-footer__brand">Bridge mit Alexander</span>
+      <p>Professioneller Bridge-Unterricht & Reisen</p>
+      <div class="site-footer__actions">
+        <Button text="E-Mail" href={emailHref} variant="primary" size="sm" />
+        <Button text="WhatsApp" href={whatsappHref} variant="sand" size="sm" />
+      </div>
+    </div>
+
+    <nav class="site-footer__groups" aria-label="Fußnavigation">
+      <div class="site-footer__group">
+        <p class="site-footer__group-title">Lernen</p>
+        <ul>
+          <li><a href="/calendar/online">Kurse</a></li>
+          <li><a href="/quiz">Quiz</a></li>
+          <li><a href="/file">Unterlagen</a></li>
+          <li><a href="/blog">Blog</a></li>
+        </ul>
+      </div>
+      <div class="site-footer__group">
+        <p class="site-footer__group-title">Reisen</p>
+        <ul>
+          <li><a href="/holiday">Alle Reisen</a></li>
+        </ul>
+      </div>
+      <div class="site-footer__group">
+        <p class="site-footer__group-title">Alexander</p>
+        <ul>
+          <li><a href="/#about">Über Alexander</a></li>
+          <li><a href="/blog">Aus dem Blog</a></li>
+        </ul>
+      </div>
+      <div class="site-footer__group">
+        <p class="site-footer__group-title">Kontakt</p>
+        <ul>
+          <li><a href={emailHref}>E-Mail</a></li>
+          <li><a href={whatsappHref}>WhatsApp</a></li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+
+  <div class="site-footer__bottom">
+    <p class="site-footer__copyright">
+      © {year} Bridge mit Alexander. Alle Rechte vorbehalten.
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { margin-top: 0; padding: 6rem 2rem 3rem; border-top: 1px solid var(--line); background: var(--page); }
+  .site-footer__grid { width: min(100%, 89.5rem); margin: 0 auto; display: grid; grid-template-columns: 1.2fr 2fr; gap: clamp(32px, 5vw, 80px); }
+  .site-footer__identity { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+  .site-footer__kicker { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-ink); }
+  .site-footer__brand { color: var(--ink); font-family: var(--font-display); font-size: 21px; font-weight: 600; }
+  .site-footer__identity > p { margin: 4px 0 0; color: var(--body-ink); font-family: var(--font-serif); font-size: 15px; line-height: 1.4; }
+  .site-footer__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .site-footer__groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  .site-footer__group-title { margin: 0 0 12px; color: var(--muted-ink); font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+  .site-footer__group ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .site-footer__group a { color: var(--body-ink); font-family: var(--font-sans); font-size: 15px; }
+  .site-footer__group a:hover { color: var(--ink); }
+  .site-footer__bottom { width: min(100%, 89.5rem); margin: 48px auto 0; padding-top: 24px; border-top: 1px solid var(--line); }
+  .site-footer__copyright { margin: 0; color: var(--muted-ink); font-family: var(--font-sans); font-size: 12px; }
+  @media (max-width: 1023px) {
+    .site-footer { padding-block: 40px; }
+    .site-footer__grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .site-footer__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 480px) {
+    .site-footer { padding: 32px 20px; }
+    .site-footer__groups { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .site-footer__actions :global(.btn) { width: 100%; }
+  }
+</style>

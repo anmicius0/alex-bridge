@@ -1,0 +1,65 @@
+export interface AppError extends Error {
+  status?: number;
+  context?: string;
+  timestamp?: Date;
+}
+
+
+export class ErrorHandler {
+  static logError(error: unknown, context?: string): void {
+    const appError = this.normalizeError(error, context);
+
+    const timestamp = appError.timestamp?.toISOString() ?? new Date().toISOString();
+    const level = appError.status && appError.status >= 500 ? 'error' : 'warn';
+
+    const structuredLog = {
+      message: appError.message,
+      stack: appError.stack,
+      context: appError.context,
+      timestamp,
+      status: appError.status,
+    };
+
+    switch (level) {
+      case 'error':
+        console.error(JSON.stringify(structuredLog));
+        break;
+      case 'warn':
+        console.warn(JSON.stringify(structuredLog));
+        break;
+      default:
+        console.error(JSON.stringify(structuredLog));
+    }
+  }
+
+  static normalizeError(error: unknown, context?: string): AppError {
+    if (error instanceof Error) {
+      const appError = error as AppError;
+      appError.context ??= context;
+      appError.timestamp ??= new Date();
+      return appError;
+    }
+
+    const err = new Error(String(error)) as AppError;
+    err.name = 'UnknownError';
+    err.context = context;
+    err.timestamp = new Date();
+    return err;
+  }
+
+  static async safeExecute<T>(
+    operation: () => T | Promise<T>,
+    config: { context?: string; shouldThrow?: boolean } = {}
+  ): Promise<{ success: boolean; data?: T; error?: AppError }> {
+    try {
+      const data = await operation();
+      return { success: true, data };
+    } catch (error) {
+      const appError = this.normalizeError(error, config.context);
+      this.logError(appError, config.context);
+      if (config.shouldThrow) throw appError;
+      return { success: false, error: appError };
+    }
+  }
+}
+

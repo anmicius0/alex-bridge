@@ -1,0 +1,213 @@
+---
+const { choices = [], explanation = '', nextQuestionUrl } = Astro.props;
+const LABELS = Array.from({ length: choices.length }, (_, i) =>
+  String.fromCharCode(65 + i)
+);
+---
+
+<quiz-question data-explanation={explanation} class="block mb-8">
+  <div class="mb-8 space-y-4">
+    {
+      choices.map((choice, index) => (
+        <button
+          data-choice-index={String(index)}
+          data-is-correct={choice.isCorrect ? '1' : '0'}
+          class="quiz-option w-full min-h-[72px] p-5 text-left bg-[var(--surface-raised)] border border-[var(--line)] rounded-lg transition-colors duration-200 flex items-center gap-4 hover:bg-[var(--surface-soft)] cursor-pointer disabled:cursor-default"
+        >
+          <span class="w-10 h-10 flex items-center justify-center rounded-lg bg-[var(--surface-sand)] text-[var(--ink)] text-sm font-bold shrink-0 label-badge transition-colors">
+            {LABELS[index]}
+          </span>
+          <div class="flex-1">
+            <p class="text-base font-medium text-[var(--ink)] leading-snug choice-text font-serif">
+              {choice.choiceText}
+            </p>
+          </div>
+          <div class="status-indicator hidden">
+            <span class="material-symbols-outlined font-black" />
+          </div>
+        </button>
+      ))
+    }
+  </div>
+
+  <div
+    data-feedback
+    class="hidden p-6 md:p-8 mb-8 border border-[var(--line)] rounded-2xl transform scale-95 opacity-0 transition-all duration-300 bg-[var(--surface-raised)]"
+  >
+    <div
+      data-result
+      class="mb-4 text-2xl font-semibold text-[var(--ink)] font-display"
+    >
+    </div>
+    <p
+      class="text-xs font-medium uppercase tracking-[0.08em] text-[var(--muted-ink)] mb-2 font-mono"
+    >
+      Analyse & Erläuterung
+    </p>
+    <p
+      class="text-base text-[var(--body-ink)] leading-[1.4]"
+      data-explanation
+    >
+    </p>
+  </div>
+
+  {
+    nextQuestionUrl && (
+      <div class="flex justify-end mt-8">
+        <a
+          href={nextQuestionUrl}
+          class="inline-flex items-center justify-center min-h-[48px] px-[24px] text-base font-medium text-[#faf9f5] rounded-lg bg-[#141413] hover:bg-[#3d3d3a] transition-colors duration-200"
+        >
+          Nächste Frage
+        </a>
+      </div>
+    )
+  }
+</quiz-question>
+
+
+<style>
+  /* The Real "Correct" Answer - Forest Green */
+  .reveal-correct {
+    border-color: var(--color-success) !important;
+    background-color: var(--surface) !important;
+    z-index: 10;
+  }
+  .reveal-correct .label-badge {
+    background-color: var(--color-success) !important;
+    color: white !important;
+    border-color: var(--color-success) !important;
+  }
+  .reveal-correct .choice-text {
+    color: var(--ink) !important;
+  }
+  .reveal-correct .status-indicator {
+    display: flex !important;
+    color: var(--color-success);
+  }
+  .reveal-correct .status-indicator span::before {
+    content: 'check_circle';
+  }
+
+  /* The selected Wrong Answer - Cozy Warm Coral */
+  .reveal-wrong {
+    border-color: var(--color-error) !important;
+    background-color: var(--color-error-bg) !important;
+    animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+  .quiz-option:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .reveal-wrong .label-badge {
+    background-color: var(--color-error) !important;
+    color: white !important;
+    border-color: var(--color-error) !important;
+  }
+  .reveal-wrong .status-indicator {
+    display: flex !important;
+    color: var(--color-error);
+  }
+  .reveal-wrong .status-indicator span::before {
+    content: 'cancel';
+  }
+
+  /* Other answers that weren't the right one and weren't picked */
+  .fade-out {
+    opacity: 0.4;
+    filter: grayscale(0.8);
+    transform: scale(0.99);
+  }
+
+  @keyframes shake {
+    10%,
+    90% {
+      transform: translate3d(-1px, 0, 0);
+    }
+    20%,
+    80% {
+      transform: translate3d(2px, 0, 0);
+    }
+    30%,
+    50%,
+    70% {
+      transform: translate3d(-4px, 0, 0);
+    }
+    40%,
+    60% {
+      transform: translate3d(4px, 0, 0);
+    }
+  }
+</style>
+
+<script>
+  class QuizQuestion extends HTMLElement {
+    connectedCallback() {
+      const buttons = Array.from(
+        this.querySelectorAll<HTMLButtonElement>('[data-choice-index]')
+      );
+      const feedback = this.querySelector<HTMLElement>('[data-feedback]');
+      const resultMsg = this.querySelector<HTMLElement>('[data-result]');
+      const expl = this.querySelector<HTMLElement>('[data-explanation]');
+      const explanation = this.dataset.explanation || '';
+      let answered = false;
+
+      const handleSelection = (selectedIndex: number) => {
+        if (answered) return;
+        answered = true;
+
+        const selectedBtn = buttons[selectedIndex];
+        if (!selectedBtn) return;
+
+        const isCorrectSelection = selectedBtn.dataset.isCorrect === '1';
+
+        buttons.forEach((btn, i) => {
+          btn.disabled = true;
+          const isThisBtnCorrect = btn.dataset.isCorrect === '1';
+
+          if (isThisBtnCorrect) {
+            // Highlight the correct answer no matter what
+            btn.classList.add('reveal-correct');
+          } else if (i === selectedIndex && !isCorrectSelection) {
+            // If user picked this and it's wrong, show error state
+            btn.classList.add('reveal-wrong');
+          } else {
+            // Everything else fades out
+            btn.classList.add('fade-out');
+          }
+        });
+
+        if (resultMsg) {
+          resultMsg.textContent = isCorrectSelection
+            ? 'Hervorragend!'
+            : 'Knapp daneben!';
+          
+          // Set explicit accessible classes based on correctness
+          if (isCorrectSelection) {
+            resultMsg.style.color = 'var(--color-success)';
+          } else {
+            resultMsg.style.color = 'var(--color-error)';
+          }
+        }
+
+        if (feedback) {
+          feedback.classList.remove('hidden');
+          feedback.style.borderColor = isCorrectSelection
+            ? 'var(--color-success)'
+            : 'var(--color-error)';
+          // Small delay for the animation to feel smoother
+          setTimeout(() => {
+            feedback.classList.add('scale-100', 'opacity-100');
+          }, 10);
+        }
+
+        if (expl) expl.textContent = explanation;
+      };
+
+      this.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(
+          '[data-choice-index]'
+        );
+        if (btn) handleSelection(Number(btn.dataset.choiceIndex));
+      });
+    }
+  }
+  customElements.define('quiz-question', QuizQuestion);
+</script>

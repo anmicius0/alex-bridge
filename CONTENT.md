@@ -1,0 +1,118 @@
+# Content guide (agent-managed)
+
+There is no CMS. All site content is Markdown files under `src/content/`.
+The AI agent creates and edits these files directly. The binding schema is
+`src/content.config.ts` (zod) — if this guide and the schema disagree, the
+schema wins. After any content change, run `bun run build`; it must pass.
+
+## Collections
+
+| Collection | Folder               | Filename pattern      | Renders at        |
+| ---------- | -------------------- | --------------------- | ----------------- |
+| blog       | `src/content/blog/`  | `<slug>.md`           | `/blog/<slug>`    |
+| holiday    | `src/content/holiday/` | `YYYY-MM-DD-<slug>.md` | `/holiday/<slug>` |
+| file       | `src/content/file/`  | `<slug>.md`           | files section     |
+| quiz       | `src/content/quiz/`  | `quiz-<n>.md`         | quiz section      |
+
+Slugs: lowercase, words separated by `-`, unicode allowed, accents cleaned
+(e.g. `reizung-bewertung-timmendorf`). Keep the holiday filename date and the
+frontmatter date in sync — past mismatches (e.g. Lissabon) were content bugs,
+not layout bugs.
+
+## Frontmatter per collection
+
+### blog
+
+```yaml
+---
+title: ALEXANDER GEWINNT DIE DEUTSCHE PAARMEISTERSCHAFT 2025 1BL
+time: 2025-10-29
+---
+```
+
+- `title`: string, required.
+- `time`: date or datetime, required (`YYYY-MM-DD` preferred; full
+  `YYYY-MM-DDTHH:mm:ss.SSSZ` also accepted). This is the date shown on the page.
+
+### holiday
+
+```yaml
+---
+title: Reizung & Bewertung Timmendorf | 27.02. - 01.03.26
+time: 2026-02-27
+---
+```
+
+- Same fields as blog. `time` is the trip/seminar start date and the source of
+  truth for badges and sorting — not the title text, not the filename.
+
+### file
+
+```yaml
+---
+title: Seminarunterlagen Reizung
+date: 2026-02-27
+description: Handout zum Seminar (optional)
+attachments:
+  - /downloads/reizung-handout.pdf
+---
+```
+
+- `title`: string, required. `date`: `YYYY-MM-DD`, required.
+- `description`: string, optional. `attachments`: list of URL paths, optional.
+- File entries are frontmatter-only; no body field.
+
+### quiz
+
+```yaml
+---
+title: Quiz vom 2026-06-01
+date: 2026-06-01
+choices:
+  - choiceText: 1SA
+    isCorrect: false
+  - choiceText: 2♦
+    isCorrect: true
+explanation: '2♦ zeigt mind. 4er Karo und 11+ FL. ...'
+---
+```
+
+- `title`: string, required (convention: `Quiz vom YYYY-MM-DD`).
+- `date`: `YYYY-MM-DD`, optional.
+- `choices`: minimum 2 entries; at least one must have `isCorrect: true`
+  (build fails otherwise: "Mindestens eine Antwort muss korrekt sein.").
+- `explanation`: string, required. Quote it when it contains `:` or spans lines.
+
+## Body formatting
+
+- Language: German. Frontmatter keys stay English.
+- Headings start at `###` (page title supplies `h1`); `####` for sub-sections.
+- Card suits use unicode symbols directly: ♠ ♥ ♦ ♣. Bid tables are Markdown
+  tables (`| Partner | Sie |`).
+- Images: store under `public/images/<collection>/<slug>/` (`.webp` preferred,
+  `.jpg` accepted), reference with absolute paths so they survive the build:
+  `![Alt text](/images/holiday/2026-02-27-reizung-bewertung-timmendorf/timmendorfer_strand.jpg)`
+- One image per paragraph break; images render full-width in page order.
+- Prices, schedules: Markdown tables with `:---` left-aligned columns and
+  `**bold**` totals. Emoji section markers (📅 📍 🎯) are established style in
+  holiday posts — keep them consistent when adding new ones.
+
+## Agent workflow
+
+1. Add or edit the `.md` file(s), plus images under `public/images/`.
+2. Run `bun run build` — must pass (schema violations fail here).
+3. Verify the affected route returns 200 from the dev server
+   (`http://localhost:4321`, not 127.0.0.1).
+4. New files are picked up automatically by the glob loader in
+   `src/lib/content-loader.ts` — no restart, no registry to update.
+
+## Roadmap: schedule list (FullCalendar retired)
+
+The FullCalendar/ICS calendar (`@fullcalendar/*`, `node-ical`, React,
+`src/features/calendar/`) was removed. The schedule now lives on the plain
+list page `src/pages/calendar/online.astro` (`/calendar/online`): entries go
+in the marked `SCHEDULE SLOT` array at the top of the file, each with an
+optional `href` to a detail sub-page under `src/pages/calendar/<slug>.astro`.
+The page shows an empty state until dates arrive. List styling follows the
+site's archive-row pattern (DESIGN.md) — no calendar widget, no client-side
+framework.
