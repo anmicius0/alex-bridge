@@ -1,42 +1,15 @@
 ---
-import { getAllBlogPosts, getSortedBlogPosts } from '@lib/collections';
-import { getAllHolidays } from '@lib/collections';
-import { getSortedQuizzes } from '@lib/collections';
+import { getSiteCollections, getSortedBlogPosts } from '@lib/collections';
 import QuizQuestion from '@features/quiz/components/QuizQuestion.astro';
 import DateDisplay from '@components/content/DateDisplay.astro';
 import Layout from '@layouts/Layout.astro';
-import { ErrorHandler } from '@lib/error-handler';
 import { render, type CollectionEntry } from 'astro:content';
 import { getEntryDate, getEntryImage, toCards } from '@lib/content';
 
 export async function getStaticPaths() {
-  const [blogResult, holidaysResult, quizzesResult] = await Promise.allSettled([
-    getAllBlogPosts(),
-    getAllHolidays(),
-    getSortedQuizzes(),
-  ]);
-
-  let blog: CollectionEntry<'blog'>[] = [];
-  let holidays: CollectionEntry<'holiday'>[] = [];
-  let quizzes: CollectionEntry<'quiz'>[] = [];
-
-  if (blogResult.status === 'fulfilled') {
-    blog = blogResult.value;
-  } else {
-    ErrorHandler.logError(blogResult.reason, 'slug/blog/getStaticPaths');
-  }
-
-  if (holidaysResult.status === 'fulfilled') {
-    holidays = holidaysResult.value;
-  } else {
-    ErrorHandler.logError(holidaysResult.reason, 'slug/holiday/getStaticPaths');
-  }
-
-  if (quizzesResult.status === 'fulfilled') {
-    quizzes = quizzesResult.value;
-  } else {
-    ErrorHandler.logError(quizzesResult.reason, 'slug/quiz/getStaticPaths');
-  }
+  // Each query collapses to empty behind the query module's seam,
+  // so no per-collection settled/logic lives in this caller.
+  const { blog, holidays, quizzes } = await getSiteCollections();
 
   const blogPaths = blog.map((entry) => ({
     params: { collection: 'blog', slug: entry.id },
@@ -81,16 +54,17 @@ const isBlog = collection === 'blog';
 
 let morePosts: CollectionEntry<'blog'>[] = [];
 if (isBlog) {
-  try {
-    morePosts = (await getSortedBlogPosts()).filter((post) => post.id !== id).slice(0, 3);
-  } catch (error) {
-    ErrorHandler.logError(error, 'slug/blog/morePosts');
-  }
+  morePosts = (await getSortedBlogPosts()).filter((post) => post.id !== id).slice(0, 3);
 }
 
 const articleDate = getEntryDate(entry);
 const relatedPosts =
-  isBlog && morePosts.length > 0 ? toCards(morePosts, (post) => `/blog/${post.id}`) : [];
+  isBlog && morePosts.length > 0
+    ? toCards(morePosts, (post) => `/blog/${post.id}`, {
+        includeImages: false,
+        includeAttachments: false,
+      })
+    : [];
 ---
 
 <Layout title={data.title} description={description} ogImage={ogImage} width="wide">

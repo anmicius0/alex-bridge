@@ -6,23 +6,14 @@ import PageHeader from '@components/layout/PageHeader.astro';
 import EntryList, {
   type EntryListItem,
 } from '@components/content/EntryList.astro';
-import { formatScheduleDate, schedule } from '@features/calendar/schedule';
+import { schedule, toScheduleItems } from '@features/calendar/schedule';
 import Layout from '@layouts/Layout.astro';
 
 const title = 'Kurse';
 const description =
   'Der aktuelle Kursplan für Bridge-Unterricht mit Alexander Smirnov — online und vor Ort.';
 
-const items: EntryListItem[] = schedule.map((entry) => ({
-  datetime: entry.time ? `${entry.date}T${entry.time}` : entry.date,
-  timeLabel: `${formatScheduleDate(entry.date)}${entry.time ? ` · ${entry.time} Uhr` : ''}`,
-  kicker:
-    entry.series !== undefined
-      ? `${entry.series}${entry.part ? ` · ${entry.part}` : ''}`
-      : undefined,
-  title: entry.title,
-  href: entry.href,
-}));
+const items: EntryListItem[] = toScheduleItems(schedule);
 ---
 
 <Layout

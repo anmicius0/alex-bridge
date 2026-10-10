@@ -40,6 +40,8 @@ export function splitWords(
   };
   root.querySelectorAll(wordSelector).forEach((el) => {
     if (!(el instanceof HTMLElement) || el.dataset.wordsSplit) return;
+    // Keep locality: only split plain-text headings, never destroy nested markup.
+    if (el.children.length > 0) return;
     el.dataset.wordsSplit = 'true';
     const text = el.textContent || '';
     el.textContent = '';
@@ -115,12 +117,15 @@ export function cleanupMotion(): void {
   revealObserver = undefined;
 }
 
-if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading')
-    document.addEventListener('DOMContentLoaded', () => initMotion(), {
-      once: true,
-    });
-  else initMotion();
+let motionLifecycleRegistered = false;
+
+/**
+ * Deep motion module: registers astro lifecycle once. Call explicitly
+ * from Layout; importing this module alone has no side effects.
+ */
+export function initMotionLifecycle(): void {
+  if (typeof document === 'undefined' || motionLifecycleRegistered) return;
+  motionLifecycleRegistered = true;
   document.addEventListener('astro:before-preparation', cleanupMotion);
   document.addEventListener('astro:after-swap', () => initMotion());
   document.addEventListener('astro:page-load', () => initMotion());

@@ -4,7 +4,11 @@ import { mkdtemp, mkdir, writeFile, unlink, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
-import { contentGlob } from '../src/lib/content-loader.ts';
+import {
+  contentGlob,
+  isMarkdownPath,
+  isWithinBase,
+} from '../src/lib/content-loader.ts';
 
 async function fixture(watched = true) {
   const directory = await mkdtemp('/private/tmp/bridge-content-loader-');
@@ -71,6 +75,25 @@ async function waitFor(check) {
   }
   assert.ok(check(), 'Content collection update completed');
 }
+
+test('isWithinBase returns true for paths inside the base directory', () => {
+  assert.equal(isWithinBase('/content/blog/post.md', '/content/blog'), true);
+  assert.equal(isWithinBase('/content/blog', '/content/blog'), true);
+});
+
+test('isWithinBase returns false for paths outside the base directory', () => {
+  assert.equal(isWithinBase('/other/post.md', '/content/blog'), false);
+  assert.equal(
+    isWithinBase('/content/blog/../secret.md', '/content/blog'),
+    false
+  );
+});
+
+test('isMarkdownPath returns true only for .md files', () => {
+  assert.equal(isMarkdownPath('post.md'), true);
+  assert.equal(isMarkdownPath('post.mdx'), false);
+  assert.equal(isMarkdownPath('post.txt'), false);
+});
 
 test('the first content entry appears in an initially empty collection without restarting', async () => {
   const f = await fixture();

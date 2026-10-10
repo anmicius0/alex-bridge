@@ -1,20 +1,11 @@
 ---
 import DateDisplay from './DateDisplay.astro';
 import { Image } from 'astro:assets';
+import type { CardAttachment, CardItem } from '@lib/content';
 
-export interface NewsAttachment {
-  name: string;
-  href: string;
-}
-
-export interface NewsItem {
-  href?: string;
-  title: string;
-  excerpt?: string;
-  date?: Date | string;
-  image?: string;
-  attachments?: NewsAttachment[];
-}
+/** NewsIndex renders CardItem behind one interface; alias kept for callers. */
+export type NewsAttachment = CardAttachment;
+export type NewsItem = CardItem;
 
 interface Props {
   title: string;
@@ -62,6 +53,13 @@ const hasArchive = archiveItems.length > 0 && archiveHeading;
               </div>
               <h2 class="news-title">{featured.title}</h2>
               {featured.excerpt && <p class="news-excerpt">{featured.excerpt}</p>}
+              {featured.attachments && featured.attachments.length > 0 && (
+                <ul class="news-attachments">
+                  {featured.attachments.map((file) => (
+                    <li><a href={file.href} download={file.name}>{file.name}</a></li>
+                  ))}
+                </ul>
+              )}
             </a>
           ) : (
             <div class="news-item">

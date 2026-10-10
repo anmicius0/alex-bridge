@@ -60,11 +60,20 @@ export function getBodyExcerpt(
  * collections with {@link toCards} instead of re-implementing the mapping.
  */
 
-/** Absorbs the `time` vs `date` schema difference behind the seam. */
+/** Absorbs the `time` vs `date` schema difference behind the seam.
+ * Coerces date-like strings/numbers; invalid or missing values yield undefined. */
 export function getEntryDate(entry: CardEntry): Date | undefined {
   const data = entry.data as { time?: unknown; date?: unknown };
-  if (data.time instanceof Date) return data.time;
-  if (data.date instanceof Date) return data.date;
+  return coerceDate(data.time ?? data.date);
+}
+
+function coerceDate(value: unknown): Date | undefined {
+  if (value instanceof Date)
+    return Number.isNaN(value.valueOf()) ? undefined : value;
+  if (typeof value === 'string' || typeof value === 'number') {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.valueOf()) ? undefined : parsed;
+  }
   return undefined;
 }
 
@@ -96,29 +105,52 @@ export function getEntryAttachments(
   return mapped.length > 0 ? mapped : undefined;
 }
 
+export interface ToCardOptions {
+  /** Defaults to true; row/archive paths pass false to skip body parsing. */
+  includeExcerpt?: boolean;
+  includeImages?: boolean;
+  includeAttachments?: boolean;
+}
+
 export function toCard(
   entry: CardEntry,
   href?: string,
-  maxLength = 180
+  maxLengthOrOptions: number | ToCardOptions = 180
 ): CardItem {
-  const images = getBodyImages(entry.body);
+  const options: ToCardOptions & { maxLength?: number } =
+    typeof maxLengthOrOptions === 'number'
+      ? { maxLength: maxLengthOrOptions }
+      : maxLengthOrOptions;
+  const {
+    maxLength = 180,
+    includeExcerpt = true,
+    includeImages = true,
+    includeAttachments = true,
+  } = options;
+  const images = includeImages ? getBodyImages(entry.body) : [];
   const item: CardItem = { title: entry.data.title, images };
   if (href !== undefined) item.href = href;
-  const excerpt = getEntryExcerpt(entry, maxLength);
-  if (excerpt !== undefined) item.excerpt = excerpt;
+  if (includeExcerpt) {
+    const excerpt = getEntryExcerpt(entry, maxLength);
+    if (excerpt !== undefined) item.excerpt = excerpt;
+  }
   const date = getEntryDate(entry);
   if (date !== undefined) item.date = date;
   const image = images[0];
   if (image !== undefined) item.image = image;
-  const attachments = getEntryAttachments(entry);
-  if (attachments !== undefined) item.attachments = attachments;
+  if (includeAttachments) {
+    const attachments = getEntryAttachments(entry);
+    if (attachments !== undefined) item.attachments = attachments;
+  }
   return item;
 }
 
 export function toCards(
   entries: readonly CardEntry[],
   hrefFor: (entry: CardEntry) => string | undefined,
-  maxLength = 180
+  maxLengthOrOptions: number | ToCardOptions = 180
 ): CardItem[] {
-  return entries.map((entry) => toCard(entry, hrefFor(entry), maxLength));
+  return entries.map((entry) =>
+    toCard(entry, hrefFor(entry), maxLengthOrOptions)
+  );
 }

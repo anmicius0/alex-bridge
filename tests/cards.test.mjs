@@ -84,6 +84,41 @@ test('getEntryDate absorbs the time vs date schema difference', () => {
   assert.equal(getEntryDate(entry({ title: 'c' })), undefined);
 });
 
+test('getEntryDate coerces date-like strings and rejects invalid values', () => {
+  const coerced = getEntryDate(entry({ title: 's', time: '2026-05-01' }));
+  assert.ok(coerced instanceof Date);
+  assert.equal(coerced.toISOString(), '2026-05-01T00:00:00.000Z');
+  assert.equal(
+    getEntryDate(entry({ title: 'bad', time: 'not-a-date' })),
+    undefined
+  );
+  assert.equal(getEntryDate(entry({ title: 'bad2', date: '' })), undefined);
+  assert.equal(getEntryDate(entry({ title: 'bad3', time: null })), undefined);
+});
+
+test('toCard options skip excerpt/images/attachments for row paths', () => {
+  const card = toCard(
+    entry({ title: 'Row', time: new Date('2026-01-01') }, 'Body ![i](x.png)'),
+    '/blog/x',
+    { includeExcerpt: false, includeImages: false, includeAttachments: false }
+  );
+  assert.equal(card.excerpt, undefined);
+  assert.equal(card.image, undefined);
+  assert.deepEqual(card.images, []);
+  assert.equal(card.attachments, undefined);
+  assert.equal(card.title, 'Row');
+  assert.equal(card.href, '/blog/x');
+});
+
+test('toCard with numeric maxLength still works', () => {
+  const card = toCard(
+    entry({ title: 'T', time: new Date() }, 'Short body'),
+    '/blog/x',
+    10
+  );
+  assert.equal(card.excerpt, 'Short body');
+});
+
 test('toCards threads hrefs and computes each excerpt once', () => {
   const cards = toCards(
     [

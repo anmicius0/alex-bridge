@@ -5,6 +5,7 @@ import {
   getAllHolidays,
   getAllQuizzes,
   getHolidayGroups,
+  getSiteCollections,
   getSortedBlogPosts,
   getSortedFiles,
   getSortedQuizzes,
@@ -128,5 +129,57 @@ test('file sorts newest-first through the shared date seam', async () => {
   assert.deepEqual(
     sorted.map((f) => f.id),
     ['new', 'old']
+  );
+});
+
+test('getSiteCollections fetches all three routed collections through one interface', async () => {
+  const store = {
+    blog: [entry('blog', 'b1', { title: 'b1', time: new Date('2026-01-01') })],
+    holiday: [
+      entry('holiday', 'h1', { title: 'h1', time: new Date('2026-02-01') }),
+    ],
+    quiz: [entry('quiz', 'q1', { title: 'q1', date: new Date('2026-03-01') })],
+  };
+  const result = await getSiteCollections({ fetch: memoryFetch(store) });
+  assert.deepEqual(
+    result.blog.map((e) => e.id),
+    ['b1']
+  );
+  assert.deepEqual(
+    result.holidays.map((e) => e.id),
+    ['h1']
+  );
+  assert.deepEqual(
+    result.quizzes.map((e) => e.id),
+    ['q1']
+  );
+});
+
+test('getSiteCollections collapses to empty on fetch error', async () => {
+  const fetch = async () => {
+    throw new Error('boom');
+  };
+  const result = await getSiteCollections({ fetch });
+  assert.deepEqual(result.blog, []);
+  assert.deepEqual(result.holidays, []);
+  assert.deepEqual(result.quizzes, []);
+});
+
+test('quiz filter uses getEntryDate seam, not raw quiz.data.date', async () => {
+  const now = new Date('2026-05-01T12:00:00Z');
+  const store = {
+    quiz: [
+      entry('quiz', 'past', { title: 'past', date: new Date('2026-04-01') }),
+      entry('quiz', 'future', {
+        title: 'future',
+        date: new Date('2026-06-01'),
+      }),
+      entry('quiz', 'dateless', { title: 'dateless' }),
+    ],
+  };
+  const prod = await getSortedQuizzes({ fetch: memoryFetch(store), now });
+  assert.deepEqual(
+    prod.map((q) => q.id),
+    ['past', 'dateless']
   );
 });

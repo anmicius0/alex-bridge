@@ -4,12 +4,12 @@ export interface AppError extends Error {
   timestamp?: Date;
 }
 
-
 export class ErrorHandler {
   static logError(error: unknown, context?: string): void {
     const appError = this.normalizeError(error, context);
 
-    const timestamp = appError.timestamp?.toISOString() ?? new Date().toISOString();
+    const timestamp =
+      appError.timestamp?.toISOString() ?? new Date().toISOString();
     const level = appError.status && appError.status >= 500 ? 'error' : 'warn';
 
     const structuredLog = {
@@ -34,10 +34,17 @@ export class ErrorHandler {
 
   static normalizeError(error: unknown, context?: string): AppError {
     if (error instanceof Error) {
-      const appError = error as AppError;
-      appError.context ??= context;
-      appError.timestamp ??= new Date();
-      return appError;
+      const source = error as AppError;
+      // Never mutate the input: callers may reuse the same error object.
+      if (source.context !== undefined && source.timestamp !== undefined)
+        return source;
+      const copy = new Error(source.message) as AppError;
+      copy.name = source.name;
+      copy.stack = source.stack;
+      copy.status = source.status;
+      copy.context = source.context ?? context;
+      copy.timestamp = source.timestamp ?? new Date();
+      return copy;
     }
 
     const err = new Error(String(error)) as AppError;
@@ -62,4 +69,3 @@ export class ErrorHandler {
     }
   }
 }
-

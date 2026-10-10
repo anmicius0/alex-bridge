@@ -21,17 +21,15 @@ async function defaultFetch<C extends QueryCollection>(
 
 export interface QueryOptions {
   fetch?: CollectionFetcher;
-}
-
-export interface QuizQueryOptions extends QueryOptions {
   /** Defaults to `import.meta.env.DEV`: previews show everything, prod hides future quizzes. */
   includeFuture?: boolean;
   now?: Date;
-}
-
-export interface HolidayQueryOptions extends QueryOptions {
   today?: Date;
 }
+
+/** Kept as aliases: one option shape serves every query behind the interface. */
+export type QuizQueryOptions = QueryOptions;
+export type HolidayQueryOptions = QueryOptions;
 
 export interface HolidayGroups {
   upcoming: CollectionEntry<'holiday'>[];
@@ -98,7 +96,8 @@ export async function getAllQuizzes(
 
   if (includeFuture) return quizzes;
   return quizzes.filter(function (quiz) {
-    return !quiz.data.date || quiz.data.date <= now;
+    const date = getEntryDate(quiz);
+    return !date || date <= now;
   });
 }
 
@@ -134,7 +133,8 @@ export async function getHolidayGroups(
   const upcoming: CollectionEntry<'holiday'>[] = [];
   const past: CollectionEntry<'holiday'>[] = [];
   for (const holiday of allHolidays) {
-    if (startOfDay(holiday.data.time) >= startOfToday) {
+    const date = getEntryDate(holiday);
+    if (date && startOfDay(date) >= startOfToday) {
       upcoming.push(holiday);
     } else {
       past.push(holiday);
@@ -143,4 +143,22 @@ export async function getHolidayGroups(
   past.reverse();
 
   return { upcoming, past };
+}
+
+/**
+ * Deep query module: one interface fetches the three routed collections.
+ * Each fetch already collapses to empty behind the seam, so callers
+ * never re-implement Promise.allSettled + logging.
+ */
+export async function getSiteCollections(options: QueryOptions = {}): Promise<{
+  blog: CollectionEntry<'blog'>[];
+  holidays: CollectionEntry<'holiday'>[];
+  quizzes: CollectionEntry<'quiz'>[];
+}> {
+  const [blog, holidays, quizzes] = await Promise.all([
+    getAllBlogPosts(options),
+    getAllHolidays(options),
+    getSortedQuizzes(options),
+  ]);
+  return { blog, holidays, quizzes };
 }

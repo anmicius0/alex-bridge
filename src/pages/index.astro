@@ -9,18 +9,13 @@ import { getUpcomingSchedule } from '@features/calendar/schedule';
 import { getHolidayGroups } from '@lib/collections';
 import Hero from '@features/home/components/Hero.astro';
 import Layout from '@layouts/Layout.astro';
-import { ErrorHandler } from '@lib/error-handler';
 import { toCard } from '@lib/content';
 import { Image } from 'astro:assets';
 import { type CollectionEntry } from 'astro:content';
 
-let upcomingHolidays: CollectionEntry<'holiday'>[] = [];
-try {
-  const groups = await getHolidayGroups();
-  upcomingHolidays = groups.upcoming.slice(0, 1);
-} catch (error) {
-  ErrorHandler.logError(error, 'Homepage Collections Loading');
-}
+// getHolidayGroups collapses to empty behind the query module's seam.
+const groups = await getHolidayGroups();
+const upcomingHolidays: CollectionEntry<'holiday'>[] = groups.upcoming.slice(0, 1);
 const upcomingCourses = getUpcomingSchedule().slice(0, 5);
 ---
 
@@ -111,7 +106,9 @@ const upcomingCourses = getUpcomingSchedule().slice(0, 5);
       </div>
       <div class="home-feature-list">
         {upcomingHolidays.map((holiday) => {
-          const card = toCard(holiday, `/holiday/${holiday.id}`);
+          const card = toCard(holiday, `/holiday/${holiday.id}`, {
+            includeAttachments: false,
+          });
           return (
             <a
               href={card.href}

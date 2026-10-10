@@ -120,13 +120,71 @@ export const schedule: ScheduleEntry[] = [
 export function getUpcomingSchedule(
   today = new Date().toISOString().slice(0, 10)
 ): ScheduleEntry[] {
-  return schedule.filter((entry) => entry.date >= today);
+  return schedule.filter((entry) => isScheduleEntryUpcoming(entry, today));
 }
 
-export const formatScheduleDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString('de-DE', {
+const SCHEDULE_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const SCHEDULE_TIME_PATTERN = /^\d{2}:\d{2}$/;
+
+/** Parses a schedule `YYYY-MM-DD` date; undefined when the shape is invalid. */
+export function parseScheduleDate(iso: string): Date | undefined {
+  if (!SCHEDULE_DATE_PATTERN.test(iso)) return undefined;
+  const parsed = new Date(`${iso}T00:00:00`);
+  return Number.isNaN(parsed.valueOf()) ? undefined : parsed;
+}
+
+/** True when the entry date is valid and on/after `today` (`YYYY-MM-DD`). */
+export function isScheduleEntryUpcoming(
+  entry: ScheduleEntry,
+  today: string
+): boolean {
+  if (!SCHEDULE_DATE_PATTERN.test(entry.date)) return false;
+  return entry.date >= today;
+}
+
+/** Shared German long-date format behind the schedule module's interface. */
+export function formatGermanDate(date: Date): string {
+  return date.toLocaleDateString('de-DE', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
+}
+
+export const formatScheduleDate = (iso: string): string => {
+  const parsed = parseScheduleDate(iso);
+  return parsed ? formatGermanDate(parsed) : iso;
+};
+
+/** Validated `datetime` attribute value; undefined when date/time are malformed. */
+export function scheduleDatetime(entry: ScheduleEntry): string | undefined {
+  if (!SCHEDULE_DATE_PATTERN.test(entry.date)) return undefined;
+  if (entry.time === undefined) return entry.date;
+  if (!SCHEDULE_TIME_PATTERN.test(entry.time)) return entry.date;
+  return `${entry.date}T${entry.time}`;
+}
+
+export interface ScheduleListItem {
+  datetime?: string;
+  timeLabel?: string;
+  kicker?: string;
+  title: string;
+  href?: string;
+}
+
+/** Deep schedule module: list rows derive here so callers never hand-build datetimes. */
+export function toScheduleItems(
+  entries: readonly ScheduleEntry[]
+): ScheduleListItem[] {
+  return entries.map((entry) => ({
+    datetime: scheduleDatetime(entry),
+    timeLabel: `${formatScheduleDate(entry.date)}${entry.time ? ` · ${entry.time} Uhr` : ''}`,
+    kicker:
+      entry.series !== undefined
+        ? `${entry.series}${entry.part ? ` · ${entry.part}` : ''}`
+        : undefined,
+    title: entry.title,
+    href: entry.href,
+  }));
+}

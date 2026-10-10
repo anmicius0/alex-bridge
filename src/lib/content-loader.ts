@@ -40,14 +40,8 @@ export function contentGlob(base: string): Loader {
       pendingWatcher = watcher;
 
       const watchForFirstEntry = (addedPath: string) => {
-        const localPath = relative(basePath, addedPath);
-        if (
-          isAbsolute(localPath) ||
-          localPath === '..' ||
-          localPath.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`)
-        )
-          return;
-        if (!localPath.endsWith('.md')) return;
+        if (!isWithinBase(addedPath, basePath)) return;
+        if (!isMarkdownPath(relative(basePath, addedPath))) return;
 
         watcher.off('add', watchForFirstEntry);
         pendingHandler = undefined;
@@ -65,6 +59,22 @@ export function contentGlob(base: string): Loader {
       watcher.on('add', watchForFirstEntry);
     },
   };
+}
+
+/** Pure seam guards behind the loader module's interface; unit-testable without a watcher. */
+export function isWithinBase(addedPath: string, basePath: string): boolean {
+  const localPath = relative(basePath, addedPath);
+  if (
+    isAbsolute(localPath) ||
+    localPath === '..' ||
+    localPath.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`)
+  )
+    return false;
+  return true;
+}
+
+export function isMarkdownPath(localPath: string): boolean {
+  return localPath.endsWith('.md');
 }
 
 async function containsMarkdownFile(directory: string): Promise<boolean> {

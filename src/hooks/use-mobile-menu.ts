@@ -151,12 +151,15 @@ export function cleanupMobileMenu(): void {
   drawer = undefined;
 }
 
-if (typeof document !== 'undefined') {
-  if (document.readyState === 'loading')
-    document.addEventListener('DOMContentLoaded', () => initMobileMenu(), {
-      once: true,
-    });
-  else initMobileMenu();
+let drawerLifecycleRegistered = false;
+
+/**
+ * Deep drawer module: registers astro lifecycle once. Call explicitly
+ * from Header; importing this module alone has no side effects.
+ */
+export function initDrawerLifecycle(): void {
+  if (typeof document === 'undefined' || drawerLifecycleRegistered) return;
+  drawerLifecycleRegistered = true;
   document.addEventListener('astro:before-preparation', cleanupMobileMenu);
   document.addEventListener('astro:after-swap', () => initMobileMenu());
   document.addEventListener('astro:page-load', () => initMobileMenu());

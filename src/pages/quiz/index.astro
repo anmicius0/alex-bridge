@@ -5,7 +5,8 @@ import EntryList, {
 } from '@components/content/EntryList.astro';
 import PageHeader from '@components/layout/PageHeader.astro';
 import { getSortedQuizzes } from '@lib/collections';
-import { toCards } from '@lib/content';
+import { getEntryDate } from '@lib/content';
+import { formatGermanDate } from '@features/calendar/schedule';
 import Layout from '@layouts/Layout.astro';
 
 const title = 'Quiz';
@@ -13,19 +14,15 @@ const description =
   'Testen Sie Ihr Bridge-Wissen mit unseren täglichen Fragen. Jeden Tag erscheint ein neues Rätsel!';
 
 const quizzes = await getSortedQuizzes();
-const cards = toCards(quizzes, (quiz) => `/quiz/${quiz.id}`);
-const quizDateFormat = new Intl.DateTimeFormat('de-DE', {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
+const items: EntryListItem[] = quizzes.map((quiz) => {
+  const date = getEntryDate(quiz);
+  return {
+    datetime: date?.toISOString().slice(0, 10),
+    timeLabel: date ? formatGermanDate(date) : undefined,
+    title: quiz.data.title,
+    href: `/quiz/${quiz.id}`,
+  };
 });
-const items: EntryListItem[] = cards.map((card) => ({
-  datetime: card.date?.toISOString().slice(0, 10),
-  timeLabel: card.date ? quizDateFormat.format(card.date) : undefined,
-  title: card.title,
-  href: card.href,
-}));
 ---
 
 <Layout
