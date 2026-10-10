@@ -7,12 +7,12 @@ schema wins. After any content change, run `bun run build`; it must pass.
 
 ## Collections
 
-| Collection | Folder               | Filename pattern      | Renders at        |
-| ---------- | -------------------- | --------------------- | ----------------- |
-| blog       | `src/content/blog/`  | `<slug>.md`           | `/blog/<slug>`    |
+| Collection | Folder                 | Filename pattern       | Renders at        |
+| ---------- | ---------------------- | ---------------------- | ----------------- |
+| blog       | `src/content/blog/`    | `<slug>.md`            | `/blog/<slug>`    |
 | holiday    | `src/content/holiday/` | `YYYY-MM-DD-<slug>.md` | `/holiday/<slug>` |
-| file       | `src/content/file/`  | `<slug>.md`           | files section     |
-| quiz       | `src/content/quiz/`  | `quiz-<n>.md`         | quiz section      |
+| file       | `src/content/file/`    | `<slug>.md`            | files section     |
+| quiz       | `src/content/quiz/`    | `quiz-<n>.md`          | quiz section      |
 
 Slugs: lowercase, words separated by `-`, unicode allowed, accents cleaned
 (e.g. `reizung-bewertung-timmendorf`). Keep the holiday filename date and the
@@ -77,7 +77,7 @@ explanation: '2♦ zeigt mind. 4er Karo und 11+ FL. ...'
 ---
 ```
 
-- `title`: string, required (convention: `Quiz vom YYYY-MM-DD`).
+- `title`: string, required (topic of the quiz, e.g. `Vierte Farbe Forcing`).
 - `date`: `YYYY-MM-DD`, optional.
 - `choices`: minimum 2 entries; at least one must have `isCorrect: true`
   (build fails otherwise: "Mindestens eine Antwort muss korrekt sein.").
@@ -110,9 +110,15 @@ explanation: '2♦ zeigt mind. 4er Karo und 11+ FL. ...'
 
 The FullCalendar/ICS calendar (`@fullcalendar/*`, `node-ical`, React,
 `src/features/calendar/`) was removed. The schedule now lives on the plain
-list page `src/pages/calendar/online.astro` (`/calendar/online`): entries go
+list page `src/pages/kurse/index.astro` (`/kurse`): entries go
 in the marked `SCHEDULE SLOT` array at the top of the file, each with an
-optional `href` to a detail sub-page under `src/pages/calendar/<slug>.astro`.
+optional `href` to a detail sub-page under `src/pages/kurse/<slug>.astro`.
 The page shows an empty state until dates arrive. List styling follows the
 site's archive-row pattern (DESIGN.md) — no calendar widget, no client-side
 framework.
+
+## Agent notes
+
+- Quiz/holiday/blog content is agent-managed Markdown — date mismatches
+  between badges and titles (e.g. Lissabon) are content fixes, not layout
+  bugs. Flag them; don't restyle around them.

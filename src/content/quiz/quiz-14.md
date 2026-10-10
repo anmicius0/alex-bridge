@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-14
+title: 'Ausspiel gegen 4♠'
 date: 2026-06-14
 choices:
   - choiceText: ♠D
@@ -26,5 +26,5 @@ explanation: ♥D ist der korrekte Anspiel von der Sequenz (Dame-Bube).
 
 | Gegner |
 | ------ | ----- |
-| 1♠     | 2♠    |
-| 4♠     | Passe |
+| 1♠ | 2♠ |
+| 4♠ | Passe |

@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-05
+title: 'Konventionen: Splinter'
 date: 2026-06-05
 choices:
   - choiceText: SPRINTER

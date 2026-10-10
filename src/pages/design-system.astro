@@ -1,0 +1,317 @@
+---
+/*
+ * Design-System-Showcase — Astro-nativ mit shadcn/ui.
+ *
+ * Architektur-Regel (gemessen, nicht geraten): React-Kontext überlebt in
+ * diesem Projekt KEIN .astro-Element-Grenze im Build-Prerender. Jede
+ * zusammengesetzte shadcn-Komponente (alles mit Root/Group/Trigger-Parts)
+ * lebt daher als geschlossene Insel in src/components/showcase/*.tsx:
+ * genau EIN Element pro Insel im Markup unten. Statische Inseln rendern
+ * zum Server-Zeitpunkt, interaktive tragen client:load. Grundlagen und
+ * Rezepte brauchen kein React und bleiben pures .astro-HTML.
+ */
+import Layout from '@layouts/Layout.astro';
+import { Toaster } from '@/components/ui/toast';
+import { ToastDemo } from '@components/showcase/ToastDemo';
+import { ButtonsDemo } from '@components/showcase/buttons-demo';
+import { CardsDemo } from '@components/showcase/cards-demo';
+import { FormFieldsDemo } from '@components/showcase/form-fields-demo';
+import { ControlsDemo } from '@components/showcase/controls-demo';
+import { FeedbackDemo, DosDemo } from '@components/showcase/feedback-demo';
+import {
+  DialogDemo,
+  SheetDemo,
+  DrawerDemo,
+  PopoverDemo,
+  TooltipDemo,
+  MenuDemo,
+} from '@components/showcase/overlays-demo';
+import { TabsDemo } from '@components/showcase/nav-demo';
+import { CrumbDemo, PagerDemo } from '@components/showcase/crumb-demo';
+import { TableDemo, AvatarDemo } from '@components/showcase/data-demo';
+import { FaqDemo } from '@components/showcase/faq-demo';
+import {
+  NativeSelectDemo,
+  KbdDemo,
+  ItemDemo,
+  ScrollDemo,
+  CalendarDemo,
+  RatioDemo,
+  GroupDemo,
+  LabelDemo,
+} from '@components/showcase/extras-static-demo';
+import {
+  RadioDemo,
+  ToggleDemo,
+  SliderDemo,
+  OtpDemo,
+  CollapsibleDemo,
+  HoverCardDemo,
+  CommandDemo,
+  MenubarDemo,
+  AlertDialogDemo,
+  ComboDemo,
+  ContextMenuDemo,
+  DirectionDemo,
+} from '@components/showcase/extras-interactive-demo';
+import { Card, CardContent } from '@/components/ui/card';
+
+const title = 'Design-System · shadcn/ui auf Astro';
+---
+
+<Layout title={title} width="wide">
+  <Toaster client:load />
+  <div class="mx-auto flex max-w-6xl flex-col gap-16 px-[var(--site-margin)]">
+    <header class="flex max-w-3xl flex-col gap-4">
+      <p class="type-detail-xs text-muted-foreground">
+        Design-System · shadcn/ui · nova · base
+      </p>
+      <h1 class="type-display-xl text-balance">Baukasten der Website</h1>
+      <p class="type-paragraph-m">
+        Alle Komponenten laufen Astro-nativ: shadcn-Primitives aus
+        <span class="type-mono"> @/components/ui </span>
+        werden als geschlossene React-Inseln in dieser
+        <span class="type-mono"> .astro</span>-Seite eingebettet. Statisches
+        rendert zum Server-Zeitpunkt, Interaktives wird zur Insel per
+        <span class="type-mono"> client:load</span>.
+      </p>
+    </header>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Grundlagen: Farbe</h2>
+      <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div class="flex flex-col gap-2 rounded-lg border bg-background p-4">
+          <span class="size-10 rounded-md bg-primary"></span>
+          <p class="type-detail-xs">Primary auf Primary-FG · AA</p>
+        </div>
+        <div class="flex flex-col gap-2 rounded-lg border bg-primary p-4">
+          <span class="size-10 rounded-md bg-background"></span>
+          <p class="type-detail-xs text-primary-foreground">
+            Ivory auf Slate · AA
+          </p>
+        </div>
+        <div class="flex flex-col gap-2 rounded-lg border bg-muted p-4">
+          <p class="type-paragraph-s text-muted-foreground">
+            Sekundärtext auf Muted
+          </p>
+          <p class="type-detail-xs">Slate-Light auf Ivory · AA</p>
+        </div>
+        <div class="flex flex-col gap-2 rounded-lg border bg-card p-4">
+          <p class="type-paragraph-s text-card-foreground">Oat-Karte, Tinte</p>
+          <p class="type-detail-xs">Slate auf Oat · AA</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Grundlagen: Typografie</h2>
+      <div class="flex flex-col gap-3 rounded-xl border bg-card p-6 md:p-8">
+        <p class="type-display-xxxl text-balance">Riesig, selten</p>
+        <p class="type-display-l text-balance">
+          Große Kapitel-Öffner (Dark Rooms)
+        </p>
+        <p class="type-display-s">
+          Section- und Kartentitel (Anthropic-Homepage-Maß)
+        </p>
+        <p class="type-display-xs">Fette Kleintitel und Tab-Labels</p>
+        <p class="type-paragraph-l">
+          Lede im Serifenschnitt, ein Satz institutionelle Tatsache.
+        </p>
+        <p class="type-paragraph-s">
+          Standard-Fließtext: Source Serif 4, 400, Zeilenabstand 1,4.
+        </p>
+        <p class="type-paragraph-xs">
+          Kompakte Serifen für Bildunterschriften und dichte Listen.
+        </p>
+        <p class="type-detail-xl">Detail XL · UI-Label 24px</p>
+        <p class="type-detail-l text-muted-foreground">
+          Detail L · Gruppen-Titel 18px
+        </p>
+        <p class="type-detail-m">Detail M · Chips und Buttons 16px</p>
+        <p class="type-detail-s text-muted-foreground">
+          Detail S · Navigations-Labels 14px
+        </p>
+        <p>
+          <span class="chip">Chip</span> <span class="chip is-tab">Tab</span>{' '}
+          <button class="btn-tertiary" type="button">
+            Tertiär
+          </button>
+        </p>
+        <p class="type-detail-xs text-muted-foreground">
+          Eyebrow · Mono-Label · 12px · 0.08em
+        </p>
+        <p class="type-mono">mono · Termine · 2026-10-10 · Versionen</p>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Buttons</h2>
+      <Card>
+        <CardContent>
+          <ButtonsDemo />
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Karten</h2>
+      <CardsDemo />
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Formulare</h2>
+      <Card>
+        <CardContent>
+          <FormFieldsDemo />
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Steuerelemente</h2>
+      <Card>
+        <CardContent>
+          <ControlsDemo client:load />
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Feedback</h2>
+      <div class="flex flex-col gap-4">
+        <FeedbackDemo />
+        <div class="flex items-center gap-3">
+          <ToastDemo client:load />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Overlays mit echten Triggern</h2>
+      <Card>
+        <CardContent>
+          <div class="flex flex-wrap items-center gap-3">
+            <DialogDemo client:load />
+            <SheetDemo client:load />
+            <DrawerDemo client:load />
+            <PopoverDemo client:load />
+            <TooltipDemo client:load />
+            <MenuDemo client:load />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Navigation</h2>
+      <Card>
+        <CardContent>
+          <div class="flex flex-col gap-6">
+            <TabsDemo client:load />
+            <CrumbDemo />
+            <PagerDemo />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Daten</h2>
+      <Card>
+        <CardContent>
+          <div class="flex flex-col gap-6">
+            <TableDemo />
+            <AvatarDemo />
+            <FaqDemo client:load />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Auswahl und Suche</h2>
+      <Card>
+        <CardContent>
+          <div class="flex flex-col gap-6">
+            <NativeSelectDemo />
+            <ComboDemo client:load />
+            <RadioDemo client:load />
+            <ToggleDemo client:load />
+            <SliderDemo client:load />
+            <OtpDemo client:load />
+            <KbdDemo />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Listen und Menüs</h2>
+      <Card>
+        <CardContent>
+          <div class="flex flex-col gap-6">
+            <ItemDemo />
+            <CollapsibleDemo client:load />
+            <HoverCardDemo client:load />
+            <CommandDemo client:load />
+            <MenubarDemo client:load />
+            <AlertDialogDemo client:load />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Kalender und Blättern</h2>
+      <Card>
+        <CardContent>
+          <div class="flex flex-col gap-6">
+            <CalendarDemo />
+            <ScrollDemo />
+            <RatioDemo />
+            <GroupDemo />
+            <LabelDemo />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Kontext und Richtung</h2>
+      <Card>
+        <CardContent>
+          <div class="flex flex-col gap-6">
+            <ContextMenuDemo client:load />
+            <DirectionDemo client:load />
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Rezepte der Website</h2>
+      <div class="site-banner rounded-lg">
+        <div class="site-banner__inner">
+          <span>Aktuell</span>
+          <a href="/blog/">Neuer Beitrag: Die stille Logik der Reizung</a>
+        </div>
+      </div>
+      <ul class="news-list">
+        <li>
+          <a class="news-row" href="/blog/">
+            <div class="news-meta">
+              <span class="news-meta__cat">Themenreihe · Teil 1 von 4</span>
+              <span class="news-meta__date">10. Okt 2026</span>
+            </div>
+            <h3 class="news-row__title">Grundprinzipien in der Gegenreizung</h3>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <h2 class="type-display-s">Tun und Lassen</h2>
+      <DosDemo />
+    </div>
+  </div>
+</Layout>

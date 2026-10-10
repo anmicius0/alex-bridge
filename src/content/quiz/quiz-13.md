@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-13
+title: 'Dritte Farbe Forcing nach 1SA-Wiedergebot'
 date: 2026-06-13
 choices:
   - choiceText: 1♣ - 1♠ - 1SA - 2♣?

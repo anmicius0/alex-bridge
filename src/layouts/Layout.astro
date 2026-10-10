@@ -1,5 +1,4 @@
 ---
-import { ClientRouter } from 'astro:transitions';
 import Footer from '@components/layout/Footer.astro';
 import Header from '@components/layout/Header.astro';
 import '../styles/global.css';
@@ -36,11 +35,22 @@ const containerClass = widthMap[width];
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#faf9f5" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <meta name="theme-color" content={isHome ? '#f0eee6' : '#faf9f5'} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap"
+    />
 
     <meta name="description" content={description} />
     <meta
@@ -64,85 +74,43 @@ const containerClass = widthMap[width];
     />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <ClientRouter />
     <title>{title}</title>
   </head>
-  <body class="m-0 font-serif antialiased min-h-screen flex flex-col justify-between">
+  <body
+    class:list={[
+      'm-0 font-serif antialiased min-h-screen flex flex-col justify-between',
+      isHome && 'home',
+    ]}
+  >
+    <a href="#main-content" class="skip-link">
+      Zum Inhalt springen
+    </a>
     <Header />
-    <main class:list={['container-b', isHome && 'home-main']} transition:animate="fade">
+    <main
+      id="main-content"
+      tabindex="-1"
+      class:list={['container-b', isHome && 'home-main']}
+    >
       {isHome ? (
         <slot />
       ) : (
         <section class="page-content-section">
-        <div
-          class:list={[
-            'mx-auto px-4',
-            containerClass,
-            isProse && 'prose prose-lg prose-brutal mx-auto',
-          ]}
-        >
-          <slot />
-        </div>
+          <div
+            class:list={[
+              'mx-auto px-[var(--site-margin)]',
+              containerClass,
+              isProse && 'prose prose-lg prose-brutal mx-auto',
+            ]}
+          >
+            <slot />
+          </div>
         </section>
       )}
     </main>
     <Footer />
     <script>
-      const splitWords = () => {
-        document.querySelectorAll('[data-animate-words]').forEach((el) => {
-          if (!(el instanceof HTMLElement) || el.dataset.wordsSplit) return;
-          el.dataset.wordsSplit = 'true';
-          const text = el.textContent || '';
-          el.textContent = '';
-          text.trim().split(/\s+/).forEach((word, i) => {
-            const span = document.createElement('span');
-            span.className = 'animate-word';
-            span.textContent = word;
-            span.style.transitionDelay = `${Math.min(i * 70, 700)}ms`;
-            el.appendChild(span);
-            el.appendChild(document.createTextNode(' '));
-          });
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              el.querySelectorAll('.animate-word').forEach((w) => w.classList.add('is-in'));
-            });
-          });
-        });
-      };
-      const initReveal = () => {
-        const targets = document.querySelectorAll('.reveal:not(.is-in)');
-        if (!('IntersectionObserver' in window)) {
-          targets.forEach((t) => t.classList.add('is-in'));
-          return;
-        }
-        const observer = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-in');
-                observer.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.15 }
-        );
-        targets.forEach((t) => observer.observe(t));
-      };
-      splitWords();
-      initReveal();
-      document.addEventListener('astro:page-load', () => {
-        splitWords();
-        initReveal();
-      });
+      import { initMotion } from '@hooks/use-motion';
+      initMotion();
     </script>
   </body>
 </html>
-
-<style is:global>
-  ::view-transition-old(root) {
-    animation: 300ms cubic-bezier(0.4, 0, 0.2, 1) both fade-out;
-  }
-  ::view-transition-new(root) {
-    animation: 300ms cubic-bezier(0.4, 0, 0.2, 1) both fade-in;
-  }
-</style>

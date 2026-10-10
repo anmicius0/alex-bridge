@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-02
+title: 'Wiedergebot nach Hebung auf 2♣'
 date: 2026-06-02
 choices:
   - choiceText: PASSE

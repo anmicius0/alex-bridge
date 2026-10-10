@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-16
+title: 'Zweifärber im Sprung mit 19+ FL'
 date: 2026-06-16
 choices:
   - choiceText: 1♦ - 1♠ - 2SA?

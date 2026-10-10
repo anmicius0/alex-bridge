@@ -1,6 +1,6 @@
 ---
 import Layout from './Layout.astro';
-import Card from '../components/ui/Card.astro';
+import { Card, CardContent } from '@components/ui/card';
 
 interface Props {
   title: string;
@@ -12,7 +12,10 @@ interface Props {
 
 const { title, errorCode, errorColor, heading, message } = Astro.props;
 
-const colorClasses = { yellow: 'bg-[var(--surface-sand)] text-[var(--ink)]', red: 'bg-[var(--surface-sand)] text-[var(--ink)]' };
+const colorClasses = {
+  yellow: 'bg-[var(--surface-sand)] text-[var(--ink)]',
+  red: 'bg-[var(--surface-sand)] text-[var(--ink)]',
+};
 ---
 
 <Layout title={title} description={message} width="narrow">
@@ -31,14 +34,14 @@ const colorClasses = { yellow: 'bg-[var(--surface-sand)] text-[var(--ink)]', red
           {heading}
         </h1>
 
-        <p
-          class="mx-auto mb-10 max-w-md text-base leading-[1.6] text-[var(--body-ink)]"
-        >
+        <p class="mx-auto mb-10 max-w-md text-base leading-[1.6] text-[var(--body-ink)]">
           {message}
         </p>
 
-        <Card class="mb-8">
-          <slot />
+        <Card className="content-card reveal mb-8">
+          <CardContent className="p-6 md:p-8">
+            <slot />
+          </CardContent>
         </Card>
 
         <p class="text-sm text-[var(--muted-ink)]">
@@ -49,13 +52,11 @@ const colorClasses = { yellow: 'bg-[var(--surface-sand)] text-[var(--ink)]', red
   </section>
 </Layout>
 
-
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    const reloadButton = document.querySelector('a[href="#reload"]');
+    const reloadButton = document.querySelector('button[data-reload]');
     if (reloadButton) {
-      reloadButton.addEventListener('click', (e) => {
-        e.preventDefault();
+      reloadButton.addEventListener('click', () => {
         location.reload();
       });
     }

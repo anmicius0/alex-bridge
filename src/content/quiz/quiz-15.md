@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-15
+title: 'Figurenpunkte zählen in der SA-Reizung'
 date: 2026-06-15
 choices:
   - choiceText: '12FL'

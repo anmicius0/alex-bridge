@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-12
+title: 'Vierte Farbe Forcing'
 date: 2026-06-12
 choices:
   - choiceText: 3♣

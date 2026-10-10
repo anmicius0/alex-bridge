@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-08
+title: 'Woher kommt Bridge?'
 date: 2026-06-08
 choices:
   - choiceText: Whist

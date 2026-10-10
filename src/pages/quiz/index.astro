@@ -1,18 +1,52 @@
 ---
-import Layout from '@layouts/Layout.astro';
+import CtaRoom from '@components/layout/CtaRoom.astro';
+import EntryList, {
+  type EntryListItem,
+} from '@components/content/EntryList.astro';
 import PageHeader from '@components/layout/PageHeader.astro';
-import ContentList from '@components/content/ContentList.astro';
-import { getSortedQuizzes } from '@features/quiz/services/quizzes';
+import { getSortedQuizzes } from '@lib/collections';
+import { toCards } from '@lib/content';
+import Layout from '@layouts/Layout.astro';
+
+const title = 'Quiz';
+const description =
+  'Testen Sie Ihr Bridge-Wissen mit unseren täglichen Fragen. Jeden Tag erscheint ein neues Rätsel!';
 
 const quizzes = await getSortedQuizzes();
+const cards = toCards(quizzes, (quiz) => `/quiz/${quiz.id}`);
+const quizDateFormat = new Intl.DateTimeFormat('de-DE', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+const items: EntryListItem[] = cards.map((card) => ({
+  datetime: card.date?.toISOString().slice(0, 10),
+  timeLabel: card.date ? quizDateFormat.format(card.date) : undefined,
+  title: card.title,
+  href: card.href,
+}));
 ---
 
-<Layout title="Quiz - Alexander Bridge" description="Testen Sie Ihr Bridge-Wissen">
-  <PageHeader
-    title="Quiz"
-    description="Testen Sie Ihr Bridge-Wissen mit unseren täglichen Fragen. Jeden Tag erscheint ein neues Rätsel!"
+<Layout
+  title={`${title} - Alexander Bridge`}
+  description={description}
+  width="wide"
+>
+  <PageHeader title={title} description={description} />
+
+  <EntryList
+    items={items}
+    emptyTitle="Momentan keine Quizfragen."
+    emptyText="Schauen Sie bald wieder vorbei!"
   />
-  <div class="mt-12">
-    <ContentList items={quizzes} imagePosition="left" />
-  </div>
+
+  <CtaRoom
+    title="Lust auf Bridge — online, vor Ort oder auf Reisen?"
+    text="Wählen Sie zwischen Online-Kursen, Unterricht vor Ort und Bridge-Reisen mit Begleitung."
+    primaryText="Alle Kurse ansehen"
+    primaryHref="/kurse"
+    secondaryText="Alle Reisen ansehen"
+    secondaryHref="/holiday"
+  />
 </Layout>

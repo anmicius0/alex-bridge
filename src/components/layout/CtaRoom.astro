@@ -1,8 +1,7 @@
 ---
-import Button from '@components/ui/Button.astro';
+import { buttonVariants } from '@components/ui/button';
 
 interface Props {
-  eyebrow?: string;
   title?: string;
   text?: string;
   primaryText?: string;
@@ -12,49 +11,47 @@ interface Props {
 }
 
 const {
-  eyebrow = 'Erste Stunde',
   title = 'Bereit für deine erste Bridge-Stunde?',
   text = 'Lerne Bridge von Grund auf — in deinem Tempo, mit echten Karten und ganz ohne Druck.',
   primaryText = 'Kurse entdecken',
-  primaryHref = '/calendar/online',
+  primaryHref = '/kurse',
   secondaryText = 'Alle Reisen ansehen',
   secondaryHref = '/holiday',
 } = Astro.props;
 ---
 
 <section class="cta-room reveal" aria-labelledby="cta-room-title">
-  <p class="cta-room__eyebrow">{eyebrow}</p>
   <h2 id="cta-room-title">{title}</h2>
   <p class="cta-room__text">{text}</p>
   <div class="cta-room__actions">
-    <Button text={primaryText} href={primaryHref} variant="coral" size="lg" />
-    <a class="cta-room__quiet" href={secondaryHref}>{secondaryText}</a>
+    <a
+      href={primaryHref}
+      class={buttonVariants({ variant: 'default', size: 'lg' })}
+    >
+      {primaryText}
+    </a>
+    <a class="cta-room__quiet" href={secondaryHref}>
+      {secondaryText}
+    </a>
   </div>
 </section>
 
 <style>
   .cta-room {
-    width: min(100%, 89.5rem);
-    margin: 0 auto;
-    padding: clamp(3rem, 6vw, 6rem) 2rem;
+    margin-inline: calc(50% - 50vw);
+    padding: var(--section-gap)
+      max(var(--site-margin), env(safe-area-inset-right)) var(--section-gap)
+      max(var(--site-margin), env(safe-area-inset-left));
     text-align: center;
-    background: #141413;
-    color: #faf9f5;
-    border: 1px solid #3d3d3a;
-    border-radius: 16px;
-  }
-  .cta-room__eyebrow {
-    margin: 0 0 16px;
-    color: #ebc9b7;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    background: transparent;
+    color: var(--ink);
+    border: 0;
+    border-radius: 0;
   }
   .cta-room h2 {
     max-width: 22ch;
     margin: 0 auto 16px;
-    color: #faf9f5;
+    color: var(--ink);
     font-family: var(--font-display);
     font-size: clamp(2rem, 1.69rem + 1.31vw, 3rem);
     font-weight: 700;
@@ -64,7 +61,7 @@ const {
   .cta-room__text {
     max-width: 560px;
     margin: 0 auto 32px;
-    color: #b0aea5;
+    color: var(--body-ink);
     font-family: var(--font-serif);
     font-size: clamp(1.125rem, 1.09rem + 0.16vw, 1.25rem);
     line-height: 1.4;
@@ -74,18 +71,23 @@ const {
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 8px 24px;
+    gap: var(--space-2) var(--gap-m);
   }
   .cta-room__quiet {
-    color: #faf9f5;
+    color: var(--ink);
+    font-family: var(--font-sans);
     font-size: 1rem;
     text-decoration: underline;
     text-underline-offset: 4px;
-    text-decoration-color: rgba(250, 249, 245, 0.4);
+    text-decoration-color: rgba(20, 20, 19, 0.4);
   }
-  .cta-room__quiet:hover { text-decoration-color: #faf9f5; }
+  .cta-room__quiet:hover {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
+  }
   @media (max-width: 767px) {
-    .cta-room { border-radius: 16px; }
-    .cta-room__actions { flex-direction: column; }
+    .cta-room__actions {
+      flex-direction: column;
+    }
   }
 </style>

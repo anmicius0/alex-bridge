@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-04
+title: 'Transfer nach 2SA-Eröffnung'
 date: 2026-06-04
 choices:
   - choiceText: PASSE

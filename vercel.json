@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/calendar/online",
+      "destination": "/kurse",
+      "permanent": true
+    },
+    {
+      "source": "/calendar/:slug",
+      "destination": "/kurse/:slug",
+      "permanent": true
+    }
+  ]
+}

@@ -1,61 +1,139 @@
 ---
-import { getSortedBlogPosts } from '@features/blog/services/blog';
+import { getSortedBlogPosts } from '@lib/collections';
 import MenuButton from './MenuButton.astro';
 
-interface Props { class?: string }
+interface Props {
+  class?: string;
+}
 const { class: extraClass = '' } = Astro.props;
 const blogPosts = await getSortedBlogPosts();
 const latestPost = blogPosts[0];
 const links = [
-  { name: 'Blog', path: '/blog' }, { name: 'Reisen', path: '/holiday' },
-  { name: 'Kurse', path: '/calendar/online' }, { name: 'Quiz', path: '/quiz' },
+  { name: 'Kurse', path: '/kurse' },
+  { name: 'Reisen', path: '/holiday' },
+  { name: 'Quiz', path: '/quiz' },
   { name: 'Unterlagen', path: '/file' },
+  { name: 'Blog', path: '/blog' },
 ];
 const pathname = Astro.url.pathname;
 const isActive = (p: string) => pathname === p || pathname.startsWith(p + '/');
+const showBanner = pathname === '/';
 ---
 
-{latestPost && (
-<div class="site-banner" role="note">
-  <div class="site-banner__inner">
-    <span>Neu im Blog</span>
-    <a href={`/blog/${latestPost.id}`}>{latestPost.data.title}</a>
+{latestPost && showBanner && (
+  <div class="site-banner" role="note">
+    <div class="site-banner__inner">
+      <span>Neu im Blog</span>
+      <a href={`/blog/${latestPost.id}`}>{latestPost.data.title}</a>
+    </div>
   </div>
-</div>
 )}
 <header class:list={['site-header', extraClass]}>
   <div class="site-nav">
-    <a href="/" class="site-brand" aria-label="Bridge mit Alexander – Startseite">Bridge mit Alexander</a>
+    <a
+      href="/"
+      class="site-brand"
+      aria-label="Bridge mit Alexander – Startseite"
+    >
+      Bridge mit Alexander
+    </a>
     <nav class="site-links" aria-label="Hauptnavigation">
-      {links.map((link) => <a href={link.path} aria-current={isActive(link.path) ? 'page' : undefined} class:list={[isActive(link.path) && 'is-active']}>{link.name}</a>)}
+      {links.map((link) => (
+        <a
+          href={link.path}
+          aria-current={isActive(link.path) ? 'page' : undefined}
+          class:list={[isActive(link.path) && 'is-active']}
+        >
+          {link.name}
+        </a>
+      ))}
     </nav>
     <div class="site-mobile-actions">
       <MenuButton />
-      <div class="font-controls font-controls--header" role="group" aria-label="Schriftgröße anpassen">
-        <button class="font-toggle font-toggle--small" type="button" data-font-dir="-1" aria-label="Schrift verkleinern" title="Schrift verkleinern">A−</button>
-        <button class="font-toggle font-toggle--large" type="button" data-font-dir="1" aria-label="Schrift vergrößern" title="Schrift vergrößern">A+</button>
+      <div
+        class="font-controls font-controls--header"
+        role="group"
+        aria-label="Schriftgröße anpassen"
+      >
+        <button
+          class="font-toggle font-toggle--small"
+          type="button"
+          data-font-dir="-1"
+          aria-label="Schrift verkleinern"
+          title="Schrift verkleinern"
+        >
+          A−
+        </button>
+        <button
+          class="font-toggle font-toggle--large"
+          type="button"
+          data-font-dir="1"
+          aria-label="Schrift vergrößern"
+          title="Schrift vergrößern"
+        >
+          A+
+        </button>
       </div>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Dunkles Design aktivieren" title="Dunkles Design aktivieren">
-        <span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>
-      </button>
     </div>
   </div>
 </header>
 <div id="menu-content" class="mobile-drawer" aria-hidden="true" inert>
   <div class="mobile-drawer__bar">
-    <a href="/" class="mobile-drawer__brand">Bridge mit Alexander</a>
-    <button id="menu-close" type="button" aria-label="Menü schließen" class="mobile-drawer__close" data-menu-fallback="close">Schließen</button>
+    <a href="/" class="mobile-drawer__brand">
+      Bridge mit Alexander
+    </a>
+    <button
+      id="menu-close"
+      type="button"
+      aria-label="Menü schließen"
+      class="mobile-drawer__close"
+    >
+      Schließen
+    </button>
   </div>
   <nav aria-label="Mobile Hauptnavigation">
     <ul>
-      {links.map((link) => <li><a href={link.path} aria-current={isActive(link.path) ? 'page' : undefined} class:list={[isActive(link.path) && 'is-active']}>{link.name}<span aria-hidden="true">↗</span></a></li>)}
+      {links.map((link) => (
+        <li>
+          <a
+            href={link.path}
+            aria-current={isActive(link.path) ? 'page' : undefined}
+            class:list={[isActive(link.path) && 'is-active']}
+          >
+            {link.name}
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
     </ul>
   </nav>
   <div class="drawer-font">
-    <span class="drawer-font__label" id="drawer-font-label">Schriftgröße</span>
-    <div class="drawer-font__controls" role="group" aria-labelledby="drawer-font-label">
-      <button class="font-toggle font-toggle--small" type="button" data-font-dir="-1" aria-label="Schrift verkleinern" title="Schrift verkleinern">A−</button>
-      <button class="font-toggle font-toggle--large" type="button" data-font-dir="1" aria-label="Schrift vergrößern" title="Schrift vergrößern">A+</button>
+    <span class="drawer-font__label" id="drawer-font-label">
+      Schriftgröße
+    </span>
+    <div
+      class="drawer-font__controls"
+      role="group"
+      aria-labelledby="drawer-font-label"
+    >
+      <button
+        class="font-toggle font-toggle--small"
+        type="button"
+        data-font-dir="-1"
+        aria-label="Schrift verkleinern"
+        title="Schrift verkleinern"
+      >
+        A−
+      </button>
+      <button
+        class="font-toggle font-toggle--large"
+        type="button"
+        data-font-dir="1"
+        aria-label="Schrift vergrößern"
+        title="Schrift vergrößern"
+      >
+        A+
+      </button>
     </div>
   </div>
 </div>
@@ -64,32 +142,10 @@ const isActive = (p: string) => pathname === p || pathname.startsWith(p + '/');
   import { initMobileMenu } from '@hooks/use-mobile-menu';
   initMobileMenu();
 
-  const initThemeToggle = () => {
-    const button = document.querySelector<HTMLButtonElement>('#theme-toggle');
-    if (!button || button.dataset.initialized) return;
-    button.dataset.initialized = 'true';
-
-    const applyTheme = (theme: 'light' | 'dark') => {
-      document.documentElement.dataset.theme = theme;
-      const dark = theme === 'dark';
-      button.setAttribute('aria-label', `${dark ? 'Helles' : 'Dunkles'} Design aktivieren`);
-      button.title = `${dark ? 'Helles' : 'Dunkles'} Design aktivieren`;
-      button.querySelector('.material-symbols-outlined')!.textContent = dark ? 'light_mode' : 'dark_mode';
-    };
-
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'light' || savedTheme === 'dark') applyTheme(savedTheme);
-    else applyTheme('light');
-
-    button.addEventListener('click', () => {
-      const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('theme', theme);
-      applyTheme(theme);
-    });
-  };
-
   const initFontControls = () => {
-    const controls = [...document.querySelectorAll<HTMLButtonElement>('[data-font-dir]')];
+    const controls = [
+      ...document.querySelectorAll<HTMLButtonElement>('[data-font-dir]'),
+    ];
     const sentinel = controls[0];
     if (!sentinel || sentinel.dataset.initialized) return;
     sentinel.dataset.initialized = 'true';
@@ -98,44 +154,70 @@ const isActive = (p: string) => pathname === p || pathname.startsWith(p + '/');
     const labels = ['klein', 'Standard', 'groß', 'sehr groß'];
     let index = 1;
 
+    const STORAGE_KEY = 'font-scale:v1';
+    const LEGACY_STORAGE_KEY = 'font-scale';
+    let cachedScale: string | null | undefined;
+
+    const readStoredScale = () => {
+      if (cachedScale !== undefined) return cachedScale;
+      let value: string | null = null;
+      try {
+        value = localStorage.getItem(STORAGE_KEY);
+        if (value === null) {
+          const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacy !== null) {
+            value = legacy;
+            try {
+              localStorage.setItem(STORAGE_KEY, legacy);
+            } catch {
+              // Quota/private-mode write failure: keep reading legacy value.
+            }
+            try {
+              localStorage.removeItem(LEGACY_STORAGE_KEY);
+            } catch {
+              // Ignore cleanup failure; versioned key already holds the value.
+            }
+          }
+        }
+      } catch {
+        value = null;
+      }
+      cachedScale = value;
+      return value;
+    };
+
+    const writeStoredScale = (value: string) => {
+      cachedScale = value;
+      try {
+        localStorage.setItem(STORAGE_KEY, value);
+      } catch {
+        // Private-mode/quota writes must not break font scaling.
+      }
+    };
+
     const applyLevel = (next: number) => {
       index = Math.min(levels.length - 1, Math.max(0, next));
       document.documentElement.style.fontSize = `${levels[index]}%`;
-      localStorage.setItem('font-scale', String(levels[index]));
+      writeStoredScale(String(levels[index]));
       for (const control of controls) {
         const isDecrease = control.dataset.fontDir === '-1';
-        control.disabled = isDecrease ? index === 0 : index === levels.length - 1;
+        control.disabled = isDecrease
+          ? index === 0
+          : index === levels.length - 1;
         control.title = `Schrift ${isDecrease ? 'verkleinern' : 'vergrößern'} (aktuell: ${labels[index]})`;
       }
     };
 
-    const saved = Number(localStorage.getItem('font-scale'));
+    const saved = Number(readStoredScale());
     const savedIndex = levels.indexOf(saved);
     applyLevel(savedIndex === -1 ? 1 : savedIndex);
 
     for (const control of controls) {
-      control.addEventListener('click', () => applyLevel(index + Number(control.dataset.fontDir)));
+      control.addEventListener('click', () =>
+        applyLevel(index + Number(control.dataset.fontDir))
+      );
     }
   };
 
-  initThemeToggle();
   initFontControls();
-  document.addEventListener('astro:page-load', initThemeToggle);
-  document.addEventListener('astro:page-load', initFontControls);
-</script>
-<script is:inline>
-  // Fallback: opens/closes the mobile drawer even if the bundled module above fails to load.
-  (function () {
-    const panel = document.getElementById('menu-content');
-    if (!panel) return;
-    document.querySelectorAll('[data-menu-fallback]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        const open = button.getAttribute('data-menu-fallback') === 'open';
-        panel.classList.toggle('is-open', open);
-        panel.setAttribute('aria-hidden', String(!open));
-        if (open) panel.removeAttribute('inert');
-        else panel.setAttribute('inert', '');
-      });
-    });
-  })();
 </script>

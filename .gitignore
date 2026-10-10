@@ -37,3 +37,4 @@ node_modules/
 # Repomix (Cleanup from template)
 # -------------------------
 .repomixignore
+.vercel

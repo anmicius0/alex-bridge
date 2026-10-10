@@ -9,7 +9,7 @@ const { title, description, centered = true, as = 'h1' } = Astro.props;
 const Heading = as;
 ---
 
-<div class:list={['mb-12 md:mb-16', centered && 'text-center']}>
+<div class:list={['mb-12', centered && 'text-center']}>
   <Heading class="mb-4 text-[var(--ink)] font-bold text-3xl md:text-5xl leading-[1.1] font-display text-balance">{title}</Heading>
   {description && (
     <p class="text-base md:text-lg text-[var(--body-ink)] max-w-2xl mx-auto leading-[1.4]">

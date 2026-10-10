@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-06
+title: 'Ausspiel gegen 3SA'
 date: 2026-06-06
 choices:
   - choiceText: ♠D

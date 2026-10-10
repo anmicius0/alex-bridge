@@ -1,5 +1,5 @@
 ---
-title: ALEXANDER GEWINNT DIE DEUTSCHE PAARMEISTERSCHAFT 2025 1BL
+title: Alexander gewinnt die Deutsche Paarmeisterschaft 2025 1BL
 time: 2025-10-29
 ---
 

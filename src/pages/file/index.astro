@@ -1,18 +1,19 @@
 ---
 import Layout from '@layouts/Layout.astro';
-import PageHeader from '@components/layout/PageHeader.astro';
-import ContentList from '@components/content/ContentList.astro';
-import { getSortedFiles } from '@features/file/services/file';
+import NewsIndex, { type NewsItem } from '@components/content/NewsIndex.astro';
+import { getSortedFiles } from '@lib/collections';
+import { toCards } from '@lib/content';
 
 const fileDocuments = await getSortedFiles();
+const items: NewsItem[] = toCards(fileDocuments, () => undefined);
 ---
 
-<Layout title="Unterlagen - Alexander Bridge" description="Laden Sie Ihre Bridge-Materialien herunter">
-  <PageHeader
+<Layout title="Unterlagen - Alexander Bridge" description="Laden Sie Ihre Bridge-Materialien herunter" width="wide">
+  <NewsIndex
     title="Unterlagen"
-    description="Laden Sie Ihre Bridge-Materialien und Dokumente herunter."
+    lede="Laden Sie Ihre Bridge-Materialien und Dokumente herunter."
+    category="Unterlagen"
+    items={items}
+    emptyText="Momentan keine Unterlagen — schauen Sie bald wieder vorbei!"
   />
-  <div class="mt-12">
-    <ContentList items={fileDocuments} />
-  </div>
 </Layout>

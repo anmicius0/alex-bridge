@@ -1,5 +1,5 @@
 ---
-import Button from '../components/ui/Button.astro';
+import { buttonVariants } from '@components/ui/button';
 import ErrorLayout from '../layouts/ErrorLayout.astro';
 ---
 
@@ -12,20 +12,23 @@ import ErrorLayout from '../layouts/ErrorLayout.astro';
 >
   <p class="mb-6 text-sm font-semibold">Wohin sollen wir Sie bringen?</p>
   <div class="flex flex-col justify-center gap-4 sm:flex-row">
-    <Button text="Zur Startseite" href="/" variant="primary" size="md" />
-    <Button
-      text="Zu den Kursen"
-      href="/calendar/online"
-      variant="primary"
-      size="md"
-    />
-    <Button text="Zu den Reisen" href="/holiday" variant="primary" size="md" />
+    <a href="/" class={buttonVariants({ variant: 'default' })}>
+      Zur Startseite
+    </a>
+    <a href="/kurse" class={buttonVariants({ variant: 'default' })}>
+      Zu den Kursen
+    </a>
+    <a href="/holiday" class={buttonVariants({ variant: 'default' })}>
+      Zu den Reisen
+    </a>
   </div>
 
   <span slot="footer">
     Wenn Sie denken, dass dies ein Fehler ist, kontaktieren Sie uns bitte über
-    die <a href="/" class="font-semibold underline transition hover:text-black"
-      >Startseite</a
-    >.
+    die{' '}
+    <a href="/" class="font-semibold underline transition hover:text-black">
+      Startseite
+    </a>
+    .
   </span>
 </ErrorLayout>

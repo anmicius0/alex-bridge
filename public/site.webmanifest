@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "short_name": "",
+  "name": "Bridge mit Alexander",
+  "short_name": "Bridge",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -15,7 +15,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#f38020",
-  "background_color": "#fcfbfa",
+  "theme_color": "#faf9f5",
+  "background_color": "#faf9f5",
   "display": "standalone"
 }

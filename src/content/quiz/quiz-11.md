@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-11
+title: 'Antwort auf die 3♥-Sperre'
 date: 2026-06-11
 choices:
   - choiceText: PASSE

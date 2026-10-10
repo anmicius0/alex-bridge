@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-10
+title: 'Wiedergebot nach 1♣ – 1♠: 2SA mit 18–19 FL'
 date: 2026-06-10
 choices:
   - choiceText: '2♥'

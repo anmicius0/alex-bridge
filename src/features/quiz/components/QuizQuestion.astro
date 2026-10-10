@@ -12,18 +12,18 @@ const LABELS = Array.from({ length: choices.length }, (_, i) =>
         <button
           data-choice-index={String(index)}
           data-is-correct={choice.isCorrect ? '1' : '0'}
-          class="quiz-option w-full min-h-[72px] p-5 text-left bg-[var(--surface-raised)] border border-[var(--line)] rounded-lg transition-colors duration-200 flex items-center gap-4 hover:bg-[var(--surface-soft)] cursor-pointer disabled:cursor-default"
+          class="quiz-option w-full min-h-[72px] p-5 text-left bg-[#e3dacc] border border-transparent rounded-2xl transition-colors duration-200 flex items-center gap-4 hover:bg-[#d9cdb4] cursor-pointer disabled:cursor-default"
         >
-          <span class="w-10 h-10 flex items-center justify-center rounded-lg bg-[var(--surface-sand)] text-[var(--ink)] text-sm font-bold shrink-0 label-badge transition-colors">
+          <span class="w-10 h-10 flex items-center justify-center rounded-lg bg-[#141413] text-[#faf9f5] text-sm font-bold shrink-0 label-badge transition-colors">
             {LABELS[index]}
           </span>
-          <div class="flex-1">
-            <p class="text-base font-medium text-[var(--ink)] leading-snug choice-text font-serif">
+          <div class="flex-1 min-w-0">
+            <p class="text-lg font-medium text-[var(--ink)] leading-snug choice-text font-serif">
               {choice.choiceText}
             </p>
           </div>
           <div class="status-indicator hidden">
-            <span class="material-symbols-outlined font-black" />
+            <span class="material-symbols-outlined font-black" aria-hidden="true" />
           </div>
         </button>
       ))
@@ -32,7 +32,9 @@ const LABELS = Array.from({ length: choices.length }, (_, i) =>
 
   <div
     data-feedback
-    class="hidden p-6 md:p-8 mb-8 border border-[var(--line)] rounded-2xl transform scale-95 opacity-0 transition-all duration-300 bg-[var(--surface-raised)]"
+    aria-live="polite"
+    aria-atomic="true"
+    class="hidden p-6 md:p-8 mb-8 border border-transparent rounded-2xl transform scale-95 opacity-0 transition-[opacity,transform,border-color,background-color] duration-300 bg-[#e3dacc]"
   >
     <div
       data-result
@@ -45,7 +47,7 @@ const LABELS = Array.from({ length: choices.length }, (_, i) =>
       Analyse & Erläuterung
     </p>
     <p
-      class="text-base text-[var(--body-ink)] leading-[1.4]"
+      class="text-[1.0625rem] text-[var(--ink)] leading-[1.55]"
       data-explanation
     >
     </p>

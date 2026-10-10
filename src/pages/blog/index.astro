@@ -1,18 +1,19 @@
 ---
 import Layout from '@layouts/Layout.astro';
-import PageHeader from '@components/layout/PageHeader.astro';
-import ContentList from '@components/content/ContentList.astro';
-import { getSortedBlogPosts } from '@features/blog/services/blog';
+import NewsIndex, { type NewsItem } from '@components/content/NewsIndex.astro';
+import { getSortedBlogPosts } from '@lib/collections';
+import { toCards } from '@lib/content';
 
 const posts = await getSortedBlogPosts();
+const items: NewsItem[] = toCards(posts, (post) => `/blog/${post.id}`);
 ---
 
-<Layout title="Blog - Alexander Bridge" description="Bridge-Tipps und Neuigkeiten">
-  <PageHeader
+<Layout title="Blog - Alexander Bridge" description="Bridge-Tipps und Neuigkeiten" width="wide">
+  <NewsIndex
     title="Blog"
-    description="Bridge-Tipps und Neuigkeiten"
+    lede="Bridge-Tipps und Neuigkeiten aus Lübeck, Travemünde und der Turnierwelt."
+    category="Blog"
+    items={items}
+    emptyText="Momentan keine Einträge — schauen Sie bald wieder vorbei!"
   />
-  <div class="mt-12">
-    <ContentList items={posts} imagePosition="left" />
-  </div>
 </Layout>

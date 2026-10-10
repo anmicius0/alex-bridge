@@ -1,0 +1,167 @@
+---
+import { buttonVariants } from '@components/ui/button';
+import { cn } from 'cn';
+import CtaRoom from '@components/layout/CtaRoom.astro';
+import PageHeader from '@components/layout/PageHeader.astro';
+import CourseFacts from '@components/content/CourseFacts.astro';
+import Layout from '@layouts/Layout.astro';
+
+const title = 'Keine Angst vor Sans-Atout';
+const description =
+  'Bridge-Seminar mit Alexander Smirnov in Lübeck — Alleinspieltechnik in Sans-Atout-Kontrakten. Sonntag, 01. November 2026, 12:00 – 16:00 Uhr.';
+
+const facts = [
+  { term: 'Format', value: 'Präsenz-Seminar' },
+  {
+    term: 'Termin',
+    value: 'Sonntag, 01. November 2026 · 12:00 – 16:00 Uhr',
+  },
+  { term: 'Ort', value: 'Kronsforder Allee 73D — Gemeinschaftsraum, Lübeck' },
+  {
+    term: 'Kosten',
+    value:
+      '32&nbsp;€ pro Teilnehmer (schriftliche Unterlagen inklusive; weitere Mappen 10&nbsp;€)',
+  },
+  {
+    term: 'Anmeldung',
+    value:
+      'Bevorzugt per WhatsApp: <a href="https://wa.me/491794880345?text=Hallo%20Alexander%2C%20ich%20m%C3%B6chte%20mich%20f%C3%BCr%20das%20Seminar%20Keine%20Angst%20vor%20Sans-Atout%20in%20L%C3%BCbeck%20anmelden.">0179/4880345</a> oder per E-Mail an <a href="mailto:bridge.mit.alexander@gmx.de">bridge.mit.alexander@gmx.de</a>',
+  },
+];
+---
+
+<Layout
+  title={`${title} - Alexander Bridge`}
+  description={description}
+  width="wide"
+>
+  <PageHeader
+    title={title}
+    description="Alleinspieltechnik in Sans-Atout-Kontrakten — Bridge-Seminar mit Alexander Smirnov in Lübeck."
+  />
+
+  <article class="seminar-article">
+    <CourseFacts facts={facts} />
+
+    <section class="seminar-section">
+      <h2>Worum es geht</h2>
+      <p>
+        In diesem Seminar widmen wir uns einer der wichtigsten Fragen im
+        Alleinspiel: Wer ist der gefährliche Gegner — und wie spiele ich korrekt
+        dagegen an? Wir analysieren typische Spielsituationen, üben das richtige
+        Timing und lernen, wie man gefährliche Gegner neutralisiert, ohne
+        unnötige Risiken einzugehen.
+      </p>
+      <p>
+        Stiche zählen – Timing verstehen – Sicherheit gewinnen: Das Alleinspiel
+        in Sans Atout verlangt präzises Denken, gutes Timing und eine klare
+        Strategie. Wir zeigen, wie man typische Probleme erkennt, die richtigen
+        Prioritäten setzt und den Spielplan sicher ausführt.
+      </p>
+    </section>
+
+    <section class="seminar-section">
+      <h2>Inhalte</h2>
+      <ul>
+        <li>Stiche zählen: die Grundlage jedes SA-Spielplans</li>
+        <li>
+          Ducken als Technik: Tempo kontrollieren, Gegner aus dem Spiel halten
+        </li>
+        <li>
+          Blanco Coup und Entblockieren: kleine Feinheiten mit großer Wirkung
+        </li>
+        <li>Die 7er-Regel und ihre Ausnahmen</li>
+        <li>Schnitt: Impass und Expass — Chancen richtig einschätzen</li>
+        <li>EVI-Regel: Entscheidungshilfe im kritischen Moment</li>
+        <li>Abwurfzwang: der einfache Squeeze im praktischen Einsatz</li>
+      </ul>
+    </section>
+
+    <section class="seminar-section">
+      <h2>Gut zu wissen</h2>
+      <ul>
+        <li>
+          Dieses Seminar ist auch ohne Teilnahme Ihres festen Partners sehr
+          empfehlenswert!
+        </li>
+        <li>
+          Parken: gebührenpflichtig auf dem Sana-Parkplatz — gerne schicken wir
+          Ihnen eine Wegbeschreibung zu.
+        </li>
+      </ul>
+      <div class="seminar-actions">
+        <a
+          href="https://wa.me/491794880345?text=Hallo%20Alexander%2C%20ich%20m%C3%B6chte%20mich%20f%C3%BCr%20das%20Seminar%20Keine%20Angst%20vor%20Sans-Atout%20in%20L%C3%BCbeck%20anmelden."
+          class={buttonVariants({ variant: 'default' })}
+        >
+          Per WhatsApp anmelden
+        </a>
+        <a
+          href="mailto:bridge.mit.alexander@gmx.de"
+          class={cn(
+            buttonVariants({ variant: 'default' }),
+            'bg-[#faf9f5] text-[#141413] border border-[#d1cfc5] hover:bg-[#e8e6dc] hover:text-[#141413]'
+          )}
+        >
+          Per E-Mail anmelden
+        </a>
+      </div>
+    </section>
+  </article>
+
+  <CtaRoom
+    title="Lust auf Bridge — online, vor Ort oder auf Reisen?"
+    text="Wählen Sie zwischen Online-Kursen, Unterricht vor Ort und Bridge-Reisen mit Begleitung."
+    primaryText="Alle Kurse ansehen"
+    primaryHref="/kurse"
+    secondaryText="Zum Quiz"
+    secondaryHref="/quiz"
+  />
+</Layout>
+
+<style>
+  .seminar-article {
+    max-width: 640px;
+    margin-inline: auto;
+    /* No bottom margin: the closing CtaRoom owns the separation (single gap). */
+    margin-bottom: 0;
+  }
+  .seminar-section {
+    padding-block: 0;
+    margin-bottom: 1.75rem;
+  }
+  .seminar-section:last-child {
+    margin-bottom: 0;
+  }
+  .seminar-section h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 0.75rem;
+  }
+  .seminar-section p {
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    margin: 0 0 0.75rem;
+  }
+  .seminar-section p:last-child {
+    margin-bottom: 0;
+  }
+  .seminar-section ul {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .seminar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 3rem;
+  }
+</style>

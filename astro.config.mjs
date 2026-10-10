@@ -1,4 +1,5 @@
 import sitemap from '@astrojs/sitemap';
+import react from '@astrojs/react';
 import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
@@ -7,7 +8,7 @@ import { fileURLToPath, URL } from 'node:url';
 export default defineConfig({
   output: 'static',
   adapter: vercel({}),
-  integrations: [sitemap()],
+  integrations: [react(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
     resolve: {

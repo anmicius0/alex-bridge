@@ -1,0 +1,79 @@
+---
+/**
+ * CourseFacts — shared "nutrition label" for course/seminar detail pages.
+ *
+ * Canonical row order (omit rows that don't apply, keep the order):
+ * Format → Termine/Termin → Ort (presence) → Voraussetzung (online)
+ * → Kosten → Zahlung → Anmeldung → Hinweis (always last).
+ *
+ * Values are HTML strings (links allowed), rendered with `set:html`.
+ */
+interface Fact {
+  term: string;
+  value: string;
+}
+
+interface Props {
+  facts: Fact[];
+}
+
+const { facts } = Astro.props;
+---
+
+<aside class="seminar-facts" aria-label="Seminardetails">
+  <dl>
+    {
+      facts.map((fact) => (
+        <div>
+          <dt>{fact.term}</dt>
+          <dd set:html={fact.value} />
+        </div>
+      ))
+    }
+  </dl>
+</aside>
+
+<style>
+  .seminar-facts {
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 1.25rem 0;
+    margin-bottom: 1.75rem;
+  }
+  .seminar-facts dl {
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .seminar-facts dl > div {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .seminar-facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--body-ink);
+  }
+  .seminar-facts dd {
+    margin: 0;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  /* :global — fact values arrive as HTML strings via set:html, so their
+     anchors carry no scope attribute and plain scoped selectors miss them. */
+  .seminar-facts :global(a) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+  /* Click affordance: ↗ marker matching the mobile-drawer link icon. */
+  .seminar-facts :global(a)::after {
+    content: '↗';
+    display: inline-block;
+    margin-left: 0.2em;
+    text-decoration: none;
+  }
+</style>

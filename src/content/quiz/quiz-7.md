@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-07
+title: 'Fitpunkte zählen nach Sprunghebung'
 date: 2026-06-07
 choices:
   - choiceText: 13FV

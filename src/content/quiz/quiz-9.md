@@ -1,5 +1,5 @@
 ---
-title: Quiz vom 2026-06-09
+title: 'Verspätete Hebung nach 1♠'
 date: 2026-06-09
 choices:
   - choiceText: 1SA

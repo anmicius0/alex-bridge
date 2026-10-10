@@ -1,0 +1,131 @@
+---
+/**
+ * EntryList — shared archive-row list for dated collections (courses, quiz).
+ * One row per entry: mono date label | optional kicker + title link.
+ * Full-width rows with top-only hairlines (archive density, no card chrome).
+ */
+export interface EntryListItem {
+  /** Machine-readable value for `<time datetime>`. */
+  datetime?: string;
+  /** Human-readable date label, e.g. `Montag, 12. Oktober 2026 · 11:15 Uhr`. */
+  timeLabel?: string;
+  /** Optional mono kicker above the title (series · part). */
+  kicker?: string;
+  title: string;
+  href?: string;
+}
+
+interface Props {
+  items: EntryListItem[];
+  emptyTitle: string;
+  emptyText?: string;
+}
+
+const { items, emptyTitle, emptyText } = Astro.props;
+---
+
+{
+  items.length > 0 ? (
+    <ul class="entry-list">
+      {items.map((item) => (
+        <li>
+          {item.timeLabel && (
+            <time datetime={item.datetime}>{item.timeLabel}</time>
+          )}
+          <div class="entry-item">
+            {item.kicker && <p class="entry-kicker">{item.kicker}</p>}
+            {item.href ? (
+              <a href={item.href}>{item.title}</a>
+            ) : (
+              <span>{item.title}</span>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="entry-empty">
+      <p class="entry-empty__title">{emptyTitle}</p>
+      {emptyText && <p class="entry-empty__text">{emptyText}</p>}
+      {Astro.slots.has('actions') && (
+        <div class="entry-empty__actions">
+          <slot name="actions" />
+        </div>
+      )}
+    </div>
+  )
+}
+
+<style>
+  .entry-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .entry-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 2rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .entry-list li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .entry-list time {
+    flex: 0 0 16rem;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--body-ink);
+  }
+  .entry-list a {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .entry-list a:hover {
+    text-decoration: underline;
+  }
+  .entry-item {
+    display: grid;
+    gap: 0.25rem;
+  }
+  .entry-kicker {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-ink);
+  }
+  .entry-list span {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .entry-empty {
+    max-width: 42rem;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .entry-empty__title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .entry-empty__text {
+    margin: 1rem 0 2rem;
+    color: var(--body-ink);
+    line-height: 1.6;
+  }
+  .entry-empty__actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+</style>

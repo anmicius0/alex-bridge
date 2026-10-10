@@ -1,0 +1,182 @@
+---
+import { buttonVariants } from '@components/ui/button';
+import { cn } from 'cn';
+import CtaRoom from '@components/layout/CtaRoom.astro';
+import PageHeader from '@components/layout/PageHeader.astro';
+import CourseFacts from '@components/content/CourseFacts.astro';
+import Layout from '@layouts/Layout.astro';
+
+const title = 'Die Blattbewertung';
+const description =
+  'Online-Webinare mit Alexander Smirnov — Hände realistisch, präzise und partnerschaftlich bewerten. Mittwochs 07.10., 14.10., 21.10. und 28.10.2026, jeweils 17:00 – 18:00 Uhr.';
+
+const facts = [
+  { term: 'Format', value: 'Online-Webinar' },
+  {
+    term: 'Termine',
+    value:
+      'Mittwochs, jeweils 17:00 – 18:00 Uhr:<br>07.10. · 14.10. · 21.10. · 28.10.2026',
+  },
+  {
+    term: 'Voraussetzung',
+    value: 'BBO — <a href="https://www.bridgebase.com">www.bridgebase.com</a>',
+  },
+  {
+    term: 'Kosten',
+    value: '15&nbsp;€ pro Einzeltermin oder 50&nbsp;€ für das 4er-Paket.',
+  },
+  {
+    term: 'Zahlung',
+    value:
+      'Überweisung an Alexander Smirnov, IBAN: DE93 2307 0700 0425 7242 01',
+  },
+  {
+    term: 'Anmeldung',
+    value:
+      'Bevorzugt per WhatsApp: <a href="https://wa.me/491794880345?text=Hallo%20Alexander%2C%20ich%20m%C3%B6chte%20mich%20f%C3%BCr%20die%20Webinarreihe%20Blattbewertung%20anmelden.">0179/4880345</a> oder per E-Mail an <a href="mailto:alexis-bridge@gmx.de">alexis-bridge@gmx.de</a>',
+  },
+  {
+    term: 'Hinweis',
+    value:
+      'Teil I (07.10.) hat bereits stattgefunden — der Einstieg ab Teil II ist möglich.',
+  },
+];
+---
+
+<Layout
+  title={`${title} - Alexander Bridge`}
+  description={description}
+  width="wide"
+>
+  <PageHeader
+    title={title}
+    description="Wie Sie Ihre Hände richtig einschätzen — und bessere Entscheidungen treffen."
+  />
+
+  <article class="seminar-article">
+    <CourseFacts facts={facts} />
+
+    <section class="seminar-section">
+      <h2>Worum es geht</h2>
+      <p>
+        Die Blattbewertung ist der Schlüssel zu guten Bietentscheidungen. In
+        dieser Webinarreihe lernen Sie, wie Sie Ihre Hände realistisch, präzise
+        und partnerschaftlich bewerten — weit über die reine Punktzählung
+        hinaus.
+      </p>
+    </section>
+
+    <section class="seminar-section">
+      <h2>Inhalte der Reihe</h2>
+      <ul>
+        <li>Klassische Punktbewertung: Stärken, Grenzen, typische Fehler</li>
+        <li>Verteilungspunkte richtig anwenden</li>
+        <li>
+          Aufwertung und Abwertung: Wann ist ein 12-Punkte-Blatt stärker als 15
+          Punkte?
+        </li>
+        <li>Bedeutung von Fit, Länge und Kartenqualität</li>
+        <li>
+          Moderne Handbewertung: Losing Trick Count, Cover Cards, Handstruktur
+        </li>
+        <li>Praktische Beispielhände aus dem Turnieralltag</li>
+        <li>
+          Gemeinsame Analyse: Wie viele Stiche verspricht dieses Blatt wirklich?
+        </li>
+      </ul>
+    </section>
+
+    <section class="seminar-section">
+      <h2>Termine &amp; Themen</h2>
+      <ul>
+        <li>
+          <strong>Mittwoch, 07.10.:</strong> Teil I — bereits stattgefunden.
+        </li>
+        <li>
+          <strong>Mittwoch, 14.10.:</strong> Teil II — Blattbewertung nach
+          Stichen: starke und schwache Eröffnungen und die Weiterreizung.
+        </li>
+        <li>
+          <strong>Mittwoch, 21.10.:</strong> Teil III — Moderne Hand-Evaluation:
+          Losing Trick Count, Cover Cards, Handstruktur.
+        </li>
+        <li>
+          <strong>Mittwoch, 28.10.:</strong> Teil IV — Praktische Übungen.
+        </li>
+      </ul>
+      <div class="seminar-actions">
+        <a
+          href="https://wa.me/491794880345?text=Hallo%20Alexander%2C%20ich%20m%C3%B6chte%20mich%20f%C3%BCr%20die%20Webinarreihe%20Blattbewertung%20anmelden."
+          class={buttonVariants({ variant: 'default' })}
+        >
+          Per WhatsApp anmelden
+        </a>
+        <a
+          href="mailto:alexis-bridge@gmx.de"
+          class={cn(
+            buttonVariants({ variant: 'default' }),
+            'bg-[#faf9f5] text-[#141413] border border-[#d1cfc5] hover:bg-[#e8e6dc] hover:text-[#141413]'
+          )}
+        >
+          Per E-Mail anmelden
+        </a>
+      </div>
+    </section>
+  </article>
+
+  <CtaRoom
+    title="Lust auf Bridge — online, vor Ort oder auf Reisen?"
+    text="Wählen Sie zwischen Online-Kursen, Unterricht vor Ort und Bridge-Reisen mit Begleitung."
+    primaryText="Alle Kurse ansehen"
+    primaryHref="/kurse"
+    secondaryText="Zum Quiz"
+    secondaryHref="/quiz"
+  />
+</Layout>
+
+<style>
+  .seminar-article {
+    max-width: 640px;
+    margin-inline: auto;
+    /* No bottom margin: the closing CtaRoom owns the separation (single gap). */
+    margin-bottom: 0;
+  }
+  .seminar-section {
+    padding-block: 0;
+    margin-bottom: 1.75rem;
+  }
+  .seminar-section:last-child {
+    margin-bottom: 0;
+  }
+  .seminar-section h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 0.75rem;
+  }
+  .seminar-section p {
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    margin: 0 0 0.75rem;
+  }
+  .seminar-section p:last-child {
+    margin-bottom: 0;
+  }
+  .seminar-section ul {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .seminar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 3rem;
+  }
+</style>

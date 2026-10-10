@@ -75,11 +75,15 @@ async function containsMarkdownFile(directory: string): Promise<boolean> {
     return false;
   }
 
+  const subdirectories: string[] = [];
   for (const entry of entries) {
-    const entryPath = resolve(directory, entry.name);
     if (entry.isFile() && entry.name.endsWith('.md')) return true;
-    if (entry.isDirectory() && (await containsMarkdownFile(entryPath)))
-      return true;
+    if (entry.isDirectory())
+      subdirectories.push(resolve(directory, entry.name));
   }
-  return false;
+  if (subdirectories.length === 0) return false;
+  const results = await Promise.all(
+    subdirectories.map((entryPath) => containsMarkdownFile(entryPath))
+  );
+  return results.some(Boolean);
 }
