@@ -32,19 +32,23 @@ export class ErrorHandler {
     }
   }
 
+  /**
+   * Copies error fields onto a fresh object: never mutates the caller's
+   * error, so logging context can't leak into rethrown errors elsewhere.
+   */
   static normalizeError(error: unknown, context?: string): AppError {
     if (error instanceof Error) {
       const source = error as AppError;
-      // Never mutate the input: callers may reuse the same error object.
-      if (source.context !== undefined && source.timestamp !== undefined)
-        return source;
-      const copy = new Error(source.message) as AppError;
-      copy.name = source.name;
-      copy.stack = source.stack;
-      copy.status = source.status;
-      copy.context = source.context ?? context;
-      copy.timestamp = source.timestamp ?? new Date();
-      return copy;
+      const err = new Error(source.message) as AppError;
+      err.name = source.name;
+      err.stack = source.stack;
+      if (source.status !== undefined) err.status = source.status;
+      if ('cause' in source && source.cause !== undefined) {
+        (err as AppError & { cause: unknown }).cause = source.cause;
+      }
+      err.context = source.context ?? context;
+      err.timestamp = source.timestamp ?? new Date();
+      return err;
     }
 
     const err = new Error(String(error)) as AppError;
@@ -52,20 +56,5 @@ export class ErrorHandler {
     err.context = context;
     err.timestamp = new Date();
     return err;
-  }
-
-  static async safeExecute<T>(
-    operation: () => T | Promise<T>,
-    config: { context?: string; shouldThrow?: boolean } = {}
-  ): Promise<{ success: boolean; data?: T; error?: AppError }> {
-    try {
-      const data = await operation();
-      return { success: true, data };
-    } catch (error) {
-      const appError = this.normalizeError(error, config.context);
-      this.logError(appError, config.context);
-      if (config.shouldThrow) throw appError;
-      return { success: false, error: appError };
-    }
   }
 }

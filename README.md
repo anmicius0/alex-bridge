@@ -10,7 +10,7 @@ bun run dev
 ```
 
 Edit or add `.md` files (plus images under `public/images/`), then verify with
-`bun run build` and check the affected route at `http://localhost:4321`.
+`bun run build` and check the affected route at `http://localhost:3000`.
 
 ## Checks
 

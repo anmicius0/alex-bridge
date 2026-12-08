@@ -1,6 +1,6 @@
 ---
 title: 'Verspätete Hebung nach 1♠'
-date: 2026-06-09
+date: 2026-09-20
 choices:
   - choiceText: 1SA
     isCorrect: false
@@ -14,16 +14,16 @@ explanation: 2♦ ist die beste Antwort. Sie sind zu stark, um sofort 4♠ zu
   reizen. Stichwort verspätete Hebung / Umwegreizung.
 ---
 
-### Ihr Partner eröffnet mit 1♠. Was reizen Sie mit folgender Hand?
+## Ihr Partner eröffnet mit 1♠. Was reizen Sie mit folgender Hand?
 
-#### Ihre Hand
+### Ihre Hand
 
 - ♠ 9 7 6
 - ♥ K 6
 - ♦ A K 5 4 2
 - ♣ A 6 2
 
-#### Gebot
+### Gebot
 
 | Partner | Sie |
 | :-----: | :-: |

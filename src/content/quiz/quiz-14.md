@@ -1,6 +1,6 @@
 ---
 title: 'Ausspiel gegen 4♠'
-date: 2026-06-14
+date: 2026-09-28
 choices:
   - choiceText: ♠D
     isCorrect: false
@@ -13,16 +13,16 @@ choices:
 explanation: ♥D ist der korrekte Anspiel von der Sequenz (Dame-Bube).
 ---
 
-### Die Gegner reizen 1♠- 2♠- 4♠. Ihr Partner und Sie passen. Was spielen Sie zum ersten Stich aus?
+## Die Gegner reizen 1♠- 2♠- 4♠. Ihr Partner und Sie passen. Was spielen Sie zum ersten Stich aus?
 
-#### Ihre Hand
+### Ihre Hand
 
 - ♠ D B 8
 - ♥ D B 3
 - ♦ D 8 7 5 2
 - ♣ A 2
 
-#### Anspiel
+### Anspiel
 
 | Gegner |
 | ------ | ----- |

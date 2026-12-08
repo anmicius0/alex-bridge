@@ -5,8 +5,11 @@ import {
   getEntryDate,
   getEntryExcerpt,
   getEntryImage,
+  hasAttachments,
   toCard,
   toCards,
+  toRowCard,
+  toRowCards,
 } from '../src/lib/content.ts';
 
 function entry(data, body = '', id = 'x') {
@@ -84,41 +87,6 @@ test('getEntryDate absorbs the time vs date schema difference', () => {
   assert.equal(getEntryDate(entry({ title: 'c' })), undefined);
 });
 
-test('getEntryDate coerces date-like strings and rejects invalid values', () => {
-  const coerced = getEntryDate(entry({ title: 's', time: '2026-05-01' }));
-  assert.ok(coerced instanceof Date);
-  assert.equal(coerced.toISOString(), '2026-05-01T00:00:00.000Z');
-  assert.equal(
-    getEntryDate(entry({ title: 'bad', time: 'not-a-date' })),
-    undefined
-  );
-  assert.equal(getEntryDate(entry({ title: 'bad2', date: '' })), undefined);
-  assert.equal(getEntryDate(entry({ title: 'bad3', time: null })), undefined);
-});
-
-test('toCard options skip excerpt/images/attachments for row paths', () => {
-  const card = toCard(
-    entry({ title: 'Row', time: new Date('2026-01-01') }, 'Body ![i](x.png)'),
-    '/blog/x',
-    { includeExcerpt: false, includeImages: false, includeAttachments: false }
-  );
-  assert.equal(card.excerpt, undefined);
-  assert.equal(card.image, undefined);
-  assert.deepEqual(card.images, []);
-  assert.equal(card.attachments, undefined);
-  assert.equal(card.title, 'Row');
-  assert.equal(card.href, '/blog/x');
-});
-
-test('toCard with numeric maxLength still works', () => {
-  const card = toCard(
-    entry({ title: 'T', time: new Date() }, 'Short body'),
-    '/blog/x',
-    10
-  );
-  assert.equal(card.excerpt, 'Short body');
-});
-
 test('toCards threads hrefs and computes each excerpt once', () => {
   const cards = toCards(
     [
@@ -140,4 +108,96 @@ test('helpers agree with toCard on one entry', () => {
   assert.equal(getEntryImage(e), card.image);
   assert.equal(getEntryDate(e), card.date);
   assert.equal(getEntryAttachments(e), undefined);
+});
+
+test('row detail skips body parsing: title, href and date only', () => {
+  const time = new Date('2026-01-02T00:00:00Z');
+  const card = toCard(
+    entry(
+      {
+        title: 'Row',
+        time,
+        description: 'Must be ignored',
+        attachments: ['/files/a.pdf'],
+      },
+      'Body ![i](pic.jpg) that must be ignored'
+    ),
+    '/blog/x',
+    { detail: 'row' }
+  );
+  assert.equal(card.title, 'Row');
+  assert.equal(card.href, '/blog/x');
+  assert.equal(card.date, time);
+  assert.equal(card.excerpt, undefined);
+  assert.equal(card.image, undefined);
+  assert.deepEqual(card.images, []);
+  assert.equal(card.attachments, undefined);
+});
+
+test('summary detail keeps the excerpt but skips images and attachments', () => {
+  const card = toCard(
+    entry(
+      {
+        title: 'Summary',
+        time: new Date('2026-01-02T00:00:00Z'),
+        attachments: ['/files/a.pdf'],
+      },
+      'Hello ![i](pic.jpg) tail'
+    ),
+    '/blog/x',
+    { detail: 'summary' }
+  );
+  assert.equal(card.excerpt, 'Hello tail');
+  assert.equal(card.image, undefined);
+  assert.deepEqual(card.images, []);
+  assert.equal(card.attachments, undefined);
+});
+
+test('numeric third argument still sets maxLength', () => {
+  const card = toCard(entry({ title: 'T' }, 'Hello world'), undefined, 5);
+  assert.equal(card.excerpt, 'Hello…');
+});
+
+test('toRowCard and toRowCards map rows without excerpts', () => {
+  const time = new Date('2026-01-02T00:00:00Z');
+  const single = toRowCard(entry({ title: 'One', time }, 'Body'), '/x');
+  assert.equal(single.excerpt, undefined);
+  assert.deepEqual(single.images, []);
+  const rows = toRowCards(
+    [entry({ title: 'One', time }, 'First'), entry({ title: 'Two' }, 'Second')],
+    (e) => `/blog/${e.id}`
+  );
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0]?.href, '/blog/x');
+  assert.equal(rows[0]?.date, time);
+  assert.equal(rows[1]?.date, undefined);
+});
+
+test('photo credit lines never leak into excerpts', () => {
+  const card = toCard(
+    entry(
+      { title: 'Trip' },
+      '![Hafen](/images/holiday/x/y.webp)\n\n<small>Foto: Daniela Kloth (GFDL, via Wikimedia Commons)</small>\n\n**Dozent:** Alexander Smirnov'
+    ),
+    '/holiday/x'
+  );
+  assert.equal(card.excerpt, 'Dozent: Alexander Smirnov');
+});
+
+test('hasAttachments reports attachment presence', () => {
+  assert.equal(hasAttachments({}), false);
+  assert.equal(hasAttachments({ attachments: [] }), false);
+  assert.equal(
+    hasAttachments({ attachments: [{ name: 'a.pdf', href: '/a.pdf' }] }),
+    true
+  );
+  assert.equal(
+    hasAttachments(
+      toCard(
+        entry({ title: 'Doc', attachments: ['/files/a.pdf'] }, 'Body'),
+        undefined
+      )
+    ),
+    true
+  );
 });

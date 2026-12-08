@@ -1,6 +1,6 @@
 ---
 title: 'Transfer nach 2SA-Eröffnung'
-date: 2026-06-04
+date: 2026-09-05
 choices:
   - choiceText: PASSE
     isCorrect: false
@@ -13,16 +13,16 @@ choices:
 explanation: 3♥, Transfer auf Pik
 ---
 
-### Ihr Partner eröffnet mit 2SA. Was reizen Sie mit folgender Hand?
+## Ihr Partner eröffnet mit 2SA. Was reizen Sie mit folgender Hand?
 
-#### Ihre Hand
+### Ihre Hand
 
 - ♠ D B 7 5 2
 - ♥ D 6 5
 - ♦ D 2
 - ♣ 7 6 2
 
-#### Gebot
+### Gebot
 
 | Partner | Sie |
 | :-----: | :-: |

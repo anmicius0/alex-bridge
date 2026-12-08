@@ -1,6 +1,6 @@
 ---
 title: 'Fitpunkte zählen nach Sprunghebung'
-date: 2026-06-07
+date: 2026-09-17
 choices:
   - choiceText: 13FV
     isCorrect: false
@@ -13,9 +13,9 @@ choices:
 explanation: 15 FV, 3♠ vom Partner zeigt 11-12FV
 ---
 
-### Die Reizung geht folgendermaßen:
+## Die Reizung geht folgendermaßen:
 
-#### Reizung
+### Reizung
 
 | Nord | Süd |
 | ---- | --- |

@@ -1,6 +1,6 @@
 ---
 title: 'Wiedergebot nach 1♣ – 1♠: 2SA mit 18–19 FL'
-date: 2026-06-10
+date: 2026-09-21
 choices:
   - choiceText: '2♥'
     isCorrect: false
@@ -13,16 +13,16 @@ choices:
 explanation: '2SA zeigt eine gleichmäßige Verteilung mit 18-19FL.'
 ---
 
-### Sie eröffnen 1♣ und Ihr Partner reizt 1♠. Was reizen Sie mit folgender Hand?
+## Sie eröffnen 1♣ und Ihr Partner reizt 1♠. Was reizen Sie mit folgender Hand?
 
-#### Ihre Hand
+### Ihre Hand
 
 - ♠ A K 7
 - ♥ A K 5 3
 - ♦ D 9 8
 - ♣ D 6 2
 
-#### Gebot
+### Gebot
 
 | Sie | Partner |
 | :-: | :-----: |

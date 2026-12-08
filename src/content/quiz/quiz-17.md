@@ -1,6 +1,6 @@
 ---
 title: 'Roman Keycard: Antwort auf 4SA'
-date: 2026-06-17
+date: 2026-10-09
 choices:
   - choiceText: Passe
     isCorrect: false
@@ -13,9 +13,9 @@ choices:
 explanation: 5♣ zeigt 3 Key Cards (Asse oder den ♥K)
 ---
 
-### Die Reizung geht folgendermaßen:
+## Die Reizung geht folgendermaßen:
 
-#### Reizung
+### Reizung
 
 | Nord | Süd |
 | :--: | :-: |
@@ -25,7 +25,7 @@ explanation: 5♣ zeigt 3 Key Cards (Asse oder den ♥K)
 
 Was soll Nord auf 4SA mit folgender Hand reizen?
 
-#### Nord's Hand
+### Nord's Hand
 
 - ♠ A 2
 - ♥ A K 5 2

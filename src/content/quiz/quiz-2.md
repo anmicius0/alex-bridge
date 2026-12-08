@@ -1,6 +1,6 @@
 ---
 title: 'Wiedergebot nach Hebung auf 2♣'
-date: 2026-06-02
+date: 2026-09-02
 choices:
   - choiceText: PASSE
     isCorrect: true
@@ -13,16 +13,16 @@ choices:
 explanation: PASSE, Partner hat keine 4er Oberfarbe und ist schwach!
 ---
 
-### Sie eröffnen 1♣ und Ihr Partner hebt Sie auf 2♣ (6-10FV). Was reizen Sie mit folgender Hand?
+## Sie eröffnen 1♣ und Ihr Partner hebt Sie auf 2♣ (6-10FV). Was reizen Sie mit folgender Hand?
 
-#### Ihre Hand
+### Ihre Hand
 
 - ♠ A K 7 2
 - ♥ A K 5 3
 - ♦ 9 8
 - ♣ 7 6 2
 
-#### Gebot
+### Gebot
 
 | Sie | Partner |
 | :-: | :-----: |

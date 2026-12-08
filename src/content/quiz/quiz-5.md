@@ -1,6 +1,6 @@
 ---
 title: 'Konventionen: Splinter'
-date: 2026-06-05
+date: 2026-09-08
 choices:
   - choiceText: SPRINTER
     isCorrect: false
@@ -13,4 +13,4 @@ choices:
 explanation: SPLINTER ist die korrekte Antwort.
 ---
 
-### Welche Konvention gibt es tatsächlich?
+## Welche Konvention gibt es tatsächlich?

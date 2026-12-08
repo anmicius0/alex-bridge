@@ -1,6 +1,6 @@
 ---
 title: 'Antwort auf die 3♣-Sperre'
-date: 2026-06-03
+date: 2026-09-04
 choices:
   - choiceText: PASSE
     isCorrect: false
@@ -13,16 +13,16 @@ choices:
 explanation: 3SA, wir hoffen auf 9 Stiche über Treff!
 ---
 
-### Ihr Partner eröffnet mit 3♣. Was reizen Sie mit folgender Hand:
+## Ihr Partner eröffnet mit 3♣. Was reizen Sie mit folgender Hand:
 
-#### Ihre Hand
+### Ihre Hand
 
 - ♠ D B 6 5
 - ♥ A 7 6 5
 - ♦ A 9 2
 - ♣ K 5
 
-#### Gebot
+### Gebot
 
 | Partner | Sie |
 | :-----: | :-: |

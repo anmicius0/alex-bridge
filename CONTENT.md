@@ -86,13 +86,15 @@ explanation: '2♦ zeigt mind. 4er Karo und 11+ FL. ...'
 ## Body formatting
 
 - Language: German. Frontmatter keys stay English.
-- Headings start at `###` (page title supplies `h1`); `####` for sub-sections.
+- The page title supplies `h1`. Start body headings at `##` and use `###` for
+  sub-sections so the rendered heading hierarchy stays sequential.
 - Card suits use unicode symbols directly: ♠ ♥ ♦ ♣. Bid tables are Markdown
   tables (`| Partner | Sie |`).
 - Images: store under `public/images/<collection>/<slug>/` (`.webp` preferred,
   `.jpg` accepted), reference with absolute paths so they survive the build:
   `![Alt text](/images/holiday/2026-02-27-reizung-bewertung-timmendorf/timmendorfer_strand.jpg)`
 - One image per paragraph break; images render full-width in page order.
+- Photo credit (when required): a lone `<small>` line directly after the image, e.g. `<small>Foto: Name (Lizenz, via Quelle)</small>`. It renders as a tiny detached caption — never body copy, never a heading — and is excluded from auto-generated listing excerpts.
 - Prices, schedules: Markdown tables with `:---` left-aligned columns and
   `**bold**` totals. Emoji section markers (📅 📍 🎯) are established style in
   holiday posts — keep them consistent when adding new ones.
@@ -102,17 +104,17 @@ explanation: '2♦ zeigt mind. 4er Karo und 11+ FL. ...'
 1. Add or edit the `.md` file(s), plus images under `public/images/`.
 2. Run `bun run build` — must pass (schema violations fail here).
 3. Verify the affected route returns 200 from the dev server
-   (`http://localhost:4321`, not 127.0.0.1).
-4. New files are picked up automatically by the glob loader in
-   `src/lib/content-loader.ts` — no restart, no registry to update.
+   (`http://localhost:3000`).
+4. New files are read from `src/content/` by `src/lib/collections.ts` — no
+   registry to update.
 
 ## Roadmap: schedule list (FullCalendar retired)
 
 The FullCalendar/ICS calendar (`@fullcalendar/*`, `node-ical`, React,
 `src/features/calendar/`) was removed. The schedule now lives on the plain
-list page `src/pages/kurse/index.astro` (`/kurse`): entries go
-in the marked `SCHEDULE SLOT` array at the top of the file, each with an
-optional `href` to a detail sub-page under `src/pages/kurse/<slug>.astro`.
+list page `src/app/kurse/page.tsx` (`/kurse`): entries live in
+`src/features/calendar/schedule.ts`, each with an optional `href` to a detail
+route under `src/app/kurse/<slug>/page.tsx`.
 The page shows an empty state until dates arrive. List styling follows the
 site's archive-row pattern (DESIGN.md) — no calendar widget, no client-side
 framework.

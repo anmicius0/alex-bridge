@@ -3,20 +3,19 @@
 # -------------------------
 dist/
 node_modules/
-.astro/
 
 # Deployment & Caches
 .vercel/
 .cache/
 
-# -------------------------
-# Compiled Assets
-# -------------------------
-# Compiled CSS must be excluded
-src/styles/*.css
+# Generated assets
+public/govuk-assets/
+src/app/govuk-compiled.css
 
 # -------------------------
 # CMS Configuration
 # -------------------------
 # Decap CMS HTML/YAML config (often not standard code)
 public/admin/
+.next/
+out/

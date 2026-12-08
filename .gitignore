@@ -2,7 +2,6 @@
 # Build Output & Cache
 # -------------------------
 dist/
-.astro/
 .cache/
 
 # -------------------------
@@ -29,6 +28,7 @@ node_modules/
 .idea/
 .vscode/
 .claude/
+.codex/.config.toml
 
 # Vercel
 .vercel/
@@ -38,3 +38,9 @@ node_modules/
 # -------------------------
 .repomixignore
 .vercel
+
+.next/
+out/
+public/govuk-assets/
+src/app/govuk-compiled.css
+*.tsbuildinfo

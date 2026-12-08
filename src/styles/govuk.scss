@@ -1,0 +1,563 @@
+$site-font-family: ('New Transport AA Web', Helvetica, Arial, sans-serif);
+
+@use '../../node_modules/govuk-frontend/dist/govuk' as * with (
+  $govuk-assets-path: '/govuk-assets/',
+  $govuk-font-family: $site-font-family,
+  $govuk-font-family-print: $site-font-family,
+  $govuk-include-default-font-face: false
+);
+
+@font-face {
+  font-family: 'New Transport AA Web';
+  src: url('/fonts/new-transport-aa-web-regular.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'New Transport AA Web';
+  src: url('/fonts/new-transport-aa-web-bold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+body {
+  font-family: $site-font-family;
+}
+
+.app-nav-header__bar {
+  background-color: govuk-functional-colour(brand);
+  color: govuk-functional-colour(inverse-text);
+}
+
+.app-nav-header__bar--home {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.app-nav-header__inner {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 60px;
+}
+
+.app-nav-header__logo {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.app-nav-header__logo-link {
+  @include govuk-font($size: 19, $weight: bold);
+  font-size: 21px;
+  display: inline-flex;
+  align-items: center;
+  padding: govuk-spacing(2) 0;
+  color: govuk-functional-colour(inverse-text);
+  text-decoration: none;
+  white-space: nowrap;
+
+  @include govuk-media-query($from: tablet) {
+    @include govuk-font($size: 24, $weight: bold);
+  }
+
+  &:link,
+  &:visited {
+    color: govuk-functional-colour(inverse-text);
+  }
+
+  &:hover {
+    color: govuk-functional-colour(inverse-text);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.1578em;
+  }
+
+  &:focus-visible {
+    color: govuk-functional-colour(focus-text);
+    background-color: govuk-functional-colour(focus);
+    box-shadow:
+      0 -2px govuk-functional-colour(focus),
+      0 4px govuk-functional-colour(focus-text);
+    outline: 3px solid transparent;
+    text-decoration: none;
+  }
+}
+
+.app-nav-header__toggle {
+  @include govuk-font($size: 19, $weight: bold);
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  gap: govuk-spacing(2);
+  min-height: 60px;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 govuk-spacing(2);
+  border: 0;
+  background-color: transparent;
+  color: govuk-functional-colour(inverse-text);
+  cursor: pointer;
+
+  &:hover:not([aria-expanded='true']) {
+    color: govuk-functional-colour(inverse-text);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.1578em;
+  }
+
+  &[aria-expanded='true'] {
+    background-color: govuk-functional-colour(surface-background);
+    color: govuk-functional-colour(link);
+  }
+
+  &:focus-visible {
+    background-color: govuk-functional-colour(focus);
+    color: govuk-functional-colour(focus-text);
+    box-shadow: inset 0 -4px 0 0 govuk-functional-colour(focus-text);
+    outline: 3px solid transparent;
+  }
+
+  @include govuk-media-query($from: tablet) {
+    padding-right: govuk-spacing(3);
+    padding-left: govuk-spacing(3);
+    border-left: 1px solid rgba(255, 255, 255, 0.25);
+    margin-right: -(govuk-spacing(3));
+
+    &[aria-expanded='true'] {
+      border-left-color: govuk-functional-colour(surface-background);
+    }
+  }
+}
+
+.app-nav-header__chevron {
+  display: block;
+  flex: 0 0 16px;
+  transition: transform 120ms ease-out;
+
+  .app-nav-header__toggle[aria-expanded='true'] & {
+    transform: rotate(180deg);
+  }
+}
+
+.app-nav-header__drawer {
+  background-color: govuk-functional-colour(surface-background);
+  border-bottom: 1px solid $govuk-border-colour;
+  @include govuk-responsive-padding(5, 'top');
+  @include govuk-responsive-padding(6, 'bottom');
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.app-nav-header__drawer-heading {
+  padding-bottom: govuk-spacing(2);
+  margin-bottom: govuk-spacing(3);
+  border-bottom: 1px solid $govuk-border-colour;
+}
+
+.app-nav-header__link-list,
+.app-nav-header__course-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-nav-header__link-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: govuk-spacing(6);
+  row-gap: govuk-spacing(2);
+
+  @include govuk-media-query($from: desktop) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.app-nav-header__link {
+  display: inline-block;
+  min-height: 40px;
+  padding: 6px 0;
+
+  &[aria-current='page'] {
+    font-weight: 700;
+  }
+}
+
+.app-nav-header__course-list li {
+  margin-bottom: govuk-spacing(3);
+}
+
+.app-nav-header__course-description {
+  color: govuk-functional-colour(secondary-text);
+  margin: 0;
+}
+
+body:not(.js-enabled) .app-nav-header__toggle {
+  display: none;
+}
+
+body:not(.js-enabled) .app-nav-header__drawer[hidden] {
+  display: block !important;
+}
+
+/* Full-width GOV.UK page-title band for non-homepage pages */
+.app-page-header {
+  background-color: govuk-colour('blue', $variant: 'tint-80');
+  color: govuk-functional-colour(text);
+  @include govuk-responsive-padding(6, 'top');
+  @include govuk-responsive-padding(7, 'bottom');
+
+  .govuk-heading-xl {
+    color: govuk-functional-colour(text);
+    margin-bottom: govuk-spacing(4);
+  }
+
+  .govuk-heading-xl:last-child {
+    margin-bottom: 0;
+  }
+
+  .govuk-body-l {
+    color: govuk-functional-colour(text);
+    margin-bottom: 0;
+  }
+}
+
+/* Full-width GOV.UK blue hero block for the Homepage (/) */
+.app-home-hero {
+  background-color: govuk-functional-colour(brand);
+  color: govuk-functional-colour(inverse-text);
+  padding-top: govuk-spacing(4);
+  padding-bottom: govuk-spacing(6);
+
+  @include govuk-media-query($from: tablet) {
+    padding-top: govuk-spacing(7);
+    padding-bottom: govuk-spacing(8);
+  }
+
+  .govuk-heading-xl,
+  .govuk-body-l {
+    color: govuk-functional-colour(inverse-text);
+  }
+
+  .govuk-heading-xl {
+    margin-bottom: govuk-spacing(3);
+
+    @include govuk-media-query($from: tablet) {
+      margin-bottom: govuk-spacing(4);
+    }
+  }
+
+  .govuk-body-l {
+    margin-bottom: govuk-spacing(5);
+
+    @include govuk-media-query($from: tablet) {
+      margin-bottom: govuk-spacing(6);
+    }
+  }
+
+  .govuk-button {
+    margin-bottom: 0;
+  }
+}
+
+/* Subtle single-line announcement bar below the homepage hero */
+.app-news-strip {
+  padding-top: govuk-spacing(3);
+  padding-bottom: govuk-spacing(3);
+  border-bottom: 1px solid $govuk-border-colour;
+
+  .govuk-phase-banner__content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: govuk-spacing(2);
+  }
+
+  .govuk-phase-banner__content__tag {
+    margin-right: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .govuk-phase-banner__text {
+    display: block;
+    min-width: 0;
+    flex: 1 1 12rem;
+  }
+}
+
+.app-border-top-blue {
+  padding-top: govuk-spacing(6);
+
+  @include govuk-media-query($from: desktop) {
+    padding-top: govuk-spacing(9);
+    border-top: 2px solid govuk-functional-colour(brand);
+  }
+}
+
+.app-chevron-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: govuk-functional-colour(brand);
+}
+
+.app-card-list__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: govuk-spacing(4);
+}
+
+.app-card-list__content {
+  min-width: 0;
+  flex: 1;
+}
+
+.app-prose {
+  @include govuk-font($size: 19);
+  color: govuk-functional-colour(text);
+  > :first-child:not([class*='govuk-']) {
+    margin-top: 0;
+  }
+  > :last-child:not([class*='govuk-']) {
+    margin-bottom: 0;
+  }
+  h2:not([class*='govuk-']) {
+    @include govuk-font($size: 36, $weight: bold);
+    color: govuk-functional-colour(text);
+    margin: govuk-spacing(6) 0 govuk-spacing(4);
+  }
+  h3:not([class*='govuk-']) {
+    @include govuk-font($size: 24, $weight: bold);
+    color: govuk-functional-colour(text);
+    margin: govuk-spacing(5) 0 govuk-spacing(3);
+  }
+  h4:not([class*='govuk-']) {
+    @include govuk-font($size: 19, $weight: bold);
+    color: govuk-functional-colour(text);
+    margin: govuk-spacing(4) 0 govuk-spacing(2);
+  }
+  p:not([class*='govuk-']) {
+    @include govuk-font($size: 19);
+    color: govuk-functional-colour(text);
+    margin: 0 0 govuk-spacing(4);
+  }
+  ul:not([class*='govuk-']),
+  ol:not([class*='govuk-']) {
+    @include govuk-font($size: 19);
+    color: govuk-functional-colour(text);
+    margin: 0 0 govuk-spacing(4);
+    padding-left: govuk-spacing(4);
+  }
+  ul:not([class*='govuk-']) {
+    list-style-type: disc;
+  }
+  ol:not([class*='govuk-']) {
+    list-style-type: decimal;
+  }
+  li:not([class*='govuk-']) {
+    margin-bottom: govuk-spacing(1);
+  }
+  a:not(.govuk-button):not([class*='govuk-']) {
+    @include govuk-link-common;
+    @include govuk-link-style-default;
+  }
+  blockquote:not([class*='govuk-']) {
+    @include govuk-font($size: 19);
+    color: govuk-functional-colour(text);
+    padding: govuk-spacing(3);
+    margin: govuk-spacing(4) 0;
+    border-left: 1px solid $govuk-border-colour;
+    clear: both;
+  }
+  img:not([class*='govuk-']) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: govuk-spacing(5) 0;
+  }
+  p:not([class*='govuk-']):has(> small:not([class*='govuk-']):only-child) {
+    @include govuk-font($size: 16);
+    color: govuk-functional-colour(secondary-text);
+    line-height: 1.5;
+    margin-top: -(govuk-spacing(3));
+    margin-bottom: govuk-spacing(5);
+  }
+  small:not([class*='govuk-']) {
+    @include govuk-font($size: 16);
+    color: govuk-functional-colour(secondary-text);
+    line-height: 1.5;
+  }
+  table:not([class*='govuk-']) {
+    @include govuk-font($size: 19);
+    width: 100%;
+    margin-bottom: govuk-spacing(6);
+    border-spacing: 0;
+    border-collapse: collapse;
+    display: table;
+
+    @include govuk-media-query($until: tablet) {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+  thead th:not([class*='govuk-']),
+  tbody td:not([class*='govuk-']) {
+    padding: govuk-spacing(2) govuk-spacing(4) govuk-spacing(2) 0;
+    border-bottom: 1px solid $govuk-border-colour;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th:not([class*='govuk-']) {
+    font-weight: 700;
+  }
+}
+
+.app-content-detail {
+  > header h1 {
+    text-wrap: balance;
+  }
+
+  .app-prose {
+    h2,
+    h3,
+    h4 {
+      text-wrap: balance;
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+  }
+}
+
+.app-course-facts .govuk-summary-list__value {
+  text-wrap: pretty;
+}
+.app-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.app-image--portrait {
+  max-width: 160px;
+
+  @include govuk-media-query($from: tablet) {
+    max-width: 100%;
+  }
+}
+.app-related-items {
+  border-top: 2px solid govuk-functional-colour(brand);
+  padding-top: govuk-spacing(2);
+}
+
+.app-related-items__section {
+  border-top: 1px solid govuk-functional-colour(border);
+  padding-top: govuk-spacing(3);
+  margin-top: govuk-spacing(4);
+}
+
+.app-action-link {
+  display: inline-flex;
+  align-items: center;
+  gap: govuk-spacing(2);
+  @include govuk-font($size: 19, $weight: bold);
+  text-decoration-thickness: max(1px, 0.0625rem);
+  text-underline-offset: 0.1578em;
+
+  &:hover {
+    text-decoration-thickness: 3px;
+  }
+}
+
+.app-action-link__icon {
+  display: block;
+  flex: 0 0 27px;
+  color: currentColor;
+}
+
+.app-action-link__text {
+  text-decoration: underline;
+}
+
+.app-action-link--large {
+  @include govuk-font($size: 24, $weight: bold);
+  gap: govuk-spacing(3);
+}
+
+.app-cards {
+  margin-bottom: govuk-spacing(6);
+}
+
+.app-card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.app-card-list__item {
+  padding: govuk-spacing(4) 0;
+  border-bottom: 1px solid $govuk-border-colour;
+}
+
+.app-cards__heading {
+  @include govuk-font($size: 19, $weight: bold);
+  margin: 0 0 govuk-spacing(2);
+}
+
+.app-cards__heading--underline {
+  padding-bottom: govuk-spacing(2);
+  margin-bottom: 0;
+  border-bottom: 1px solid $govuk-border-colour;
+}
+
+.app-home-cards__link {
+  text-decoration: underline;
+}
+
+.app-card-list__description {
+  @include govuk-font($size: 19);
+  margin: 0;
+}
+
+.app-breadcrumb-band {
+  background-color: govuk-colour('blue', $variant: 'tint-80');
+  padding-top: govuk-spacing(3);
+  padding-bottom: 0;
+  color: govuk-functional-colour(text);
+
+  @include govuk-media-query($from: tablet) {
+    padding-top: govuk-spacing(4);
+  }
+
+  .govuk-breadcrumbs {
+    margin: 0;
+  }
+}
+
+.app-home-quick-links {
+  padding-top: govuk-spacing(6);
+  padding-bottom: govuk-spacing(2);
+
+  @include govuk-media-query($from: tablet) {
+    padding-top: govuk-spacing(7);
+    padding-bottom: govuk-spacing(3);
+  }
+}
+
+.app-home-quick-links__list {
+  list-style: none;
+  margin-bottom: 0;
+  padding-left: 0;
+}
+
+.app-home-quick-links__item {
+  margin-bottom: govuk-spacing(4);
+}

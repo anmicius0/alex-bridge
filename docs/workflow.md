@@ -1,7 +1,7 @@
 # Workflow: build, verify, assets
 
 Package manager is `bun`. Common scripts (`package.json`): `dev`, `build`
-(`astro build`), `test:content`, `preview`, `format`, `lint`.
+(`next build`), `test:content`, `start`, `format`, `lint`.
 
 ## After every change
 
@@ -10,10 +10,9 @@ Package manager is `bun`. Common scripts (`package.json`): `dev`, `build`
 
 ## Dev server
 
-- Runs on port 4321 and listens on IPv6 localhost — verify with
-  `http://localhost:4321`, not `127.0.0.1` (that address refuses connections).
+- Runs on port 3000 — verify with `http://localhost:3000`.
 - No headless-browser tooling here: verify with `curl`
-  (`curl -s -o /dev/null -w '%{http_code}\n' http://localhost:4321/<route>`)
+  (`curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/<route>`)
   and by grepping the served HTML for expected strings.
 
 ## Images / assets

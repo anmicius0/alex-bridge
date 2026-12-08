@@ -1,6 +1,6 @@
 ---
 title: 'Woher kommt Bridge?'
-date: 2026-06-08
+date: 2026-09-19
 choices:
   - choiceText: Whist
     isCorrect: true
@@ -13,4 +13,4 @@ choices:
 explanation: Whist ist das korrekte Spiel, von dem Bridge abgeleitet ist.
 ---
 
-### Aus welchem Spiel kommt Bridge?
+## Aus welchem Spiel kommt Bridge?

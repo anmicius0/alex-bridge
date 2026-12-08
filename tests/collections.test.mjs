@@ -5,7 +5,6 @@ import {
   getAllHolidays,
   getAllQuizzes,
   getHolidayGroups,
-  getSiteCollections,
   getSortedBlogPosts,
   getSortedFiles,
   getSortedQuizzes,
@@ -26,19 +25,32 @@ function memoryFetch(store) {
 
 const B = (id, iso) => entry('blog', id, { title: id, time: new Date(iso) });
 
-test('fetch errors collapse to [] through one interface', async () => {
+test('fetch errors propagate with context instead of collapsing to []', async () => {
   const fetch = async () => {
     throw new Error('boom');
   };
-  assert.deepEqual(await getAllBlogPosts({ fetch }), []);
-  assert.deepEqual(await getSortedBlogPosts({ fetch }), []);
-  assert.deepEqual(await getAllQuizzes({ fetch, includeFuture: true }), []);
-  assert.deepEqual(await getSortedFiles({ fetch }), []);
-  assert.deepEqual(await getAllHolidays({ fetch }), []);
-  assert.deepEqual(await getHolidayGroups({ fetch }), {
-    upcoming: [],
-    past: [],
-  });
+  await assert.rejects(() => getAllBlogPosts({ fetch }), /boom/);
+  await assert.rejects(() => getSortedBlogPosts({ fetch }), /boom/);
+  await assert.rejects(
+    () => getAllQuizzes({ fetch, includeFuture: true }),
+    /boom/
+  );
+  await assert.rejects(() => getSortedFiles({ fetch }), /boom/);
+  await assert.rejects(() => getAllHolidays({ fetch }), /boom/);
+  await assert.rejects(() => getHolidayGroups({ fetch }), /boom/);
+});
+
+test('propagated errors carry the query context', async () => {
+  const fetch = async () => {
+    throw new Error('boom');
+  };
+  await assert.rejects(
+    () => getAllBlogPosts({ fetch }),
+    (error) => {
+      assert.equal(error.context, 'blog/getAll');
+      return true;
+    }
+  );
 });
 
 test('blog sorts newest-first without mutating the fetched array', async () => {
@@ -83,7 +95,7 @@ test('quiz hides future entries in prod, keeps dateless ones', async () => {
   assert.equal(preview.length, 3);
 });
 
-test('holiday groups split on injected today; past reverses to newest-first', async () => {
+test('holiday groups split on injected now; past reverses to newest-first', async () => {
   const store = {
     holiday: [
       entry('holiday', 'a', {
@@ -101,8 +113,8 @@ test('holiday groups split on injected today; past reverses to newest-first', as
     ],
   };
   const fetch = memoryFetch(store);
-  const today = new Date('2026-01-12T18:00:00');
-  const { upcoming, past } = await getHolidayGroups({ fetch, today });
+  const now = new Date('2026-01-12T18:00:00');
+  const { upcoming, past } = await getHolidayGroups({ fetch, now });
   assert.deepEqual(
     upcoming.map((h) => h.id),
     ['b']
@@ -129,57 +141,5 @@ test('file sorts newest-first through the shared date seam', async () => {
   assert.deepEqual(
     sorted.map((f) => f.id),
     ['new', 'old']
-  );
-});
-
-test('getSiteCollections fetches all three routed collections through one interface', async () => {
-  const store = {
-    blog: [entry('blog', 'b1', { title: 'b1', time: new Date('2026-01-01') })],
-    holiday: [
-      entry('holiday', 'h1', { title: 'h1', time: new Date('2026-02-01') }),
-    ],
-    quiz: [entry('quiz', 'q1', { title: 'q1', date: new Date('2026-03-01') })],
-  };
-  const result = await getSiteCollections({ fetch: memoryFetch(store) });
-  assert.deepEqual(
-    result.blog.map((e) => e.id),
-    ['b1']
-  );
-  assert.deepEqual(
-    result.holidays.map((e) => e.id),
-    ['h1']
-  );
-  assert.deepEqual(
-    result.quizzes.map((e) => e.id),
-    ['q1']
-  );
-});
-
-test('getSiteCollections collapses to empty on fetch error', async () => {
-  const fetch = async () => {
-    throw new Error('boom');
-  };
-  const result = await getSiteCollections({ fetch });
-  assert.deepEqual(result.blog, []);
-  assert.deepEqual(result.holidays, []);
-  assert.deepEqual(result.quizzes, []);
-});
-
-test('quiz filter uses getEntryDate seam, not raw quiz.data.date', async () => {
-  const now = new Date('2026-05-01T12:00:00Z');
-  const store = {
-    quiz: [
-      entry('quiz', 'past', { title: 'past', date: new Date('2026-04-01') }),
-      entry('quiz', 'future', {
-        title: 'future',
-        date: new Date('2026-06-01'),
-      }),
-      entry('quiz', 'dateless', { title: 'dateless' }),
-    ],
-  };
-  const prod = await getSortedQuizzes({ fetch: memoryFetch(store), now });
-  assert.deepEqual(
-    prod.map((q) => q.id),
-    ['past', 'dateless']
   );
 });

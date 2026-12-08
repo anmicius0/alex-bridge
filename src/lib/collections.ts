@@ -1,11 +1,14 @@
-import type { CollectionEntry } from 'astro:content';
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import matter from 'gray-matter';
+import { collectionSchemas, type CardCollection, type CollectionEntry } from '@lib/schemas';
 import { getEntryDate, type CardEntry } from '@lib/content';
 import { ErrorHandler } from '@lib/error-handler';
 
-export type QueryCollection = 'blog' | 'holiday' | 'quiz' | 'file';
+export type QueryCollection = CardCollection;
 
 /**
- * Seam behind the query module: astro:content in prod, in-memory in tests.
+ * Seam behind the query module: filesystem Markdown in prod, in-memory in tests.
  * Two adapters justify the seam.
  */
 export type CollectionFetcher = <C extends QueryCollection>(
@@ -15,40 +18,54 @@ export type CollectionFetcher = <C extends QueryCollection>(
 async function defaultFetch<C extends QueryCollection>(
   collection: C
 ): Promise<CollectionEntry<C>[]> {
-  const { getCollection } = await import('astro:content');
-  return getCollection(collection) as Promise<CollectionEntry<C>[]>;
+  const root = path.join(process.cwd(), 'src/content', collection);
+  const files: string[] = [];
+  async function walk(directory: string): Promise<void> {
+    let entries;
+    try { entries = await readdir(directory, { withFileTypes: true }); } catch { return; }
+    for (const entry of entries) {
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) await walk(full);
+      else if (entry.isFile() && entry.name.endsWith('.md')) files.push(full);
+    }
+  }
+  await walk(root);
+  return Promise.all(files.map(async (file) => {
+    const parsed = matter(await readFile(file, 'utf8'));
+    const id = path.relative(root, file).replace(/\\/g, '/').replace(/\.md$/, '');
+    return { id, collection, data: collectionSchemas[collection].parse(parsed.data), body: parsed.content.trim() } as CollectionEntry<C>;
+  }));
 }
 
 export interface QueryOptions {
   fetch?: CollectionFetcher;
-  /** Defaults to `import.meta.env.DEV`: previews show everything, prod hides future quizzes. */
-  includeFuture?: boolean;
+  /** Reference instant for quiz filtering and holiday grouping. */
   now?: Date;
-  today?: Date;
+  /** Defaults to development mode: previews show everything, prod hides future quizzes. */
+  includeFuture?: boolean;
 }
-
-/** Kept as aliases: one option shape serves every query behind the interface. */
-export type QuizQueryOptions = QueryOptions;
-export type HolidayQueryOptions = QueryOptions;
 
 export interface HolidayGroups {
   upcoming: CollectionEntry<'holiday'>[];
   past: CollectionEntry<'holiday'>[];
 }
 
+/**
+ * Deep query module: fetch, filter and sort live behind one interface.
+ * Failures propagate with context attached — callers decide between
+ * logging, fallback UI, or failing the build. The module never logs
+ * and never swallows to empty on its own.
+ */
 async function fetchEntries<C extends QueryCollection>(
   collection: C,
   context: string,
   fetch?: CollectionFetcher
 ): Promise<CollectionEntry<C>[]> {
-  const result = await ErrorHandler.safeExecute(
-    function () {
-      return (fetch ?? defaultFetch)(collection);
-    },
-    { context }
-  );
-
-  return result.success && result.data ? result.data : [];
+  try {
+    return await (fetch ?? defaultFetch)(collection);
+  } catch (error) {
+    throw ErrorHandler.normalizeError(error, context);
+  }
 }
 
 /** Copies before sorting: never mutates the cached collection array. */
@@ -85,24 +102,23 @@ export async function getSortedBlogPosts(
 }
 
 export async function getAllQuizzes(
-  options: QuizQueryOptions = {}
+  options: QueryOptions = {}
 ): Promise<CollectionEntry<'quiz'>[]> {
   const {
     fetch,
     now = new Date(),
-    includeFuture = import.meta.env.DEV,
+    includeFuture = process.env.NODE_ENV === 'development',
   } = options;
   const quizzes = await fetchEntries('quiz', 'quiz/getAll', fetch);
 
   if (includeFuture) return quizzes;
   return quizzes.filter(function (quiz) {
-    const date = getEntryDate(quiz);
-    return !date || date <= now;
+    return !quiz.data.date || quiz.data.date <= now;
   });
 }
 
 export async function getSortedQuizzes(
-  options: QuizQueryOptions = {}
+  options: QueryOptions = {}
 ): Promise<CollectionEntry<'quiz'>[]> {
   return byDateDesc(await getAllQuizzes(options));
 }
@@ -124,17 +140,16 @@ export async function getAllHolidays(
 }
 
 export async function getHolidayGroups(
-  options: HolidayQueryOptions = {}
+  options: QueryOptions = {}
 ): Promise<HolidayGroups> {
-  const { today = new Date(), ...rest } = options;
-  const allHolidays = await getAllHolidays(rest);
-  const startOfToday = startOfDay(today);
+  const { fetch, now = new Date() } = options;
+  const allHolidays = await getAllHolidays({ fetch });
+  const startOfToday = startOfDay(now);
 
   const upcoming: CollectionEntry<'holiday'>[] = [];
   const past: CollectionEntry<'holiday'>[] = [];
   for (const holiday of allHolidays) {
-    const date = getEntryDate(holiday);
-    if (date && startOfDay(date) >= startOfToday) {
+    if (startOfDay(holiday.data.time) >= startOfToday) {
       upcoming.push(holiday);
     } else {
       past.push(holiday);
@@ -143,22 +158,4 @@ export async function getHolidayGroups(
   past.reverse();
 
   return { upcoming, past };
-}
-
-/**
- * Deep query module: one interface fetches the three routed collections.
- * Each fetch already collapses to empty behind the seam, so callers
- * never re-implement Promise.allSettled + logging.
- */
-export async function getSiteCollections(options: QueryOptions = {}): Promise<{
-  blog: CollectionEntry<'blog'>[];
-  holidays: CollectionEntry<'holiday'>[];
-  quizzes: CollectionEntry<'quiz'>[];
-}> {
-  const [blog, holidays, quizzes] = await Promise.all([
-    getAllBlogPosts(options),
-    getAllHolidays(options),
-    getSortedQuizzes(options),
-  ]);
-  return { blog, holidays, quizzes };
 }

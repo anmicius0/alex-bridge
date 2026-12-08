@@ -1,6 +1,6 @@
 ---
 title: 'Antwort auf die 3♥-Sperre'
-date: 2026-06-11
+date: 2026-09-23
 choices:
   - choiceText: PASSE
     isCorrect: true
@@ -13,16 +13,16 @@ choices:
 explanation: PASSE ist korrekt, erst ab 16FL darf man eine neue Farbe reizen
 ---
 
-### Ihr Partner eröffnet mit 3♥. Was reizen Sie mit folgender Hand:
+## Ihr Partner eröffnet mit 3♥. Was reizen Sie mit folgender Hand:
 
-#### Ihre Hand
+### Ihre Hand
 
 - ♠ A K 9 6 5
 - ♥ -
 - ♦ B 8 7 5
 - ♣ A 5 4 2
 
-#### Gebot
+### Gebot
 
 | Partner | Sie |
 | :-----: | :-: |

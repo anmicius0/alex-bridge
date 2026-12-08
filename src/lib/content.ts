@@ -1,7 +1,5 @@
 /** Images and excerpts are derived from the Markdown body to keep content metadata small. */
-import type { CollectionEntry } from 'astro:content';
-
-export type CardCollection = 'blog' | 'holiday' | 'quiz' | 'file';
+import type { CardCollection, CollectionEntry } from '@lib/schemas';
 export type CardEntry = CollectionEntry<CardCollection>;
 
 export interface CardAttachment {
@@ -24,6 +22,8 @@ const BODY_IMAGE_PATTERN =
   /!\[[^\]]*\]\(\s*(?:<([^>]+)>|([^\s)]+))(?:\s+["'][^"']*["'])?\s*\)/g;
 const EXCERPT_IMAGE_PATTERN =
   /!\[[^\]]*\]\(\s*(?:<[^>]+>|[^\s)]+)(?:\s+["'][^"']*["'])?\s*\)/g;
+/** Photo credits (`<small>` lines) are never content — drop before excerpting. */
+const EXCERPT_CREDIT_PATTERN = /<small>[\s\S]*?<\/small>/g;
 const EXCERPT_HTML_PATTERN = /<[^>]*>/g;
 const EXCERPT_MARKUP_PATTERN = /[`*_>#|]/g;
 const EXCERPT_LINK_PATTERN = /\[([^\]]+)\]\([^)]+\)/g;
@@ -42,6 +42,7 @@ export function getBodyExcerpt(
   maxLength = 180
 ): string | undefined {
   const text = (body ?? '')
+    .replace(EXCERPT_CREDIT_PATTERN, ' ')
     .replace(EXCERPT_IMAGE_PATTERN, '')
     .replace(EXCERPT_HTML_PATTERN, ' ')
     .replace(EXCERPT_MARKUP_PATTERN, ' ')
@@ -58,29 +59,47 @@ export function getBodyExcerpt(
  * Deep card module: one interface behind which excerpt, image, date-field
  * (`time` vs `date`) and file attachment differences live. Callers map
  * collections with {@link toCards} instead of re-implementing the mapping.
+ * The `detail` option keeps row-level callers from paying for body parsing
+ * they never render.
  */
 
-/** Absorbs the `time` vs `date` schema difference behind the seam.
- * Coerces date-like strings/numbers; invalid or missing values yield undefined. */
-export function getEntryDate(entry: CardEntry): Date | undefined {
-  const data = entry.data as { time?: unknown; date?: unknown };
-  return coerceDate(data.time ?? data.date);
+/** How much of the card to compute: full, excerpt-only, or title+date. */
+export type CardDetail = 'full' | 'summary' | 'row';
+
+export interface CardOptions {
+  maxLength?: number;
+  /**
+   * `full` computes excerpt, images and attachments; `summary` computes the
+   * excerpt but skips images and attachments; `row` computes title, link
+   * and date only, without touching the Markdown body.
+   */
+  detail?: CardDetail;
 }
 
-function coerceDate(value: unknown): Date | undefined {
-  if (value instanceof Date)
-    return Number.isNaN(value.valueOf()) ? undefined : value;
-  if (typeof value === 'string' || typeof value === 'number') {
-    const parsed = new Date(value);
-    return Number.isNaN(parsed.valueOf()) ? undefined : parsed;
-  }
+function resolveOptions(options?: number | CardOptions): {
+  maxLength: number;
+  detail: CardDetail;
+} {
+  if (typeof options === 'number')
+    return { maxLength: options, detail: 'full' };
+  return {
+    maxLength: options?.maxLength ?? 90,
+    detail: options?.detail ?? 'full',
+  };
+}
+
+/** Absorbs the `time` vs `date` schema difference behind the seam. */
+export function getEntryDate(entry: CardEntry): Date | undefined {
+  const data = entry.data as { time?: unknown; date?: unknown };
+  if (data.time instanceof Date) return data.time;
+  if (data.date instanceof Date) return data.date;
   return undefined;
 }
 
 /** Explicit `description` wins; otherwise the excerpt derives from the body. */
 export function getEntryExcerpt(
   entry: CardEntry,
-  maxLength = 180
+  maxLength = 90
 ): string | undefined {
   const data = entry.data as { description?: unknown };
   if (typeof data.description === 'string' && data.description.trim() !== '')
@@ -105,52 +124,51 @@ export function getEntryAttachments(
   return mapped.length > 0 ? mapped : undefined;
 }
 
-export interface ToCardOptions {
-  /** Defaults to true; row/archive paths pass false to skip body parsing. */
-  includeExcerpt?: boolean;
-  includeImages?: boolean;
-  includeAttachments?: boolean;
-}
-
 export function toCard(
   entry: CardEntry,
   href?: string,
-  maxLengthOrOptions: number | ToCardOptions = 180
+  options?: number | CardOptions
 ): CardItem {
-  const options: ToCardOptions & { maxLength?: number } =
-    typeof maxLengthOrOptions === 'number'
-      ? { maxLength: maxLengthOrOptions }
-      : maxLengthOrOptions;
-  const {
-    maxLength = 180,
-    includeExcerpt = true,
-    includeImages = true,
-    includeAttachments = true,
-  } = options;
-  const images = includeImages ? getBodyImages(entry.body) : [];
-  const item: CardItem = { title: entry.data.title, images };
+  const { maxLength, detail } = resolveOptions(options);
+  const item: CardItem = { title: entry.data.title, images: [] };
   if (href !== undefined) item.href = href;
-  if (includeExcerpt) {
-    const excerpt = getEntryExcerpt(entry, maxLength);
-    if (excerpt !== undefined) item.excerpt = excerpt;
-  }
   const date = getEntryDate(entry);
   if (date !== undefined) item.date = date;
+  if (detail === 'row') return item;
+  const excerpt = getEntryExcerpt(entry, maxLength);
+  if (excerpt !== undefined) item.excerpt = excerpt;
+  if (detail === 'summary') return item;
+  const images = getBodyImages(entry.body);
+  item.images = images;
   const image = images[0];
   if (image !== undefined) item.image = image;
-  if (includeAttachments) {
-    const attachments = getEntryAttachments(entry);
-    if (attachments !== undefined) item.attachments = attachments;
-  }
+  const attachments = getEntryAttachments(entry);
+  if (attachments !== undefined) item.attachments = attachments;
   return item;
 }
 
 export function toCards(
   entries: readonly CardEntry[],
   hrefFor: (entry: CardEntry) => string | undefined,
-  maxLengthOrOptions: number | ToCardOptions = 180
+  options?: number | CardOptions
 ): CardItem[] {
-  return entries.map((entry) =>
-    toCard(entry, hrefFor(entry), maxLengthOrOptions)
-  );
+  return entries.map((entry) => toCard(entry, hrefFor(entry), options));
+}
+
+/** Row-level card: title, link and date only — no body parsing. */
+export function toRowCard(entry: CardEntry, href?: string): CardItem {
+  return toCard(entry, href, { detail: 'row' });
+}
+
+/** Row-level cards for archive lists that render title + date only. */
+export function toRowCards(
+  entries: readonly CardEntry[],
+  hrefFor: (entry: CardEntry) => string | undefined
+): CardItem[] {
+  return entries.map((entry) => toRowCard(entry, hrefFor(entry)));
+}
+
+/** True when the card carries file attachments. */
+export function hasAttachments(item: Pick<CardItem, 'attachments'>): boolean {
+  return !!item.attachments && item.attachments.length > 0;
 }

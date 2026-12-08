@@ -1,33 +1,36 @@
-# CSS architecture (Tailwind v4 + Astro)
+# Styling with GOV.UK Frontend
 
-## Where things live
+## Source of truth
 
-- Global tokens live in `src/styles/global.css` (`:root` vars + `@theme`).
-- Component `<style>` blocks are Astro-SCOPED: a selector referencing an
-  ancestor outside the component (e.g. `.page-content-section .cta-room`
-  inside CtaRoom.astro) is rewritten and silently never matches.
-  Cross-component rules belong in global.css.
+- `DESIGN.md` is the binding visual specification.
+- `src/styles/govuk.scss` imports the official GOV.UK Frontend Sass and extends
+  it with a small set of site patterns: `.app-prose`, `.app-image`,
+  `.app-related-items`, `.app-page-header`, `.app-breadcrumb-band`,
+  `.app-card-list`, `.app-cards`, `.app-home-cards__link`,
+  `.app-border-top-blue`, and the collapsible `.app-nav-header`.
+- Use GOV.UK component classes and Sass tokens for all interface styling.
+- Do not override GOV.UK button colours, shadows, hover states, or focus states.
+- Do not add Tailwind, shadcn, CSS Modules, bespoke component styles, or remote
+  fonts.
 
-## Specificity & cascade layers
+## Assets and Sass
 
-- Scoped component selectors carry an extra attribute selector. A global
-  override must beat them — e.g. `main .page-content-section section.cta-room`,
-  not a tied-specificity selector that loses on source order (component styles
-  inject later).
-- Tailwind v4 layering: UNLAYERED styles beat `@layer` styles regardless of
-  specificity. Component `<style>` blocks are unlayered, so they reliably
-  override utilities — and page-scoped token overrides (e.g. `body.home --page`)
-  must live UNLAYERED in global.css, never inside `@layer base` (the layered
-  copy loses to utilities).
+`scripts/copy-govuk-assets.mjs` copies package assets except the GOV.UK
+`assets/fonts` directory to the ignored, generated `public/govuk-assets/`
+directory. The package scripts run it after installation and before
+development and production builds. Because Turbopack's CSS parser rejects a
+GOV.UK media query, `scripts/build-govuk-css.mjs` compiles Sass to the ignored
+`src/app/govuk-compiled.css` before development and production builds.
 
-## Traps
+The GOV.UK Generic Header pattern and footer are used without government
+branding. The site navigation is a custom collapsible drawer. New Transport AA Web Regular and Bold WOFF2 files are
+the site's local font faces and lead the GOV.UK typography stack, followed by
+Helvetica, Arial, sans-serif. The same stack applies to print. Default GOV.UK
+font faces are disabled, and GDS Transport assets are excluded from the
+generated public asset directory.
 
-- Global `section { py-12 md:py-20 }` padding (see "Global section-padding
-  trap" in DESIGN.md → Layout → Spacing System): article/detail pages must
-  reset it with `padding-block: 0` and own their rhythm.
+## Markdown
 
-## Theme
-
-- The site always opens in light ivory, like anthropic.com. Dark is strictly
-  opt-in via the header toggle (persisted in localStorage). Never reintroduce
-  `prefers-color-scheme` auto-darkening in CSS or JS.
+Wrap rendered Markdown output in `.app-prose`. It applies GOV.UK typography,
+spacing, links, lists, tables, blockquotes, and responsive image rules to
+generated HTML.

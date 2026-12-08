@@ -1,0 +1,174 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+
+const links = [
+  { name: 'Startseite', path: '/' },
+  { name: 'Kurse', path: '/kurse' },
+  { name: 'Reisen', path: '/holiday' },
+  { name: 'Unterlagen', path: '/file' },
+  { name: 'Blog', path: '/blog' },
+  { name: 'Quiz', path: '/quiz' },
+];
+
+const courses = [
+  {
+    name: 'Die Blattbewertung',
+    path: '/kurse/blattbewertung',
+    description: 'Hände einschätzen und bessere Gebote finden',
+  },
+  {
+    name: 'Grundprinzipien in der Gegenreizung',
+    path: '/kurse/grundprinzipien-gegenreizung',
+    description: 'Sicher in die Reizung der Gegenseite einsteigen',
+  },
+  {
+    name: 'Keine Angst vor Sans-Atout',
+    path: '/kurse/sans-atout-luebeck',
+    description: 'Ein Präsenzseminar in Lübeck',
+  },
+  {
+    name: 'Verbessern Sie Ihre Reizung',
+    path: '/kurse/ungestoerte-reizung',
+    description: 'Reizungen verstehen und passende Antworten finden',
+  },
+];
+
+export function Header() {
+  const pathname = usePathname();
+  const [openPathname, setOpenPathname] = useState<string | null>(null);
+  const isOpen = openPathname === pathname;
+  const headerRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const isActive = (path: string) =>
+    path === '/'
+      ? pathname === '/'
+      : pathname === path || pathname?.startsWith(`${path}/`) === true;
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenPathname(null);
+        toggleRef.current?.focus();
+      }
+    };
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !headerRef.current?.contains(event.target)
+      ) {
+        setOpenPathname(null);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [isOpen]);
+
+  return (
+    <header className="app-nav-header" ref={headerRef}>
+      <div
+        className={`app-nav-header__bar${pathname === '/' && !isOpen ? ' app-nav-header__bar--home' : ''}`}
+      >
+        <div className="govuk-width-container app-nav-header__inner">
+          <div className="app-nav-header__logo">
+            <Link href="/" className="app-nav-header__logo-link">
+              Bridge mit Alexander
+            </Link>
+          </div>
+          <button
+            ref={toggleRef}
+            className="app-nav-header__toggle"
+            type="button"
+            aria-controls="super-navigation-menu"
+            aria-expanded={isOpen}
+            onClick={() => setOpenPathname(isOpen ? null : pathname)}
+          >
+            <span>Menü</span>
+            <svg
+              className="app-nav-header__chevron"
+              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path
+                d="m3.5 5.5 4.5 4.5 4.5-4.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="square"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="super-navigation-menu"
+        className="app-nav-header__drawer"
+        aria-label="Hauptnavigation"
+        hidden={!isOpen}
+      >
+        <div className="govuk-width-container">
+          <div className="govuk-grid-row">
+            <section className="govuk-grid-column-two-thirds-from-desktop">
+              <h2 className="govuk-heading-m app-nav-header__drawer-heading">
+                Angebote &amp; Inhalte
+              </h2>
+              <ul className="app-nav-header__link-list">
+                {links.map((link) => {
+                  const active = isActive(link.path);
+                  return (
+                    <li key={link.path}>
+                      <Link
+                        href={link.path}
+                        className="govuk-link app-nav-header__link"
+                        aria-current={active ? 'page' : undefined}
+                        onClick={() => setOpenPathname(null)}
+                      >
+                        {link.name}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+            <section className="govuk-grid-column-one-third-from-desktop">
+              <h2 className="govuk-heading-m app-nav-header__drawer-heading">
+                Aktuelle Kurse
+              </h2>
+              <ul className="app-nav-header__course-list">
+                {courses.map((course) => (
+                  <li key={course.path}>
+                    <Link
+                      href={course.path}
+                      className="govuk-link app-nav-header__link"
+                      aria-current={isActive(course.path) ? 'page' : undefined}
+                      onClick={() => setOpenPathname(null)}
+                    >
+                      {course.name}
+                    </Link>
+                    <p className="govuk-body-s app-nav-header__course-description">
+                      {course.description}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
+      </nav>
+    </header>
+  );
+}
