@@ -1,5 +1,4 @@
 import { PageShell } from '@components/layout/PageShell';
-import { PageHeader } from '@components/layout/PageHeader';
 import { RelatedContent } from '@components/govuk/RelatedContent';
 const title = 'Datenschutzerklärung';
 const description =
@@ -8,19 +7,17 @@ export const metadata = { title: `${title} - Alexander Bridge`, description };
 export default function Page() {
   return (
     <PageShell
+      title={title}
+      lead={description}
       width="two-thirds"
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}
       sidebar={
         <RelatedContent
           title="Weitere Informationen"
-          links={[
-            { label: 'AGB', href: '/agb' },
-            { label: 'Kurse', href: '/kurse' },
-          ]}
+          links={[{ label: 'AGB', href: '/agb' }]}
         />
       }
     >
-      <PageHeader title={title} description={description} />
       <div className="app-prose">
         <p>
           <strong>Stand: Oktober 2026.</strong>

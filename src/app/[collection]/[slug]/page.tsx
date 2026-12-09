@@ -4,7 +4,6 @@ import { PageShell } from '@components/layout/PageShell';
 import { DateDisplay } from '@components/content/DateDisplay';
 import { QuizQuestion } from '@features/quiz/components/QuizQuestion';
 import { RelatedContent } from '@components/govuk/RelatedContent';
-import { PageHeader } from '@components/layout/PageHeader';
 import {
   getAllBlogPosts,
   getAllHolidays,
@@ -78,22 +77,22 @@ export default async function ContentPage(props: Props) {
     holiday: 'Alle Bridge-Reisen',
     quiz: 'Alle Quizfragen',
   }[entry.collection];
-  const collectionLinks = [
-    { label: 'Bridge-Kurse', href: '/kurse' },
-    { label: 'Bridge-Reisen', href: '/holiday' },
-    { label: 'Tägliches Quiz', href: '/quiz' },
-  ].filter((link) => link.href !== `/${entry.collection}`);
 
   return (
     <PageShell
       width="two-thirds"
+      title={entry.data.title}
+      meta={
+        articleDate && (
+          <p className="govuk-body-s">
+            <DateDisplay date={articleDate} />
+          </p>
+        )
+      }
       sidebar={
         <RelatedContent
           title="Weiterlesen"
-          links={[
-            { label: collectionLabel, href: `/${entry.collection}` },
-            ...collectionLinks,
-          ]}
+          links={[{ label: collectionLabel, href: `/${entry.collection}` }]}
           sections={
             related.length > 0
               ? [
@@ -115,14 +114,6 @@ export default async function ContentPage(props: Props) {
       ]}
     >
       <article className="app-content-detail">
-        <header>
-          <PageHeader title={entry.data.title} caption={category} />
-          {articleDate && (
-            <p className="govuk-body-s">
-              <DateDisplay date={articleDate} />
-            </p>
-          )}
-        </header>
         <div className="app-prose">{content}</div>
         {entry.collection === 'quiz' && (
           <QuizQuestion

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BackLink } from '@components/govuk/BackLink';
 import { Breadcrumbs } from '@components/govuk/Breadcrumbs';
+import { ContentsList } from '@components/govuk/ContentsList';
 import { Details } from '@components/govuk/Details';
 import { ErrorSummary } from '@components/govuk/ErrorSummary';
 import { InsetText } from '@components/govuk/InsetText';
@@ -11,8 +12,6 @@ import { SummaryCard, SummaryList } from '@components/govuk/SummaryList';
 import { Tag, type TagColour } from '@components/govuk/Tag';
 import { WarningText } from '@components/govuk/WarningText';
 import { PageShell } from '@components/layout/PageShell';
-import { PageHeader } from '@components/layout/PageHeader';
-import { RelatedContent } from '@components/govuk/RelatedContent';
 import { ActionLink } from '@components/govuk/ActionLink';
 import { Pagination } from '@components/govuk/Pagination';
 
@@ -35,21 +34,24 @@ export default function DesignSystemPage() {
   return (
     <PageShell
       width="two-thirds"
+      title="Design-System"
+      lead="Komponenten und Muster dieser Website."
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}
-      sidebar={
-        <RelatedContent
-          title="Weitere Informationen"
-          links={[
-            { label: 'Kurse', href: '/kurse' },
-            { label: 'Blog', href: '/blog' },
-          ]}
-        />
-      }
     >
-      <PageHeader
-        title="Design-System"
-        description="Komponenten und Muster dieser Website."
+      <ContentsList
+        label="Abschnitte des Design-Systems"
+        items={[
+          { label: 'Seitenvorlagen', href: '#page-templates-heading' },
+          { label: 'Typografie', href: '#typography-heading' },
+          { label: 'Schaltflächen', href: '#buttons-heading' },
+          { label: 'Navigation', href: '#navigation-heading' },
+          { label: 'Rückmeldung', href: '#feedback-heading' },
+          { label: 'Daten', href: '#data-heading' },
+          { label: 'Formulare', href: '#forms-heading' },
+          { label: 'Interaktive Elemente', href: '#interactive-heading' },
+        ]}
       />
+
       <NotificationBanner id="design-system-notice" title="Hinweis">
         <p className="govuk-body">
           Diese Website verwendet GOV.UK Frontend ohne britische
@@ -248,6 +250,19 @@ function NavigationSection() {
       <ActionLink href="/kurse" large>
         Kurse entdecken
       </ActionLink>
+      <h3 className="govuk-heading-m govuk-!-margin-top-6">
+        Inhaltsverzeichnis
+      </h3>
+      <ContentsList
+        title="Inhalt"
+        label="Beispiel: Teile dieser Anleitung"
+        items={[
+          { label: 'Überblick' },
+          { label: 'Anmeldung', href: '#navigation-heading' },
+          { label: 'Kosten', href: '#navigation-heading' },
+          { label: 'Hilfe und Beratung', href: '#navigation-heading' },
+        ]}
+      />
       <Pagination
         previous={{ href: '/kurse', label: 'Kurse' }}
         next={{ href: '/blog', label: 'Blog' }}

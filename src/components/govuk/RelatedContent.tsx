@@ -28,9 +28,9 @@ export function RelatedContent({
         {title}
       </h2>
       <nav aria-labelledby={`${idPrefix}-title`}>
-        <ul className="govuk-list govuk-!-font-size-16">
+        <ul className="govuk-list">
           {links.map((item) => (
-            <li className="govuk-!-margin-bottom-2" key={item.href}>
+            <li className="govuk-!-margin-bottom-3" key={item.href}>
               <Link href={item.href} className="govuk-link">
                 {item.label}
               </Link>
@@ -50,9 +50,9 @@ export function RelatedContent({
               {section.title}
             </h3>
             <nav aria-labelledby={sectionId}>
-              <ul className="govuk-list govuk-!-font-size-16">
+              <ul className="govuk-list">
                 {section.links.map((item) => (
-                  <li className="govuk-!-margin-bottom-2" key={item.href}>
+                  <li className="govuk-!-margin-bottom-3" key={item.href}>
                     <Link href={item.href} className="govuk-link">
                       {item.label}
                     </Link>

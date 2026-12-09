@@ -1,3 +1,4 @@
+import { StartButton } from '@components/govuk/StartButton';
 type CourseSectionProps = {
   title: string;
   items: string[];
@@ -59,5 +60,28 @@ export function CourseSchedule({
         </tbody>
       </table>
     </section>
+  );
+}
+
+export function RegistrationButtons({ course }: { course: string }) {
+  const message = encodeURIComponent(
+    `Hallo Alexander, ich möchte mich für ${course} anmelden.`
+  );
+
+  return (
+    <>
+      <h2 className="govuk-heading-m">Anmeldung</h2>
+      <StartButton
+        href={`https://wa.me/491794880345?text=${message}`}
+        label="Jetzt per WhatsApp anmelden"
+      />
+      <p className="govuk-body">
+        Oder schreiben Sie eine E-Mail an{' '}
+        <a className="govuk-link" href="mailto:alexis-bridge@gmx.de">
+          alexis-bridge@gmx.de
+        </a>
+        .
+      </p>
+    </>
   );
 }

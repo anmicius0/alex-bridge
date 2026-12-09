@@ -10,7 +10,9 @@ export default function ErrorPage({
 }) {
   return (
     <PageShell width="two-thirds">
-      <h1 className="govuk-heading-l">Ein Fehler ist aufgetreten</h1>
+      <h1 className="govuk-heading-xl govuk-!-margin-bottom-8">
+        Ein Fehler ist aufgetreten
+      </h1>
       <p className="govuk-body">
         Beim Laden dieser Seite ist ein Fehler aufgetreten. Bitte versuchen Sie
         es erneut.

@@ -1,5 +1,4 @@
 import { PageShell } from '@components/layout/PageShell';
-import { PageHeader } from '@components/layout/PageHeader';
 import { RelatedContent } from '@components/govuk/RelatedContent';
 export const metadata = {
   title: 'Allgemeine Geschäftsbedingungen - Alexander Bridge',
@@ -8,6 +7,8 @@ export const metadata = {
 export default function Page() {
   return (
     <PageShell
+      title="Allgemeine Geschäftsbedingungen"
+      lead="Die Regeln für Unterricht und Kurse — bewusst kurz gehalten."
       width="two-thirds"
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}
       sidebar={
@@ -20,10 +21,6 @@ export default function Page() {
         />
       }
     >
-      <PageHeader
-        title="Allgemeine Geschäftsbedingungen"
-        description="Die Regeln für Unterricht und Kurse — bewusst kurz gehalten."
-      />
       <div className="app-prose">
         <p>
           <strong>Stand: Oktober 2026.</strong>

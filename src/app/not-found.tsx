@@ -1,20 +1,33 @@
 import Link from 'next/link';
 import { PageShell } from '@components/layout/PageShell';
 
-export const metadata = { title: '404 - Seite nicht gefunden' };
+export const metadata = { title: 'Seite nicht gefunden' };
 
 export default function NotFound() {
   return (
     <PageShell width="two-thirds">
-      <h1 className="govuk-heading-l">Seite nicht gefunden</h1>
+      <h1 className="govuk-heading-xl govuk-!-margin-bottom-8">
+        Seite nicht gefunden
+      </h1>
       <p className="govuk-body">
-        Die gesuchte Seite existiert nicht oder wurde verschoben.
+        Wenn Sie die Adresse eingegeben haben, prüfen Sie bitte, ob sie stimmt.
       </p>
       <p className="govuk-body">
+        Wenn Sie die Adresse eingefügt haben, prüfen Sie, ob sie vollständig
+        ist.
+      </p>
+      <p className="govuk-body">
+        Sie können von der{' '}
         <Link href="/" className="govuk-link">
-          Zur Startseite
-        </Link>
+          Startseite
+        </Link>{' '}
+        aus suchen oder sich die{' '}
+        <Link href="/kurse" className="govuk-link">
+          aktuellen Kurse
+        </Link>{' '}
+        ansehen.
       </p>
+      <p className="govuk-body-s govuk-!-margin-top-8">Status: 404</p>
     </PageShell>
   );
 }

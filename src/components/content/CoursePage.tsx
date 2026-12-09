@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { PageShell } from '@components/layout/PageShell';
 import { CourseFacts } from '@components/content/CourseFacts';
 import { RelatedContent } from '@components/govuk/RelatedContent';
-import { PageHeader } from '@components/layout/PageHeader';
 
 export function CoursePage({
   title,
@@ -17,30 +16,24 @@ export function CoursePage({
   currentHref?: string;
   children: ReactNode;
 }) {
+  const currentCourses = [
+    { label: 'Bridge-Blitzseminare 2027', href: '/kurse/blitzseminare' },
+    {
+      label: 'Tipps für die Wettbewerbsreizung',
+      href: '/kurse/wettbewerbsreizung',
+    },
+    { label: 'Special Topics', href: '/kurse/special-topics' },
+  ].filter((link) => link.href !== currentHref);
+
   return (
     <PageShell
       width="two-thirds"
+      title={title}
+      lead={description}
       sidebar={
         <RelatedContent
-          title="Weitere Angebote"
-          links={[
-            { label: 'Alle Kurse', href: '/kurse' },
-            { label: 'Die Blattbewertung', href: '/kurse/blattbewertung' },
-            {
-              label: 'Grundprinzipien in der Gegenreizung',
-              href: '/kurse/grundprinzipien-gegenreizung',
-            },
-            {
-              label: 'Keine Angst vor Sans-Atout',
-              href: '/kurse/sans-atout-luebeck',
-            },
-            {
-              label: 'Verbessern Sie Ihre Reizung',
-              href: '/kurse/ungestoerte-reizung',
-            },
-            { label: 'Bridge-Reisen', href: '/holiday' },
-            { label: 'Tägliches Quiz', href: '/quiz' },
-          ].filter((link) => link.href !== currentHref)}
+          title="Verwandte Inhalte"
+          links={[{ label: 'Alle Kurse', href: '/kurse' }, ...currentCourses]}
         />
       }
       breadcrumbs={[
@@ -48,11 +41,6 @@ export function CoursePage({
         { label: 'Kurse', href: '/kurse' },
       ]}
     >
-      <PageHeader
-        title={title}
-        description={description}
-        caption="Kurs & Seminar"
-      />
       <h2 className="govuk-heading-m">Kursdetails</h2>
       <CourseFacts facts={facts} />
       {children}

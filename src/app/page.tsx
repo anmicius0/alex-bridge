@@ -4,6 +4,7 @@ import portraitImage from '@assets/alex/portrait.webp';
 import { DateDisplay } from '@components/content/DateDisplay';
 import { SummaryCard, SummaryList } from '@components/govuk/SummaryList';
 import { ActionLink } from '@components/govuk/ActionLink';
+import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { Hero } from '@features/home/components/Hero';
 import { getHolidayGroups, getSortedBlogPosts } from '@lib/collections';
 
@@ -54,17 +55,17 @@ export default async function HomePage() {
 
       {latestPost && (
         <div className="govuk-width-container">
-          <div className="govuk-phase-banner app-news-strip">
-            <p className="govuk-phase-banner__content">
-              <strong className="govuk-tag govuk-tag--grey govuk-phase-banner__content__tag">
-                Neu im Blog
-              </strong>
-              <span className="govuk-phase-banner__text">
-                <Link className="govuk-link" href={`/blog/${latestPost.id}`}>
+          <div className="app-news-banner">
+            <NotificationBanner id="news-banner-title" title="Neu im Blog">
+              <p className="govuk-notification-banner__heading">
+                <Link
+                  className="govuk-notification-banner__link"
+                  href={`/blog/${latestPost.id}`}
+                >
                   {latestPost.data.title}
                 </Link>
-              </span>
-            </p>
+              </p>
+            </NotificationBanner>
           </div>
         </div>
       )}

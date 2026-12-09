@@ -15,24 +15,19 @@ const links = [
 
 const courses = [
   {
-    name: 'Die Blattbewertung',
-    path: '/kurse/blattbewertung',
-    description: 'Hände einschätzen und bessere Gebote finden',
+    name: 'Bridge-Blitzseminare 2027',
+    path: '/kurse/blitzseminare',
+    description: 'Dienstags, 30 Minuten, ein Thema — online',
   },
   {
-    name: 'Grundprinzipien in der Gegenreizung',
-    path: '/kurse/grundprinzipien-gegenreizung',
-    description: 'Sicher in die Reizung der Gegenseite einsteigen',
+    name: 'Tipps für die Wettbewerbsreizung',
+    path: '/kurse/wettbewerbsreizung',
+    description: 'Montags online: richtig entscheiden im Wettbewerb',
   },
   {
-    name: 'Keine Angst vor Sans-Atout',
-    path: '/kurse/sans-atout-luebeck',
-    description: 'Ein Präsenzseminar in Lübeck',
-  },
-  {
-    name: 'Verbessern Sie Ihre Reizung',
-    path: '/kurse/ungestoerte-reizung',
-    description: 'Reizungen verstehen und passende Antworten finden',
+    name: 'Special Topics',
+    path: '/kurse/special-topics',
+    description: 'Samstags online: Themen für ambitionierte Spieler',
   },
 ];
 

@@ -16,6 +16,9 @@ export function PageShell({
   backHref,
   backLabel,
   headerBand,
+  title,
+  lead,
+  meta,
   sidebar,
   children,
 }: {
@@ -24,6 +27,12 @@ export function PageShell({
   backHref?: string;
   backLabel?: string;
   headerBand?: PageHeaderBand;
+  /** Content-page template: H1 row, then content and sidebar side by side. */
+  title?: string;
+  /** First paragraph under the title, plain body text. */
+  lead?: string;
+  /** Semantic extras between the title and the content, e.g. a date. */
+  meta?: ReactNode;
   sidebar?: ReactNode;
   children: ReactNode;
 }) {
@@ -79,6 +88,7 @@ export function PageShell({
   }
 
   const isStandalone = !breadcrumbs && !backHref;
+  const isContentPage = title !== undefined && width === 'two-thirds';
 
   return (
     <div className="govuk-width-container">
@@ -91,9 +101,22 @@ export function PageShell({
         id="main-content"
         tabIndex={-1}
       >
+        {isContentPage && (
+          <div className="govuk-grid-row">
+            <div className="govuk-grid-column-two-thirds">
+              <h1 className="govuk-heading-xl govuk-!-margin-bottom-6 app-content-title">
+                {title}
+              </h1>
+              {meta}
+            </div>
+          </div>
+        )}
         {width === 'two-thirds' ? (
           <div className="govuk-grid-row">
-            <div className="govuk-grid-column-two-thirds">{children}</div>
+            <div className="govuk-grid-column-two-thirds">
+              {isContentPage && lead && <p className="govuk-body">{lead}</p>}
+              {children}
+            </div>
             {sidebar && (
               <div className="govuk-grid-column-one-third">{sidebar}</div>
             )}
