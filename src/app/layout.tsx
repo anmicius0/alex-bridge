@@ -9,7 +9,7 @@ const description =
   'Alexander Smirnov ist Ihr professioneller Bridge-Lehrer & Coach (Deutscher Meister). Buchen Sie Premium-Bridge-Kurse, Seminare & Reisen in Lübeck, Travemünde und Online.';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://alex-bridge.com'),
+  metadataBase: new URL('https://alex-bridge.vercel.app'),
   title: 'Bridge mit Alexander',
   description,
   keywords:
