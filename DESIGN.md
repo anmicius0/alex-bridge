@@ -98,7 +98,10 @@ service, so it must not imply government affiliation.
   full-width blue hero without a CTA button. Follow the hero with a
   white quick-links section using ActionLink, then a quiet latest-blog strip.
   Lay out Alexander's profile and portrait, then the hobby card list and next
-  trip, in two-thirds/one-third rows. Mark major rows with a 2px brand-blue top
+  trip, in two-thirds/one-third rows. Structure the profile as a level-two
+  heading, one `govuk-body-l` lead, and short `govuk-heading-m` level-three
+  sections, with a bulleted list for online teaching and the summary list for
+  the offer. Mark major rows with a 2px brand-blue top
   rule from desktop upward and 60px top padding. Below desktop, use 30px top
   padding and no rule. Keep the blog tag on one line on mobile.
 - Tier 2 section hubs use full-width light-blue (`#d2e2f1`) breadcrumb and title
