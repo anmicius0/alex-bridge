@@ -227,6 +227,10 @@ service, so it must not imply government affiliation.
   the day after the last scheduled session, the page replaces the button and
   the facts-block link with `CourseEnded`: a short note that the course is over
   and a link to current courses.
+  Trip pages (`/holiday/…`) use the same `CourseRegistration` block below the
+  article while the trip date is today or later (checked at build time). The
+  WhatsApp text names `die Reise „Titel“`. Past trips show no registration
+  section and no ended note.
 
 - Use GOV.UK Frontend classes for links, buttons, forms, radios, tables,
   summary lists, tags, breadcrumbs, back links, inset text, warning text,
@@ -295,7 +299,7 @@ Use `src/lib/format.ts` and `DateDisplay`. Do not format dates by hand.
   WhatsApp links and bank transfer details. Never type them into a page.
 - Show the e-mail address itself as a `mailto:` link, and the number as
   `0179 4880345`. Use labelled lines: `E-Mail: …`, `WhatsApp: …`.
-- Registration appears once per course page, in the `Anmeldung` section. The
+- Registration appears once per course or upcoming trip page, in the `Anmeldung` section. The
   facts block only links to it.
 
 #### Links

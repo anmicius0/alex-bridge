@@ -4,6 +4,7 @@ import { PageShell } from '@components/layout/PageShell';
 import { DateDisplay } from '@components/content/DateDisplay';
 import { QuizQuestion } from '@features/quiz/components/QuizQuestion';
 import { RelatedContent } from '@components/govuk/RelatedContent';
+import { CourseRegistration } from '@components/content/CourseSections';
 import {
   getAllBlogPosts,
   getAllHolidays,
@@ -123,6 +124,10 @@ export default async function ContentPage(props: Props) {
           />
         )}
       </article>
+      {entry.collection === 'holiday' &&
+        entry.data.time >= new Date(new Date().setHours(0, 0, 0, 0)) && (
+          <CourseRegistration course={`die Reise „${entry.data.title}“`} />
+        )}
     </PageShell>
   );
 }
