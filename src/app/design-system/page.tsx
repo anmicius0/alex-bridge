@@ -14,20 +14,16 @@ import { WarningText } from '@components/govuk/WarningText';
 import { PageShell } from '@components/layout/PageShell';
 import { ActionLink } from '@components/govuk/ActionLink';
 import { Pagination } from '@components/govuk/Pagination';
+import { formatDate, formatDateList, formatTime } from '@lib/format';
+import { contact, siteName } from '@lib/site';
 
-export const metadata = { title: 'Design-System - Bridge mit Alexander' };
+export const metadata = { title: 'Design-System' };
 
-const tagColours: TagColour[] = [
-  'default',
-  'grey',
-  'green',
-  'teal',
-  'blue',
-  'purple',
-  'magenta',
-  'red',
-  'orange',
-  'yellow',
+const statusTags: [string, TagColour][] = [
+  ['Nächster Termin', 'blue'],
+  ['Richtig', 'green'],
+  ['Falsch', 'red'],
+  ['Vergangen', 'grey'],
 ];
 
 export default function DesignSystemPage() {
@@ -42,6 +38,7 @@ export default function DesignSystemPage() {
         label="Abschnitte des Design-Systems"
         items={[
           { label: 'Seitenvorlagen', href: '#page-templates-heading' },
+          { label: 'Sprache und Formate', href: '#content-heading' },
           { label: 'Typografie', href: '#typography-heading' },
           { label: 'Schaltflächen', href: '#buttons-heading' },
           { label: 'Navigation', href: '#navigation-heading' },
@@ -60,6 +57,8 @@ export default function DesignSystemPage() {
       </NotificationBanner>
 
       <TemplatePatterns />
+
+      <ContentSection />
 
       <TypographySection />
 
@@ -84,8 +83,8 @@ function TemplatePatterns() {
       title: 'Startseite',
       routes: '/',
       description:
-        'Für den Einstieg in das Angebot. Blauer Hero mit kurzem Nutzenversprechen und Hauptaktion, darunter aktuelle Meldung und redaktionelle Einstiegsinhalte.',
-      structure: 'Header · Service-Navigation · Hero · Meldung · Einstieg',
+        'Für den Einstieg in das Angebot. Blauer Hero mit kurzem Nutzenversprechen, darunter aktuelle Meldung und redaktionelle Einstiegsinhalte.',
+      structure: 'Header · Hero · Schnellzugriff · Meldung · Einstieg',
     },
     {
       title: 'Bereichsübersicht',
@@ -167,6 +166,46 @@ function TemplatePatterns() {
   );
 }
 
+function Rules({ items }: { items: string[] }) {
+  return (
+    <ul className="govuk-list govuk-list--bullet">
+      {items.map((item) => (
+        <li key={item}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
+function ContentSection() {
+  return (
+    <section aria-labelledby="content-heading">
+      <h2 className="govuk-heading-l" id="content-heading">
+        Sprache und Formate
+      </h2>
+      <SummaryList
+        rows={[
+          { key: 'Anrede', value: 'Immer „Sie“' },
+          { key: 'Seitentitel', value: `Seitentitel – ${siteName}` },
+          { key: 'Datum', value: formatDate('2026-10-07') },
+          { key: 'Einzeltermin', value: formatDate('2026-10-07', 'full') },
+          {
+            key: 'Mehrere Termine',
+            value: formatDateList(['2026-10-07', '2026-10-14', '2026-10-21']),
+          },
+          { key: 'Uhrzeit', value: formatTime('09:30', '10:00') },
+          { key: 'Preis', value: '15\u00a0€ pro Termin' },
+          { key: 'E-Mail', value: contact.email },
+          { key: 'WhatsApp', value: contact.whatsappLabel },
+          {
+            key: 'Download',
+            value: 'Titel des Dokuments, darunter PDF, 998 KB',
+          },
+        ]}
+      />
+    </section>
+  );
+}
+
 function TypographySection() {
   return (
     <section aria-labelledby="typography-heading">
@@ -206,6 +245,14 @@ function ButtonsSection() {
       <h2 className="govuk-heading-l" id="buttons-heading">
         Schaltflächen
       </h2>
+      <Rules
+        items={[
+          'Eine grüne Hauptaktion pro Seite, beschriftet mit einem Verb',
+          'Sekundär nur für eine Nebenaktion direkt daneben',
+          'Warnend nur für Löschen und andere endgültige Schritte',
+          'Startschaltfläche nur für den Beginn der Anmeldung',
+        ]}
+      />
       <div className="govuk-button-group">
         <button
           className="govuk-button"
@@ -277,6 +324,16 @@ function FeedbackSection() {
       <h2 className="govuk-heading-l" id="feedback-heading">
         Hinweise und Rückmeldungen
       </h2>
+      <Rules
+        items={[
+          'Banner: Neuigkeit oder Ergebnis einer Aktion, höchstens eines pro Seite',
+          'Panel: nur auf einer eigenen Bestätigungsseite',
+          'Hervorgehobener Text: sparsam, für Zitate und Beispiele',
+          'Warnung: nur bei ernsten Folgen',
+          'Ausklappbarer Text: nur, was wenige Besucher brauchen',
+          'Fehler: oben auf der Seite und am Feld, mit gleichem Wortlaut',
+        ]}
+      />
       <NotificationBanner
         id="design-system-success"
         title="Erfolg"
@@ -288,17 +345,21 @@ function FeedbackSection() {
         Kursplatz bestätigt
       </Panel>
       <InsetText>
-        <p className="govuk-body">Zusätzliche wichtige Information.</p>
+        <p className="govuk-body">
+          Beispiel: Mit 12 Figurenpunkten eröffnen Sie 1♥.
+        </p>
       </InsetText>
-      <WarningText>Bitte prüfen Sie Ihre Angaben vor dem Absenden.</WarningText>
+      <WarningText>
+        Ohne Anmeldung können Sie am Seminar nicht teilnehmen.
+      </WarningText>
       <Details summary="Weitere Informationen anzeigen">
         <p className="govuk-body">Zusätzliche Informationen stehen hier.</p>
       </Details>
       <ErrorSummary
         errors={[
           {
-            href: '#example-email',
-            text: 'Geben Sie eine gültige E-Mail-Adresse ein.',
+            href: '#example-error',
+            text: 'Geben Sie eine Telefonnummer ein',
           },
         ]}
       />
@@ -312,9 +373,19 @@ function DataSection() {
       <h2 className="govuk-heading-l" id="data-heading">
         Strukturierte Daten
       </h2>
+      <Rules
+        items={[
+          'Tabellen haben eine Beschriftung, Zeilenköpfe und keine leeren Zellen',
+          'Preise und Zahlen stehen rechtsbündig',
+          'Tags zeigen nur einen Status und sind nie anklickbar',
+        ]}
+      />
       <SummaryList
         rows={[
-          { key: 'Schrift', value: 'Helvetica, Arial, sans-serif' },
+          {
+            key: 'Schrift',
+            value: 'New Transport, Helvetica, Arial, sans-serif',
+          },
           { key: 'Fokusfarbe', value: '#ffdd00' },
           { key: 'Sprache', value: 'Deutsch' },
         ]}
@@ -327,7 +398,7 @@ function DataSection() {
           noBorder
           rows={[
             { key: 'Format', value: 'Online-Webinar' },
-            { key: 'Termin', value: 'Mittwoch, 17:00 Uhr' },
+            { key: 'Termin', value: 'Mittwoch, 7. Oktober 2026, 17:00 Uhr' },
           ]}
         />
       </SummaryCard>
@@ -343,12 +414,32 @@ function DataSection() {
             <th className="govuk-table__header" scope="col">
               Thema
             </th>
+            <th
+              className="govuk-table__header govuk-table__header--numeric"
+              scope="col"
+            >
+              Preis
+            </th>
           </tr>
         </thead>
         <tbody className="govuk-table__body">
           <tr className="govuk-table__row">
-            <td className="govuk-table__cell">Mittwoch</td>
+            <th className="govuk-table__header" scope="row">
+              Mittwoch, 7. Oktober
+            </th>
             <td className="govuk-table__cell">Blattbewertung</td>
+            <td className="govuk-table__cell govuk-table__cell--numeric">
+              15&nbsp;€
+            </td>
+          </tr>
+          <tr className="govuk-table__row">
+            <th className="govuk-table__header" scope="row">
+              Sonntag, 1. November
+            </th>
+            <td className="govuk-table__cell">Sans-Atout</td>
+            <td className="govuk-table__cell govuk-table__cell--numeric">
+              32&nbsp;€
+            </td>
           </tr>
         </tbody>
       </table>
@@ -370,9 +461,9 @@ function DataSection() {
         </li>
       </ul>
       <p className="govuk-body">
-        {tagColours.map((colour) => (
-          <Tag key={colour} colour={colour} className="govuk-!-margin-right-1">
-            {colour}
+        {statusTags.map(([label, colour]) => (
+          <Tag key={label} colour={colour} className="govuk-!-margin-right-1">
+            {label}
           </Tag>
         ))}
       </p>
@@ -386,6 +477,14 @@ function FormsSection() {
       <h2 className="govuk-heading-l" id="forms-heading">
         Formularfelder
       </h2>
+      <Rules
+        items={[
+          'Jedes Feld hat eine sichtbare Beschriftung, keinen Platzhalter',
+          'Optionsfelder für wenige Möglichkeiten, Auswahllisten nur für lange Listen',
+          'Freiwillige Felder tragen den Zusatz „(optional)“',
+          'Geprüft wird erst beim Absenden',
+        ]}
+      />
       <div className="govuk-form-group">
         <label className="govuk-label" htmlFor="example-email">
           E-Mail-Adresse
@@ -414,7 +513,7 @@ function FormsSection() {
           Kursformat
         </label>
         <select className="govuk-select" id="example-select" name="format">
-          <option>Bitte auswählen</option>
+          <option>Format auswählen</option>
           <option>Online</option>
           <option>Präsenz</option>
         </select>
@@ -486,15 +585,17 @@ function FormsSection() {
         <label className="govuk-label" htmlFor="example-error">
           Telefonnummer
         </label>
-        <p className="govuk-error-message">
+        <p className="govuk-error-message" id="example-error-message">
           <span className="govuk-visually-hidden">Fehler:</span> Geben Sie eine
-          Telefonnummer ein.
+          Telefonnummer ein
         </p>
         <input
           className="govuk-input govuk-input--error"
           id="example-error"
           name="phone"
           type="tel"
+          autoComplete="tel"
+          aria-describedby="example-error-message"
         />
       </div>
     </section>

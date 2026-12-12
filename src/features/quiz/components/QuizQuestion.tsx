@@ -1,12 +1,14 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { ErrorSummary } from '@components/govuk/ErrorSummary';
-import { InsetText } from '@components/govuk/InsetText';
 import { NotificationBanner } from '@components/govuk/NotificationBanner';
-import { Panel } from '@components/govuk/Panel';
 import { Tag } from '@components/govuk/Tag';
 import { Pagination } from '@components/govuk/Pagination';
+
+const letterFor = (index: number) => String.fromCharCode(65 + index);
+const errorText = 'Wählen Sie eine Antwort aus';
 
 type Choice = { choiceText: string; isCorrect: boolean };
 
@@ -25,6 +27,15 @@ export function QuizQuestion({
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (!validationError) return;
+    const title = document.title;
+    document.title = `Fehler: ${title}`;
+    return () => {
+      document.title = title;
+    };
+  }, [validationError]);
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (selected === null) {
@@ -39,20 +50,22 @@ export function QuizQuestion({
 
   const isCorrect =
     submitted && selected !== null && Boolean(choices[selected]?.isCorrect);
+  const correctIndex = choices.findIndex((choice) => choice.isCorrect);
+  const correctAnswer = `${letterFor(correctIndex)}: ${choices[correctIndex]?.choiceText}`;
+  const errorSlot = validationError
+    ? document.getElementById('error-summary-slot')
+    : null;
 
   return (
-    <div className="govuk-!-margin-bottom-7">
-      {validationError && (
-        <ErrorSummary
-          summaryRef={errorSummaryRef}
-          errors={[
-            {
-              href: '#quiz-choice-0',
-              text: 'Bitte wählen Sie eine Antwort aus.',
-            },
-          ]}
-        />
-      )}
+    <div className="govuk-!-margin-top-6 govuk-!-margin-bottom-7">
+      {errorSlot &&
+        createPortal(
+          <ErrorSummary
+            summaryRef={errorSummaryRef}
+            errors={[{ href: '#quiz-choice-0', text: errorText }]}
+          />,
+          errorSlot
+        )}
 
       {submitted && (
         <div
@@ -64,83 +77,71 @@ export function QuizQuestion({
               ? 'Ergebnis: Antwort richtig'
               : 'Ergebnis: Antwort nicht richtig'
           }
-          className={isCorrect ? 'govuk-!-margin-bottom-6' : undefined}
         >
-          {isCorrect ? (
-            <Panel headingLevel={2} title="Hervorragend!">
-              Ihre Antwort ist richtig.
-            </Panel>
-          ) : (
-            <NotificationBanner title="Ergebnis">
-              <p className="govuk-notification-banner__heading">
-                Knapp daneben — die richtige Antwort ist markiert.
-              </p>
-            </NotificationBanner>
-          )}
+          <NotificationBanner
+            title="Ergebnis"
+            variant={isCorrect ? 'success' : 'default'}
+          >
+            <p className="govuk-notification-banner__heading">
+              {isCorrect
+                ? 'Ihre Antwort ist richtig.'
+                : `Ihre Antwort ist nicht richtig. Richtig ist ${correctAnswer}`}
+            </p>
+          </NotificationBanner>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate>
-        <div
-          className={`govuk-form-group${validationError ? ' govuk-form-group--error' : ''}`}
-        >
-          <fieldset
-            className="govuk-fieldset"
-            aria-describedby={validationError ? 'quiz-choice-error' : undefined}
+      {!submitted && (
+        <form onSubmit={handleSubmit} noValidate>
+          <div
+            className={`govuk-form-group${validationError ? ' govuk-form-group--error' : ''}`}
           >
-            <legend className="govuk-fieldset__legend govuk-fieldset__legend--m">
-              <h2 className="govuk-fieldset__heading">Ihre Antwort wählen</h2>
-            </legend>
-            {validationError && (
-              <p id="quiz-choice-error" className="govuk-error-message">
-                <span className="govuk-visually-hidden">Fehler:</span> Bitte
-                wählen Sie eine Antwort aus.
-              </p>
-            )}
-            <div className="govuk-radios" data-module="govuk-radios">
-              {choices.map((choice, index) => {
-                const inputId = `quiz-choice-${index}`;
-                const letter = String.fromCharCode(65 + index);
-                return (
-                  <div key={inputId} className="govuk-radios__item">
-                    <input
-                      className="govuk-radios__input"
-                      id={inputId}
-                      name="quiz-answer"
-                      type="radio"
-                      value={index}
-                      checked={selected === index}
-                      disabled={submitted}
-                      onChange={() => {
-                        setSelected(index);
-                        setValidationError(false);
-                      }}
-                    />
-                    <label
-                      className="govuk-label govuk-radios__label"
-                      htmlFor={inputId}
-                    >
-                      <strong>{letter}:</strong> {choice.choiceText}
-                      {submitted && choice.isCorrect && (
-                        <>
-                          {' '}
-                          <Tag colour="green">Richtig</Tag>
-                        </>
-                      )}
-                      {submitted && selected === index && !choice.isCorrect && (
-                        <>
-                          {' '}
-                          <Tag colour="red">Ihre Wahl</Tag>
-                        </>
-                      )}
-                    </label>
-                  </div>
-                );
-              })}
-            </div>
-          </fieldset>
-        </div>
-        {!submitted && (
+            <fieldset
+              className="govuk-fieldset"
+              aria-describedby={
+                validationError ? 'quiz-choice-error' : undefined
+              }
+            >
+              <legend className="govuk-fieldset__legend govuk-fieldset__legend--m">
+                <h2 className="govuk-fieldset__heading">
+                  Was ist Ihre Antwort?
+                </h2>
+              </legend>
+              {validationError && (
+                <p id="quiz-choice-error" className="govuk-error-message">
+                  <span className="govuk-visually-hidden">Fehler:</span>{' '}
+                  {errorText}
+                </p>
+              )}
+              <div className="govuk-radios" data-module="govuk-radios">
+                {choices.map((choice, index) => {
+                  const inputId = `quiz-choice-${index}`;
+                  const letter = letterFor(index);
+                  return (
+                    <div key={inputId} className="govuk-radios__item">
+                      <input
+                        className="govuk-radios__input"
+                        id={inputId}
+                        name="quiz-answer"
+                        type="radio"
+                        value={index}
+                        checked={selected === index}
+                        onChange={() => {
+                          setSelected(index);
+                        }}
+                      />
+                      <label
+                        className="govuk-label govuk-radios__label"
+                        htmlFor={inputId}
+                      >
+                        <strong>{letter}:</strong> {choice.choiceText}
+                      </label>
+                    </div>
+                  );
+                })}
+              </div>
+            </fieldset>
+          </div>
           <button
             type="submit"
             className="govuk-button"
@@ -148,14 +149,37 @@ export function QuizQuestion({
           >
             Antwort prüfen
           </button>
-        )}
-      </form>
+        </form>
+      )}
 
       {submitted && (
-        <InsetText>
-          <h3 className="govuk-heading-s">Analyse &amp; Erläuterung</h3>
+        <section aria-labelledby="quiz-explanation">
+          <h2 className="govuk-heading-m">Antworten im Überblick</h2>
+          <ul className="govuk-list govuk-list--spaced">
+            {choices.map((choice, index) => (
+              <li key={letterFor(index)}>
+                <strong>{letterFor(index)}:</strong> {choice.choiceText}
+                {index === selected && ' (Ihre Antwort)'}
+                {choice.isCorrect && (
+                  <>
+                    {' '}
+                    <Tag colour="green">Richtig</Tag>
+                  </>
+                )}
+                {index === selected && !choice.isCorrect && (
+                  <>
+                    {' '}
+                    <Tag colour="red">Falsch</Tag>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+          <h2 className="govuk-heading-m" id="quiz-explanation">
+            Erläuterung
+          </h2>
           <p className="govuk-body">{explanation}</p>
-        </InsetText>
+        </section>
       )}
 
       {nextQuestionUrl && (

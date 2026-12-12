@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import { CoursePage } from '@components/content/CoursePage';
 import { CourseSection } from '@components/content/CourseSections';
+import { DateDisplay } from '@components/content/DateDisplay';
+import { getStartTime } from '@lib/format';
 import {
   areTestCoursesEnabled,
   getBerlinToday,
@@ -8,18 +10,9 @@ import {
 } from '@features/calendar/development-test-courses';
 
 export const metadata = {
-  title: 'Testkurs - Alexander Bridge',
+  title: 'Testkurs',
   description: 'Demo-Kursseite zur Prüfung der Kursdarstellung.',
 };
-
-const formatDate = (iso: string) =>
-  new Date(iso + 'T00:00:00Z').toLocaleDateString('de-DE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
 
 export default async function DevelopmentTestCoursePage({
   params,
@@ -84,16 +77,10 @@ export default async function DevelopmentTestCoursePage({
                 key={session.date + '-' + session.time}
               >
                 <th scope="row" className="govuk-table__header">
-                  <time dateTime={session.date}>
-                    {formatDate(session.date)}
-                  </time>
+                  <DateDisplay date={session.date} style="full" />
                   <br />
                   <time
-                    dateTime={
-                      session.date +
-                      'T' +
-                      (session.time.match(/\d{2}:\d{2}/)?.[0] ?? '')
-                    }
+                    dateTime={session.date + 'T' + getStartTime(session.time)}
                   >
                     {session.time}
                   </time>

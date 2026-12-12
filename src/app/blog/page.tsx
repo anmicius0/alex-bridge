@@ -2,7 +2,7 @@ import { PageShell } from '@components/layout/PageShell';
 import { NewsIndex } from '@components/content/NewsIndex';
 import { getSortedBlogPosts } from '@lib/collections';
 export const metadata = {
-  title: 'Blog - Alexander Bridge',
+  title: 'Blog',
   description: 'Bridge-Tipps und Neuigkeiten',
 };
 export default async function BlogPage() {
@@ -19,7 +19,7 @@ export default async function BlogPage() {
       <NewsIndex
         sectionHeading="Blogbeiträge"
         entries={entries}
-        emptyText="Momentan keine Einträge — schauen Sie bald wieder vorbei!"
+        emptyText="Zurzeit gibt es keine Blogbeiträge."
       />
     </PageShell>
   );

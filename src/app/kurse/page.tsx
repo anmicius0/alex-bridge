@@ -2,7 +2,15 @@ import Link from 'next/link';
 import { PageShell } from '@components/layout/PageShell';
 import { ContentsList } from '@components/govuk/ContentsList';
 import { Details } from '@components/govuk/Details';
-import { InsetText } from '@components/govuk/InsetText';
+import { Tag } from '@components/govuk/Tag';
+import { DateDisplay } from '@components/content/DateDisplay';
+import { EmptyState } from '@components/content/EmptyState';
+import {
+  formatDate,
+  formatDateList,
+  formatTime,
+  getStartTime,
+} from '@lib/format';
 import {
   CourseCalendar,
   SelectedDayAgenda,
@@ -16,7 +24,7 @@ import {
 } from '@features/calendar/development-test-courses';
 
 const description = 'Webinare, Seminare und Termine';
-export const metadata = { title: 'Kurse - Alexander Bridge', description };
+export const metadata = { title: 'Kurse', description };
 
 type CourseFormat = 'online' | 'in-person';
 type CourseDefinition = {
@@ -44,9 +52,9 @@ const courseDefinitions: CourseDefinition[] = [
     href: '/kurse/blitzseminare',
     description: 'Wissen to go: 30 Minuten, ein Thema, 100 % Fokus',
     formatType: 'online',
-    format: 'Online-Webinar · Teilnahme über BBO',
-    time: '09:30–10:00 Uhr',
-    cost: '10 € pro Termin · 35 € für alle 4 Termine',
+    format: 'Online-Webinar, Teilnahme über BBO',
+    time: formatTime('09:30', '10:00'),
+    cost: '10\u00a0€ pro Termin oder 35\u00a0€ für alle 4 Termine',
   },
   {
     id: 'wettbewerbsreizung',
@@ -56,8 +64,8 @@ const courseDefinitions: CourseDefinition[] = [
     description: 'Weiterreizen, kontrieren oder passen: richtig entscheiden',
     formatType: 'online',
     format: 'Online-Webinar',
-    time: '10:15–11:05 Uhr',
-    cost: '15 € pro Termin · 50 € für alle 4 Termine',
+    time: formatTime('10:15', '11:05'),
+    cost: '15\u00a0€ pro Termin oder 50\u00a0€ für alle 4 Termine',
   },
   {
     id: 'special-topics',
@@ -67,8 +75,8 @@ const courseDefinitions: CourseDefinition[] = [
     description: 'Ausgewählte Themen für ambitionierte Bridge-Spieler',
     formatType: 'online',
     format: 'Online-Webinar',
-    time: '11:00–13:00 Uhr',
-    cost: '28 € pro Termin · 98 € für alle 4 Termine',
+    time: formatTime('11:00', '13:00'),
+    cost: '28\u00a0€ pro Termin oder 98\u00a0€ für alle 4 Termine',
   },
   {
     id: 'blattbewertung',
@@ -76,9 +84,9 @@ const courseDefinitions: CourseDefinition[] = [
     href: '/kurse/blattbewertung',
     description: 'Hände realistisch und partnerschaftlich bewerten',
     formatType: 'online',
-    format: 'Online-Webinar · Teilnahme über BBO',
-    time: '17:00–18:00 Uhr',
-    cost: '15 € pro Termin · 50 € für alle 4 Termine',
+    format: 'Online-Webinar, Teilnahme über BBO',
+    time: formatTime('17:00', '18:00'),
+    cost: '15\u00a0€ pro Termin oder 50\u00a0€ für alle 4 Termine',
   },
   {
     id: 'grundprinzipien-gegenreizung',
@@ -87,8 +95,8 @@ const courseDefinitions: CourseDefinition[] = [
     description: 'Sicher in die Reizung der Gegenseite einsteigen',
     formatType: 'online',
     format: 'Online-Webinar',
-    time: '11:15–12:15 Uhr',
-    cost: '15 € pro Termin · 50 € für alle 4 Termine',
+    time: formatTime('11:15', '12:15'),
+    cost: '15\u00a0€ pro Termin oder 50\u00a0€ für alle 4 Termine',
   },
   {
     id: 'sans-atout-luebeck',
@@ -96,10 +104,10 @@ const courseDefinitions: CourseDefinition[] = [
     href: '/kurse/sans-atout-luebeck',
     description: 'Sans-Atout sicher und mit Plan spielen',
     formatType: 'in-person',
-    format: 'Präsenz-Seminar · Gemeinschaftsraum, Lübeck',
+    format: 'Präsenz-Seminar, Gemeinschaftsraum, Lübeck',
     location: 'Kronsforder Allee 73D',
-    time: '12:00–16:00 Uhr',
-    cost: '32 € pro Teilnehmer · Unterlagen inklusive',
+    time: formatTime('12:00', '16:00'),
+    cost: '32\u00a0€ pro Teilnehmer, Unterlagen inklusive',
   },
   {
     id: 'ungestoerte-reizung',
@@ -107,9 +115,9 @@ const courseDefinitions: CourseDefinition[] = [
     href: '/kurse/ungestoerte-reizung',
     description: 'Reizungen verstehen und passende Antworten finden',
     formatType: 'online',
-    format: 'Online-Webinar · Teilnahme über BBO',
-    time: '10:00–11:00 Uhr',
-    cost: '15 € pro Termin · 50 € für alle 4 Termine',
+    format: 'Online-Webinar, Teilnahme über BBO',
+    time: formatTime('10:00', '11:00'),
+    cost: '15\u00a0€ pro Termin oder 50\u00a0€ für alle 4 Termine',
   },
 ];
 
@@ -120,21 +128,17 @@ type SearchParams = Promise<{
   day?: string | string[];
 }>;
 
-const formatMonthLabel = (month: string) =>
-  new Date(`${month}-01T00:00:00Z`).toLocaleDateString('de-DE', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+const compareStartTime = (a: AgendaEntry, b: AgendaEntry) =>
+  (getStartTime(a.time) ?? '').localeCompare(getStartTime(b.time) ?? '');
 
 const supplementalPublishedSessions: AgendaEntry[] = [
   {
     date: '2026-10-07',
-    time: '17:00–18:00 Uhr',
+    time: formatTime('17:00', '18:00'),
     title: 'Online-Webinar: Blattbewertung — Einstieg',
     shortTopic: 'Blattbewertung',
     href: '/kurse/blattbewertung',
-    format: 'Online-Webinar · Teilnahme über BBO',
+    format: 'Online-Webinar, Teilnahme über BBO',
     formatType: 'online',
   },
 ];
@@ -145,7 +149,7 @@ function createPublishedCourses(): Course[] {
       .filter((entry) => definition.href && entry.href === definition.href)
       .map((entry) => {
         const sharedStartTime = entry.time;
-        const courseStartTime = definition.time.match(/\d{2}:\d{2}/)?.[0];
+        const courseStartTime = getStartTime(definition.time);
 
         return {
           date: entry.date,
@@ -153,7 +157,7 @@ function createPublishedCourses(): Course[] {
             sharedStartTime && sharedStartTime === courseStartTime
               ? definition.time
               : sharedStartTime
-                ? sharedStartTime + ' Uhr'
+                ? formatTime(sharedStartTime)
                 : definition.time,
           title: entry.title,
           shortTopic:
@@ -169,7 +173,7 @@ function createPublishedCourses(): Course[] {
       (entry) => entry.href === definition.href
     );
     const sessions = [...scheduledSessions, ...extraSessions].sort(
-      (a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)
+      (a, b) => a.date.localeCompare(b.date) || compareStartTime(a, b)
     );
 
     return { ...definition, sessions };
@@ -195,7 +199,7 @@ function getStandaloneScheduleEntries(courseRecords: Course[]): AgendaEntry[] {
 
       return {
         date: entry.date,
-        time: entry.time ? entry.time + ' Uhr' : 'Uhrzeit nicht angegeben',
+        time: entry.time ? formatTime(entry.time) : 'Uhrzeit nicht angegeben',
         title: entry.title,
         shortTopic:
           entry.shortTopic ??
@@ -220,13 +224,6 @@ function getAgendaEntries(courseRecords: Course[]): AgendaEntry[] {
   ];
 }
 
-const formatShortDate = (iso: string) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('de-DE', {
-    day: '2-digit',
-    month: '2-digit',
-    timeZone: 'UTC',
-  });
-
 function CourseFacts({
   course,
   nextSession,
@@ -235,39 +232,30 @@ function CourseFacts({
   nextSession?: AgendaEntry;
 }) {
   const first = course.sessions[0];
-  const last = course.sessions[course.sessions.length - 1];
   const firstTime = first?.time;
   const hasSharedTime =
     course.sessions.length > 1 &&
     course.sessions.every((session) => session.time === firstTime);
-  const year = last?.date.slice(0, 4);
 
   return (
     <dl className="app-course-facts">
       <div className="app-course-facts__row">
         <dt>Termine</dt>
         <dd>
-          {course.rhythm && course.sessions.length > 1 && (
-            <>{course.rhythm} · </>
-          )}
-          {course.sessions.map((session, index) => (
-            <span key={session.date + '-' + session.title}>
-              {index > 0 ? ' · ' : ''}
-              <time dateTime={session.date}>
-                {formatShortDate(session.date)}
-                {index === course.sessions.length - 1 ? year : ''}
-              </time>
-              {course.sessions.length === 1 && ' · ' + session.time}
-            </span>
-          ))}
-          {nextSession &&
-            course.sessions.some((s) => s.date < nextSession.date) && (
-              <strong className="govuk-tag govuk-tag--blue app-course-facts__tag">
-                Nächster: {formatShortDate(nextSession.date)}
-              </strong>
-            )}
+          {course.rhythm && course.sessions.length > 1 && `${course.rhythm}, `}
+          {formatDateList(course.sessions.map((session) => session.date))}
+          {course.sessions.length === 1 && `, ${firstTime}`}
         </dd>
       </div>
+      {nextSession &&
+        course.sessions.some((session) => session.date < nextSession.date) && (
+          <div className="app-course-facts__row">
+            <dt>Nächster Termin</dt>
+            <dd>
+              <DateDisplay date={nextSession.date} style="full" />
+            </dd>
+          </div>
+        )}
       {hasSharedTime && (
         <div className="app-course-facts__row">
           <dt>Uhrzeit</dt>
@@ -278,7 +266,7 @@ function CourseFacts({
         <dt>{course.formatType === 'online' ? 'Format' : 'Ort'}</dt>
         <dd>
           {course.format}
-          {course.location && ' · ' + course.location}
+          {course.location && ', ' + course.location}
         </dd>
       </div>
       <div className="app-course-facts__row">
@@ -322,7 +310,7 @@ function WeeklySeries({ course, today }: { course: Course; today: string }) {
   return (
     <article className="app-weekly-series">
       <p className="govuk-body-s app-weekly-series__kicker">
-        {course.rhythm} · {course.time}
+        {course.rhythm}, {course.time}
       </p>
       <h3 className="govuk-heading-m app-weekly-series__title">
         {course.href ? (
@@ -365,16 +353,14 @@ function WeeklySeries({ course, today }: { course: Course; today: string }) {
                 scope="row"
                 className="govuk-table__header govuk-!-font-tabular-numbers"
               >
-                <time dateTime={session.date}>
-                  {formatShortDate(session.date)}
-                </time>
+                <DateDisplay date={session.date} style="day" />
               </th>
               <td className="govuk-table__cell">
                 {session.title.replace(/^[^:]+:\s*/, '')}
                 {nextSession?.date === session.date && (
-                  <strong className="govuk-tag govuk-tag--blue app-course-facts__tag">
+                  <Tag colour="blue" className="app-course-facts__tag">
                     Nächster Termin
-                  </strong>
+                  </Tag>
                 )}
               </td>
             </tr>
@@ -400,7 +386,7 @@ export default async function CoursesPage({
   const agenda = [...getAgendaEntries(courses)].sort(
     (a, b) =>
       a.date.localeCompare(b.date) ||
-      a.time.localeCompare(b.time) ||
+      compareStartTime(a, b) ||
       a.title.localeCompare(b.title)
   );
   const monthOptions = Array.from(
@@ -417,7 +403,7 @@ export default async function CoursesPage({
     requestedFormat === 'online' || requestedFormat === 'in-person'
       ? requestedFormat
       : 'all';
-  const monthLabel = formatMonthLabel(selectedMonth);
+  const monthLabel = formatDate(selectedMonth, 'month');
   const isPastMonth = selectedMonth < currentMonth;
   const filteredEntries = agenda.filter(
     (entry) =>
@@ -484,11 +470,9 @@ export default async function CoursesPage({
             <WeeklySeries course={course} today={today} key={course.id} />
           ))
         ) : (
-          <InsetText>
-            <p className="govuk-body">
-              Die nächste Themenreihe am Dienstag wird hier angekündigt.
-            </p>
-          </InsetText>
+          <EmptyState>
+            Die nächste Themenreihe am Dienstag wird hier angekündigt.
+          </EmptyState>
         )}
       </section>
 
@@ -510,18 +494,13 @@ export default async function CoursesPage({
             ))}
           </ul>
         ) : (
-          <InsetText>
-            <p className="govuk-body">
-              Aktuell sind keine weiteren Kurse ausgeschrieben. Neue Termine
-              werden hier veröffentlicht.
-            </p>
-          </InsetText>
+          <EmptyState>
+            Zurzeit sind keine weiteren Kurse geplant. Neue Termine werden hier
+            veröffentlicht.
+          </EmptyState>
         )}
         {pastCourses.length > 0 && (
           <Details summary="Vergangene Kurse anzeigen">
-            <h2 className="govuk-heading-m govuk-!-margin-top-6">
-              Vergangene Kurse
-            </h2>
             <ul className="app-card-list">
               {pastCourses.map((course) => (
                 <CourseListing course={course} key={course.id} />
@@ -551,41 +530,43 @@ export default async function CoursesPage({
             >
               {monthOptions.map((month) => (
                 <option key={month} value={month}>
-                  {formatMonthLabel(month)}
+                  {formatDate(month, 'month')}
                 </option>
               ))}
             </select>
           </div>
-          <fieldset className="govuk-fieldset govuk-!-margin-bottom-4">
-            <legend className="govuk-fieldset__legend">Format</legend>
-            <div
-              className="govuk-radios govuk-radios--inline govuk-radios--small"
-              data-module="govuk-radios"
-            >
-              {[
-                ['all', 'Alle'],
-                ['online', 'Online'],
-                ['in-person', 'Präsenz'],
-              ].map(([value, label]) => (
-                <div className="govuk-radios__item" key={value}>
-                  <input
-                    className="govuk-radios__input"
-                    id={`format-${value}`}
-                    name="format"
-                    type="radio"
-                    value={value}
-                    defaultChecked={selectedFormat === value}
-                  />
-                  <label
-                    className="govuk-label govuk-radios__label"
-                    htmlFor={`format-${value}`}
-                  >
-                    {label}
-                  </label>
-                </div>
-              ))}
-            </div>
-          </fieldset>
+          <div className="govuk-form-group">
+            <fieldset className="govuk-fieldset">
+              <legend className="govuk-fieldset__legend">Format</legend>
+              <div
+                className="govuk-radios govuk-radios--small"
+                data-module="govuk-radios"
+              >
+                {[
+                  ['all', 'Alle'],
+                  ['online', 'Online'],
+                  ['in-person', 'Präsenz'],
+                ].map(([value, label]) => (
+                  <div className="govuk-radios__item" key={value}>
+                    <input
+                      className="govuk-radios__input"
+                      id={`format-${value}`}
+                      name="format"
+                      type="radio"
+                      value={value}
+                      defaultChecked={selectedFormat === value}
+                    />
+                    <label
+                      className="govuk-label govuk-radios__label"
+                      htmlFor={`format-${value}`}
+                    >
+                      {label}
+                    </label>
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+          </div>
           <button
             className="govuk-button"
             type="submit"
@@ -604,7 +585,7 @@ export default async function CoursesPage({
         <CourseCalendar
           entries={filteredEntries}
           month={selectedMonth}
-          monthLabel={`${monthLabel}${isPastMonth ? ' · vergangene Termine' : ''}`}
+          monthLabel={`${monthLabel}${isPastMonth ? ' (vergangene Termine)' : ''}`}
           selectedDay={selectedDay}
           selectedFormat={selectedFormat}
           today={today}
@@ -617,17 +598,13 @@ export default async function CoursesPage({
           />
         )}
         {filteredEntries.length === 0 && (
-          <InsetText>
-            <p className="govuk-body">
-              {isPastMonth
-                ? selectedFormat === 'all'
-                  ? `Für ${monthLabel} sind keine vergangenen Termine eingetragen.`
-                  : `Für ${monthLabel} sind keine vergangenen Termine mit diesem Format eingetragen.`
-                : selectedFormat === 'all'
-                  ? `Für ${monthLabel} sind keine Termine eingetragen.`
-                  : `Für ${monthLabel} sind keine Termine mit diesem Format eingetragen.`}
-            </p>
-          </InsetText>
+          <EmptyState>
+            {`Für ${monthLabel} sind keine${isPastMonth ? ' vergangenen' : ''} Termine${
+              selectedFormat === 'all' ? '' : ' mit diesem Format'
+            } eingetragen. Wählen Sie einen anderen Monat${
+              selectedFormat === 'all' ? '' : ' oder das Format „Alle“'
+            }.`}
+          </EmptyState>
         )}
       </section>
     </PageShell>

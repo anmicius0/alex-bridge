@@ -1,9 +1,10 @@
 import { PageShell } from '@components/layout/PageShell';
 import { RelatedContent } from '@components/govuk/RelatedContent';
+import { contact } from '@lib/site';
 const title = 'Datenschutzerklärung';
 const description =
   'Wie wir mit Ihren Daten umgehen: kurz, ohne Tracking und ohne Kleingedrucktes.';
-export const metadata = { title: `${title} - Alexander Bridge`, description };
+export const metadata = { title, description };
 export default function Page() {
   return (
     <PageShell
@@ -26,7 +27,7 @@ export default function Page() {
         <p>
           Alexander Smirnov
           <br />
-          E-Mail: <a href="mailto:alexis-bridge@gmx.de">alexis-bridge@gmx.de</a>
+          E-Mail: <a href={`mailto:${contact.email}`}>{contact.email}</a>
         </p>
         <h2>2. Grundsätze dieser Website</h2>
         <p>Diese Website kommt ohne Tracking aus. Konkret bedeutet das:</p>
@@ -68,7 +69,7 @@ export default function Page() {
           Für die Anmeldung per WhatsApp gelten zusätzlich die Bedingungen und
           die Datenverarbeitung der WhatsApp Ireland Limited (Meta-Konzern);
           dabei können Daten auch in die USA übertragen werden. Auf die
-          Datenverarbeitung durch WhatsApp haben wir keinen Einfluss — bitte
+          Datenverarbeitung durch WhatsApp haben wir keinen Einfluss —
           beachten Sie deren Datenschutzerklärung.
         </p>
         <h2>6. Externe Links</h2>

@@ -101,6 +101,8 @@ export function PageShell({
         id="main-content"
         tabIndex={-1}
       >
+        {/* Forms portal their error summary here, above the H1 */}
+        <div id="error-summary-slot" />
         {isContentPage && (
           <div className="govuk-grid-row">
             <div className="govuk-grid-column-two-thirds">

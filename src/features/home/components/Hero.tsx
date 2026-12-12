@@ -8,8 +8,9 @@ export function Hero() {
               Bridge lernen. Gemeinsam erleben.
             </h1>
             <p className="govuk-body-l">
-              Entdecke das spannendste Kartenspiel der Welt. Lerne Bridge von
-              Grund auf – mit viel Spaß, in deinem Tempo und ganz ohne Druck.
+              Entdecken Sie das spannendste Kartenspiel der Welt. Lernen Sie
+              Bridge von Grund auf – mit viel Spaß, in Ihrem Tempo und ganz ohne
+              Druck.
             </p>
           </div>
         </div>

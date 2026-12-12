@@ -8,8 +8,6 @@ import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { Hero } from '@features/home/components/Hero';
 import { getHolidayGroups, getSortedBlogPosts } from '@lib/collections';
 
-export const metadata = { title: 'Bridge mit Alexander' };
-
 export default async function HomePage() {
   const [posts, { upcoming }] = await Promise.all([
     getSortedBlogPosts(),
@@ -112,7 +110,7 @@ export default async function HomePage() {
               Betreuung. Beim Online-Unterricht:
             </p>
             <ul className="govuk-list govuk-list--bullet">
-              <li>nimmst du von überall teil und sparst dir die Anfahrt</li>
+              <li>nehmen Sie von überall teil und sparen sich die Anfahrt</li>
               <li>
                 analysieren wir Reizungen, Spielverläufe und einzelne Karten
                 gemeinsam am Bildschirm
@@ -126,7 +124,7 @@ export default async function HomePage() {
                 Spielzüge
               </li>
               <li>
-                besprechen wir deine Fragen direkt und ausführlich an konkreten
+                besprechen wir Ihre Fragen direkt und ausführlich an konkreten
                 Spielsituationen
               </li>
             </ul>
@@ -148,7 +146,7 @@ export default async function HomePage() {
                 },
                 {
                   key: 'Standorte',
-                  value: 'Lübeck, Travemünde, Timmendorfer Strand & Online',
+                  value: 'Lübeck, Travemünde, Timmendorfer Strand und online',
                 },
               ]}
             />
@@ -156,7 +154,7 @@ export default async function HomePage() {
           <div className="govuk-grid-column-one-third">
             <Image
               src={portraitImage}
-              alt="Alexander Smirnov, Bridge-Großmeister und Coach"
+              alt="Porträt von Alexander Smirnov in dunklem Anzug"
               width={232}
               height={284}
               className="app-image govuk-!-margin-bottom-4"
@@ -170,7 +168,7 @@ export default async function HomePage() {
             aria-labelledby="hobby-heading"
           >
             <h2 className="govuk-heading-l" id="hobby-heading">
-              Dein neues Hobby
+              Ihr neues Hobby
             </h2>
             <ul className="app-card-list">
               <li className="app-card-list__item">
@@ -184,8 +182,8 @@ export default async function HomePage() {
                     </Link>
                   </h3>
                   <p className="govuk-body app-card-list__description">
-                    Entdecke Kurse und Webinare und finde den passenden
-                    Einstieg.
+                    Entdecken Sie Kurse und Webinare und finden Sie den
+                    passenden Einstieg.
                   </p>
                 </article>
               </li>
@@ -200,7 +198,7 @@ export default async function HomePage() {
                     </Link>
                   </h3>
                   <p className="govuk-body app-card-list__description">
-                    Wende dein Wissen mit einer neuen Quizfrage an.
+                    Wenden Sie Ihr Wissen mit einer neuen Quizfrage an.
                   </p>
                 </article>
               </li>
@@ -215,7 +213,7 @@ export default async function HomePage() {
                     </Link>
                   </h3>
                   <p className="govuk-body app-card-list__description">
-                    Lerne Mitspielerinnen und Mitspieler auf begleiteten
+                    Lernen Sie Mitspielerinnen und Mitspieler auf begleiteten
                     Bridge-Reisen kennen.
                   </p>
                 </article>
@@ -236,6 +234,7 @@ export default async function HomePage() {
                 action={{
                   href: `/holiday/${upcoming[0].id}`,
                   label: 'Details ansehen',
+                  visuallyHiddenText: `zu ${upcoming[0].data.title}`,
                 }}
               >
                 <SummaryList

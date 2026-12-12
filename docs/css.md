@@ -31,6 +31,7 @@ generated public asset directory.
 
 ## Markdown
 
-Wrap rendered Markdown output in `.app-prose`. It applies GOV.UK typography,
+Wrap rendered Markdown output in `.app-prose`. Columns marked `--:` are
+right-aligned with tabular numbers, for prices. It applies GOV.UK typography,
 spacing, links, lists, tables, blockquotes, and responsive image rules to
 generated HTML.

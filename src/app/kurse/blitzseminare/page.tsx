@@ -1,38 +1,40 @@
 import { CoursePage } from '@components/content/CoursePage';
+import { BridgeBaseLink } from '@components/content/CourseFacts';
+import { bankTransfer } from '@lib/site';
 import {
   CourseSchedule,
   CourseSection,
-  RegistrationButtons,
 } from '@components/content/CourseSections';
 
 const facts = [
   { term: 'Format', value: 'Online-Webinar über BBO' },
   {
     term: 'Termine',
-    value:
-      'Jeden Dienstag, 9:30 – 10:00 Uhr:<br>05.01. · 12.01. · 19.01. · 26.01.2027',
+    value: 'Dienstags, 9:30 bis 10:00 Uhr: 5., 12., 19. und 26. Januar 2027',
   },
   {
     term: 'Voraussetzung',
-    value:
-      'BBO — bequem von zu Hause auf <a href="https://www.bridgebase.com">www.bridgebase.com</a>',
+    value: (
+      <>
+        Teilnahme über <BridgeBaseLink />
+      </>
+    ),
   },
   {
     term: 'Kosten',
     value:
-      '10&nbsp;€ pro Einzeltermin (Pay per Class) oder 35&nbsp;€ für das 4er-Paket.',
+      '10\u00a0€ pro Einzeltermin (Pay per Class) oder 35\u00a0€ für das 4er-Paket.',
   },
   {
-    term: 'Anmeldung und Bezahlung',
-    value:
-      'Überweisung an Alexander Smirnov, IBAN: DE93 2307 0700 0425 7242 01<br>Anmeldung bevorzugt per WhatsApp: <a href="https://wa.me/491794880345">0179/4880345</a> oder per E-Mail an <a href="mailto:alexis-bridge@gmx.de">alexis-bridge@gmx.de</a>',
+    term: 'Zahlung',
+    value: bankTransfer,
   },
 ];
 
 export const metadata = {
-  title: 'Bridge-Blitzseminare 2027 - Alexander Bridge',
+  title: 'Bridge-Blitzseminare 2027',
   description:
-    'Wissen to go: Jeden Dienstag von 9:30 bis 10:00 Uhr online über BBO. Themenreihe Ausspiele & Markierungen im Gegenspiel, 05.01. bis 26.01.2027.',
+    'Wissen to go: dienstags von 9:30 bis 10:00 Uhr online über BBO. Themenreihe Ausspiele und Markierungen im Gegenspiel, 5. bis 26. Januar 2027.',
 };
 
 export default function Page() {
@@ -42,6 +44,7 @@ export default function Page() {
       description="Wissen to go: kurz, prägnant, wirkungsvoll — online über BBO."
       facts={facts}
       currentHref="/kurse/blitzseminare"
+      registration="die Bridge-Blitzseminare"
     >
       <section className="govuk-!-margin-bottom-6 app-prose">
         <h2 className="govuk-heading-m">Worum es geht</h2>
@@ -58,7 +61,7 @@ export default function Page() {
         </p>
       </section>
       <CourseSection
-        title="Themenreihe: Ausspiele & Markierungen im Gegenspiel"
+        title="Themenreihe: Ausspiele und Markierungen im Gegenspiel"
         items={[
           'Ausspiele: Standardregeln und ihre Ausnahmen',
           'Positiv- und Negativmarkierung und die richtige Reaktion in dritter Hand',
@@ -67,31 +70,29 @@ export default function Page() {
         ]}
       />
       <CourseSchedule
-        weekday="Dienstag"
         items={[
           {
-            date: '05.01.',
+            date: '2027-01-05',
             topic:
               'Ausspiele: Standardregeln und ihre Ausnahmen — Wann sollte man Partners Farbe nicht ausspielen? Wann lohnt sich ein Trumpfausspiel?',
           },
           {
-            date: '12.01.',
+            date: '2027-01-12',
             topic:
               'Positiv- und Negativmarkierung sowie die richtige Reaktion in dritter Hand.',
           },
           {
-            date: '19.01.',
+            date: '2027-01-19',
             topic:
               'Lavinthal-Signale: Die vier wichtigsten Anwendungssituationen — einschließlich Lavinthal beim Bedienen der Trumpffarbe.',
           },
           {
-            date: '26.01.',
+            date: '2027-01-26',
             topic:
               'Längenmarkierung im Gegenspiel sowie die Techniken, die gegnerische Kommunikation zu zerstören und den Alleinspieler vom Tisch abzuschneiden.',
           },
         ]}
       />
-      <RegistrationButtons course="die Bridge-Blitzseminare" />
     </CoursePage>
   );
 }

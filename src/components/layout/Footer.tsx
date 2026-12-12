@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { contact } from '@lib/site';
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -44,17 +45,14 @@ export function Footer() {
               <li className="govuk-footer__list-item">
                 <a
                   className="govuk-footer__link"
-                  href="mailto:alexis-bridge@gmx.de"
+                  href={`mailto:${contact.email}`}
                 >
-                  E-Mail: alexis-bridge@gmx.de
+                  E-Mail: {contact.email}
                 </a>
               </li>
               <li className="govuk-footer__list-item">
-                <a
-                  className="govuk-footer__link"
-                  href="https://wa.me/+491794880345"
-                >
-                  WhatsApp: 0179/4880345
+                <a className="govuk-footer__link" href={contact.whatsappUrl}>
+                  WhatsApp: {contact.whatsappLabel}
                 </a>
               </li>
             </ul>

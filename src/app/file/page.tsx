@@ -2,7 +2,7 @@ import { PageShell } from '@components/layout/PageShell';
 import { NewsIndex } from '@components/content/NewsIndex';
 import { getSortedFiles } from '@lib/collections';
 export const metadata = {
-  title: 'Unterlagen - Alexander Bridge',
+  title: 'Unterlagen',
   description: 'Laden Sie Ihre Bridge-Materialien herunter',
 };
 export default async function FilesPage() {
@@ -19,7 +19,8 @@ export default async function FilesPage() {
       <NewsIndex
         sectionHeading="Materialien"
         entries={entries}
-        emptyText="Momentan keine Unterlagen — schauen Sie bald wieder vorbei!"
+        emptyText="Zurzeit sind keine Unterlagen verfügbar."
+        emptyLink={{ href: '/kurse', label: 'Kurse und Termine ansehen' }}
       />
     </PageShell>
   );

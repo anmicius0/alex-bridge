@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 import { PageShell } from '@components/layout/PageShell';
-import { CourseFacts } from '@components/content/CourseFacts';
+import { CourseFacts, type CourseFact } from '@components/content/CourseFacts';
+import {
+  CourseEnded,
+  CourseRegistration,
+} from '@components/content/CourseSections';
+import { getBerlinToday } from '@features/calendar/development-test-courses';
+import { schedule } from '@features/calendar/schedule';
 import { RelatedContent } from '@components/govuk/RelatedContent';
 
 export function CoursePage({
@@ -8,12 +14,15 @@ export function CoursePage({
   description,
   facts,
   currentHref,
+  registration,
   children,
 }: {
   title: string;
   description: string;
-  facts: { term: string; value: string }[];
+  facts: CourseFact[];
   currentHref?: string;
+  /** Course name for the registration message, e.g. `die Webinarreihe …` */
+  registration?: string;
   children: ReactNode;
 }) {
   const currentCourses = [
@@ -24,6 +33,11 @@ export function CoursePage({
     },
     { label: 'Special Topics', href: '/kurse/special-topics' },
   ].filter((link) => link.href !== currentHref);
+
+  const sessions = schedule.filter((entry) => entry.href === currentHref);
+  const today = getBerlinToday();
+  const hasEnded =
+    sessions.length > 0 && sessions.every((entry) => entry.date < today);
 
   return (
     <PageShell
@@ -42,8 +56,30 @@ export function CoursePage({
       ]}
     >
       <h2 className="govuk-heading-m">Kursdetails</h2>
-      <CourseFacts facts={facts} />
+      <CourseFacts
+        facts={
+          registration && !hasEnded
+            ? [
+                ...facts,
+                {
+                  term: 'Anmeldung',
+                  value: (
+                    <a className="govuk-link" href="#anmeldung">
+                      Per WhatsApp oder E-Mail anmelden
+                    </a>
+                  ),
+                },
+              ]
+            : facts
+        }
+      />
       {children}
+      {registration &&
+        (hasEnded ? (
+          <CourseEnded />
+        ) : (
+          <CourseRegistration course={registration} />
+        ))}
     </PageShell>
   );
 }

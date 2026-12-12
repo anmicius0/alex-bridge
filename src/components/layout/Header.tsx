@@ -88,7 +88,6 @@ export function Header() {
             aria-expanded={isOpen}
             onClick={() => setOpenPathname(isOpen ? null : pathname)}
           >
-            <span>Menü</span>
             <svg
               className="app-nav-header__chevron"
               viewBox="0 0 16 16"
@@ -105,6 +104,7 @@ export function Header() {
                 strokeLinecap="square"
               />
             </svg>
+            <span>Menü</span>
           </button>
         </div>
       </div>
@@ -119,13 +119,13 @@ export function Header() {
           <div className="govuk-grid-row">
             <section className="govuk-grid-column-two-thirds-from-desktop">
               <h2 className="govuk-heading-m app-nav-header__drawer-heading">
-                Angebote &amp; Inhalte
+                Angebote und Inhalte
               </h2>
-              <ul className="app-nav-header__link-list">
+              <ul className="app-nav-header__list app-nav-header__list--primary">
                 {links.map((link) => {
                   const active = isActive(link.path);
                   return (
-                    <li key={link.path}>
+                    <li className="app-nav-header__list-item" key={link.path}>
                       <Link
                         href={link.path}
                         className="govuk-link app-nav-header__link"
@@ -139,13 +139,13 @@ export function Header() {
                 })}
               </ul>
             </section>
-            <section className="govuk-grid-column-one-third-from-desktop">
+            <section className="govuk-grid-column-one-third-from-desktop app-nav-header__column--courses">
               <h2 className="govuk-heading-m app-nav-header__drawer-heading">
                 Aktuelle Kurse
               </h2>
-              <ul className="app-nav-header__course-list">
+              <ul className="app-nav-header__list">
                 {courses.map((course) => (
-                  <li key={course.path}>
+                  <li className="app-nav-header__list-item" key={course.path}>
                     <Link
                       href={course.path}
                       className="govuk-link app-nav-header__link"
@@ -154,7 +154,7 @@ export function Header() {
                     >
                       {course.name}
                     </Link>
-                    <p className="govuk-body-s app-nav-header__course-description">
+                    <p className="app-nav-header__course-description">
                       {course.description}
                     </p>
                   </li>

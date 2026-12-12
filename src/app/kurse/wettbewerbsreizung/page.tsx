@@ -1,37 +1,30 @@
 import { CoursePage } from '@components/content/CoursePage';
+import { bankTransfer } from '@lib/site';
 import {
   CourseSchedule,
   CourseSection,
-  RegistrationButtons,
 } from '@components/content/CourseSections';
 
 const facts = [
   { term: 'Format', value: 'Online-Webinar' },
   {
     term: 'Termine',
-    value:
-      'Montags, jeweils 10:15 – 11:05 Uhr:<br>04.01. · 11.01. · 18.01. · 25.01.2027',
+    value: 'Montags, 10:15 bis 11:05 Uhr: 4., 11., 18. und 25. Januar 2027',
   },
   {
     term: 'Kosten',
-    value: '15&nbsp;€ pro Einzeltermin oder 50&nbsp;€ für das 4er-Paket.',
+    value: '15\u00a0€ pro Einzeltermin oder 50\u00a0€ für das 4er-Paket.',
   },
   {
     term: 'Zahlung',
-    value:
-      'Überweisung an Alexander Smirnov, IBAN: DE93 2307 0700 0425 7242 01',
-  },
-  {
-    term: 'Anmeldung',
-    value:
-      'Bevorzugt per WhatsApp: <a href="https://wa.me/491794880345">0179/4880345</a> oder per E-Mail an <a href="mailto:alexis-bridge@gmx.de">alexis-bridge@gmx.de</a>',
+    value: bankTransfer,
   },
 ];
 
 export const metadata = {
-  title: 'Tipps für die Wettbewerbsreizung - Alexander Bridge',
+  title: 'Tipps für die Wettbewerbsreizung',
   description:
-    'Online-Webinare mit Alexander Smirnov: Montags 04.01., 11.01., 18.01. und 25.01.2027, jeweils 10:15 – 11:05 Uhr.',
+    'Online-Webinare mit Alexander Smirnov: montags am 4., 11., 18. und 25. Januar 2027, jeweils 10:15 bis 11:05 Uhr.',
 };
 
 export default function Page() {
@@ -41,6 +34,7 @@ export default function Page() {
       description="Wie findet man in der Wettbewerbsreizung die richtige Entscheidung?"
       facts={facts}
       currentHref="/kurse/wettbewerbsreizung"
+      registration="die Webinarreihe Wettbewerbsreizung"
     >
       <section className="govuk-!-margin-bottom-6 app-prose">
         <h2 className="govuk-heading-m">Worum es geht</h2>
@@ -64,31 +58,29 @@ export default function Page() {
         ]}
       />
       <CourseSchedule
-        weekday="Montag"
         items={[
           {
-            date: '04.01.',
+            date: '2027-01-04',
             topic:
               'Kontras in der Wettbewerbsreizung — Informationskontra, Stärkekontra, Negativkontra und Responsivekontra.',
           },
           {
-            date: '11.01.',
+            date: '2027-01-11',
             topic:
               'Das Law of Total Tricks — Wann darf ich weiterreizen? Wann sollte ich kontrieren und wann ist Passen die bessere Entscheidung?',
           },
           {
-            date: '18.01.',
+            date: '2027-01-18',
             topic:
               'Konventionen in der Wettbewerbsreizung — wichtige Vereinbarungen und ihre praktische Anwendung.',
           },
           {
-            date: '25.01.',
+            date: '2027-01-25',
             topic:
               'Die Bedeutung des Überrufs in der Wettbewerbsreizung — Möglichkeiten, Informationen und strategische Vorteile.',
           },
         ]}
       />
-      <RegistrationButtons course="die Webinarreihe Wettbewerbsreizung" />
     </CoursePage>
   );
 }

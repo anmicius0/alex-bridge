@@ -1,4 +1,6 @@
 import { CoursePage } from '@components/content/CoursePage';
+import { BridgeBaseLink } from '@components/content/CourseFacts';
+import { bankTransfer } from '@lib/site';
 import {
   CourseSchedule,
   CourseSection,
@@ -7,37 +9,29 @@ const facts = [
   { term: 'Format', value: 'Online-Webinar' },
   {
     term: 'Termine',
-    value:
-      'Mittwochs, jeweils 17:00 – 18:00 Uhr:<br>07.10. · 14.10. · 21.10. · 28.10.2026',
+    value: 'Mittwochs, 17:00 bis 18:00 Uhr: 7., 14., 21. und 28. Oktober 2026',
   },
   {
     term: 'Voraussetzung',
-    value: 'BBO — <a href="https://www.bridgebase.com">www.bridgebase.com</a>',
+    value: (
+      <>
+        Teilnahme über <BridgeBaseLink />
+      </>
+    ),
   },
   {
     term: 'Kosten',
-    value: '15&nbsp;€ pro Einzeltermin oder 50&nbsp;€ für das 4er-Paket.',
+    value: '15\u00a0€ pro Einzeltermin oder 50\u00a0€ für das 4er-Paket.',
   },
   {
     term: 'Zahlung',
-    value:
-      'Überweisung an Alexander Smirnov, IBAN: DE93 2307 0700 0425 7242 01',
-  },
-  {
-    term: 'Anmeldung',
-    value:
-      'Bevorzugt per WhatsApp: <a href="https://wa.me/491794880345?text=Hallo%20Alexander%2C%20ich%20m%C3%B6chte%20mich%20f%C3%BCr%20die%20Webinarreihe%20Blattbewertung%20anmelden.">0179/4880345</a> oder per E-Mail an <a href="mailto:alexis-bridge@gmx.de">alexis-bridge@gmx.de</a>',
-  },
-  {
-    term: 'Hinweis',
-    value:
-      'Teil I (07.10.) hat bereits stattgefunden — der Einstieg ab Teil II ist möglich.',
+    value: bankTransfer,
   },
 ];
 export const metadata = {
-  title: 'Die Blattbewertung - Alexander Bridge',
+  title: 'Die Blattbewertung',
   description:
-    'Online-Webinare mit Alexander Smirnov Hände realistisch, präzise und partnerschaftlich bewerten. Mittwochs 07.10., 14.10., 21.10. und 28.10.2026, jeweils 17:00 – 18:00 Uhr.',
+    'Online-Webinare mit Alexander Smirnov: Hände realistisch, präzise und partnerschaftlich bewerten. 7., 14., 21. und 28. Oktober 2026, jeweils 17:00 bis 18:00 Uhr.',
 };
 export default function Page() {
   return (
@@ -46,6 +40,7 @@ export default function Page() {
       description="Wie Sie Ihre Hände richtig einschätzen — und bessere Entscheidungen treffen."
       facts={facts}
       currentHref="/kurse/blattbewertung"
+      registration="die Webinarreihe Blattbewertung"
     >
       <section className="govuk-!-margin-bottom-6 app-prose">
         <h2 className="govuk-heading-m">Worum es geht</h2>
@@ -69,42 +64,21 @@ export default function Page() {
         ]}
       />
       <CourseSchedule
-        weekday="Mittwoch"
         items={[
-          { date: '07.10.', topic: 'Teil I — bereits stattgefunden.' },
+          { date: '2026-10-07', topic: 'Teil I — bereits stattgefunden.' },
           {
-            date: '14.10.',
+            date: '2026-10-14',
             topic:
               'Teil II — Blattbewertung nach Stichen: starke und schwache Eröffnungen und die Weiterreizung.',
           },
           {
-            date: '21.10.',
+            date: '2026-10-21',
             topic:
               'Teil III — Moderne Hand-Evaluation: Losing Trick Count, Cover Cards, Handstruktur.',
           },
-          { date: '28.10.', topic: 'Teil IV — Praktische Übungen.' },
+          { date: '2026-10-28', topic: 'Teil IV — Praktische Übungen.' },
         ]}
       />
-      <div className="govuk-button-group govuk-!-margin-bottom-6">
-        <a
-          href="https://wa.me/491794880345?text=Hallo%20Alexander%2C%20ich%20m%C3%B6chte%20mich%20f%C3%BCr%20die%20Webinarreihe%20Blattbewertung%20anmelden."
-          className="govuk-button"
-          role="button"
-          draggable={false}
-          data-module="govuk-button"
-        >
-          Per WhatsApp anmelden
-        </a>
-        <a
-          href="mailto:alexis-bridge@gmx.de"
-          className="govuk-button govuk-button--secondary"
-          role="button"
-          draggable={false}
-          data-module="govuk-button"
-        >
-          Per E-Mail anmelden
-        </a>
-      </div>
     </CoursePage>
   );
 }

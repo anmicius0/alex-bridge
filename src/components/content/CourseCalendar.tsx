@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Tag } from '@components/govuk/Tag';
+import { formatDate, getStartTime } from '@lib/format';
 
 export type AgendaEntry = {
   date: string;
@@ -10,15 +12,6 @@ export type AgendaEntry = {
   format: string;
   formatType?: 'online' | 'in-person';
 };
-
-const formatDate = (iso: string) =>
-  new Date(iso + 'T00:00:00Z').toLocaleDateString('de-DE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
 
 function getCalendarWeeks(month: string) {
   const firstOfMonth = new Date(`${month}-01T00:00:00Z`);
@@ -36,14 +29,6 @@ function getCalendarWeeks(month: string) {
     })
   );
 }
-
-const formatShortDate = (iso: string) =>
-  new Date(iso + 'T00:00:00Z').toLocaleDateString('de-DE', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  });
 
 export function CourseCalendar({
   entries,
@@ -120,7 +105,7 @@ export function CourseCalendar({
                 const count = dayEntries.length;
                 const isSelected = selectedDay === date;
                 const isToday = today === date;
-                const dateLabel = formatDate(date);
+                const dateLabel = formatDate(date, 'full');
                 const topics = dayEntries.map(
                   (entry) => entry.shortTopic ?? entry.title
                 );
@@ -217,7 +202,7 @@ export function CourseCalendar({
             const isToday = today === date;
             const isSelected = selectedDay === date;
             const label =
-              formatDate(date) +
+              formatDate(date, 'full') +
               ', ' +
               count +
               (count === 1 ? ' Termin' : ' Termine') +
@@ -247,7 +232,7 @@ export function CourseCalendar({
                   }
                   aria-label={label}
                 >
-                  {formatShortDate(date)}
+                  {formatDate(date, 'short')}
                 </Link>
                 <span className="app-course-calendar__preview-topics">
                   {dayEntries.map((entry) => (
@@ -293,11 +278,11 @@ export function SelectedDayAgenda({
         id="terminplan-day-heading"
         className="govuk-heading-m govuk-!-margin-top-4"
       >
-        Termine am {formatDate(day)}
+        Termine am {formatDate(day, 'full')}
       </h3>
       <ul className="govuk-list">
         {entries.map((entry) => {
-          const startTime = entry.time.match(/\d{2}:\d{2}/)?.[0];
+          const startTime = getStartTime(entry.time);
           return (
             <li
               className="govuk-!-margin-bottom-4"
@@ -311,7 +296,7 @@ export function SelectedDayAgenda({
                 ) : (
                   entry.title
                 )}
-                {entry.part && ' · ' + entry.part}
+                {entry.part && ', ' + entry.part}
               </p>
               <p className="govuk-body-s govuk-!-margin-bottom-1">
                 <strong>
@@ -322,12 +307,12 @@ export function SelectedDayAgenda({
                   ) : (
                     entry.time
                   )}
-                </strong>{' '}
-                · {entry.format}
+                </strong>
+                , {entry.format}
               </p>
               {entry.date < today && (
                 <p className="govuk-body-s govuk-!-margin-bottom-0">
-                  Vergangen
+                  <Tag colour="grey">Vergangen</Tag>
                 </p>
               )}
             </li>

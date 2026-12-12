@@ -1,24 +1,20 @@
 import { CoursePage } from '@components/content/CoursePage';
+
 import { CourseSection } from '@components/content/CourseSections';
 const facts = [
   { term: 'Format', value: 'Präsenz-Seminar' },
-  { term: 'Termin', value: 'Sonntag, 01. November 2026 · 12:00 – 16:00 Uhr' },
+  { term: 'Termin', value: 'Sonntag, 1. November 2026, 12:00 bis 16:00 Uhr' },
   { term: 'Ort', value: 'Kronsforder Allee 73D — Gemeinschaftsraum, Lübeck' },
   {
     term: 'Kosten',
     value:
-      '32&nbsp;€ pro Teilnehmer (schriftliche Unterlagen inklusive; weitere Mappen 10&nbsp;€)',
-  },
-  {
-    term: 'Anmeldung',
-    value:
-      'Bevorzugt per WhatsApp: <a href="https://wa.me/491794880345?text=Hallo%20Alexander%2C%20ich%20m%C3%B6chte%20mich%20f%C3%BCr%20das%20Seminar%20Keine%20Angst%20vor%20Sans-Atout%20in%20L%C3%BCbeck%20anmelden.">0179/4880345</a> oder per E-Mail an <a href="mailto:bridge.mit.alexander@gmx.de">bridge.mit.alexander@gmx.de</a>',
+      '32\u00a0€ pro Teilnehmer (schriftliche Unterlagen inklusive; weitere Mappen 10\u00a0€)',
   },
 ];
 export const metadata = {
-  title: 'Keine Angst vor Sans-Atout - Alexander Bridge',
+  title: 'Keine Angst vor Sans-Atout',
   description:
-    'Bridge-Seminar mit Alexander Smirnov in Lübeck — Alleinspieltechnik in Sans-Atout-Kontrakten. Sonntag, 01. November 2026, 12:00 – 16:00 Uhr.',
+    'Bridge-Seminar mit Alexander Smirnov in Lübeck: Alleinspieltechnik in Sans-Atout-Kontrakten. Sonntag, 1. November 2026, 12:00 bis 16:00 Uhr.',
 };
 export default function Page() {
   return (
@@ -27,6 +23,7 @@ export default function Page() {
       description="Alleinspieltechnik in Sans-Atout-Kontrakten — Bridge-Seminar mit Alexander Smirnov in Lübeck."
       facts={facts}
       currentHref="/kurse/sans-atout-luebeck"
+      registration="das Seminar Keine Angst vor Sans-Atout in Lübeck"
     >
       <section className="govuk-!-margin-bottom-6 app-prose">
         <h2 className="govuk-heading-m">Worum es geht</h2>
@@ -69,26 +66,6 @@ export default function Page() {
           </li>
         </ul>
       </section>
-      <div className="govuk-button-group govuk-!-margin-bottom-6">
-        <a
-          href="https://wa.me/491794880345?text=Hallo%20Alexander%2C%20ich%20m%C3%B6chte%20mich%20f%C3%BCr%20das%20Seminar%20Keine%20Angst%20vor%20Sans-Atout%20in%20L%C3%BCbeck%20anmelden."
-          className="govuk-button"
-          role="button"
-          draggable={false}
-          data-module="govuk-button"
-        >
-          Per WhatsApp anmelden
-        </a>
-        <a
-          href="mailto:bridge.mit.alexander@gmx.de"
-          className="govuk-button govuk-button--secondary"
-          role="button"
-          draggable={false}
-          data-module="govuk-button"
-        >
-          Per E-Mail anmelden
-        </a>
-      </div>
     </CoursePage>
   );
 }

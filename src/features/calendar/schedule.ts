@@ -134,7 +134,7 @@ export const schedule: ScheduleEntry[] = [
     shortTopic: 'Ausspiele',
     title: 'Blitzseminar: Ausspiele — Standardregeln und ihre Ausnahmen',
     href: '/kurse/blitzseminare',
-    series: 'Blitzseminare · Ausspiele & Markierungen im Gegenspiel',
+    series: 'Blitzseminare · Ausspiele und Markierungen im Gegenspiel',
     part: 'Teil 1 von 4',
   },
   {
@@ -163,7 +163,7 @@ export const schedule: ScheduleEntry[] = [
     title:
       'Blitzseminar: Positiv- und Negativmarkierung — richtig reagieren in dritter Hand',
     href: '/kurse/blitzseminare',
-    series: 'Blitzseminare · Ausspiele & Markierungen im Gegenspiel',
+    series: 'Blitzseminare · Ausspiele und Markierungen im Gegenspiel',
     part: 'Teil 2 von 4',
   },
   {
@@ -191,7 +191,7 @@ export const schedule: ScheduleEntry[] = [
     title:
       'Blitzseminar: Lavinthal-Signale — die vier wichtigsten Anwendungssituationen',
     href: '/kurse/blitzseminare',
-    series: 'Blitzseminare · Ausspiele & Markierungen im Gegenspiel',
+    series: 'Blitzseminare · Ausspiele und Markierungen im Gegenspiel',
     part: 'Teil 3 von 4',
   },
   {
@@ -221,7 +221,7 @@ export const schedule: ScheduleEntry[] = [
     title:
       'Blitzseminar: Längenmarkierung und die gegnerische Kommunikation zerstören',
     href: '/kurse/blitzseminare',
-    series: 'Blitzseminare · Ausspiele & Markierungen im Gegenspiel',
+    series: 'Blitzseminare · Ausspiele und Markierungen im Gegenspiel',
     part: 'Teil 4 von 4',
   },
   {
@@ -251,11 +251,3 @@ export function getUpcomingSchedule(
 ): ScheduleEntry[] {
   return schedule.filter((entry) => entry.date >= today);
 }
-
-export const formatScheduleDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString('de-DE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });

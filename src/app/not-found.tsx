@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { PageShell } from '@components/layout/PageShell';
+import { siteName } from '@lib/site';
 
-export const metadata = { title: 'Seite nicht gefunden' };
+export const metadata = {
+  title: { absolute: `Seite nicht gefunden – ${siteName}` },
+};
 
 export default function NotFound() {
   return (
@@ -10,18 +13,18 @@ export default function NotFound() {
         Seite nicht gefunden
       </h1>
       <p className="govuk-body">
-        Wenn Sie die Adresse eingegeben haben, prüfen Sie bitte, ob sie stimmt.
+        Wenn Sie die Adresse eingegeben haben, prüfen Sie, ob sie stimmt.
       </p>
       <p className="govuk-body">
         Wenn Sie die Adresse eingefügt haben, prüfen Sie, ob sie vollständig
         ist.
       </p>
       <p className="govuk-body">
-        Sie können von der{' '}
+        Sie können zur{' '}
         <Link href="/" className="govuk-link">
           Startseite
         </Link>{' '}
-        aus suchen oder sich die{' '}
+        gehen oder sich die{' '}
         <Link href="/kurse" className="govuk-link">
           aktuellen Kurse
         </Link>{' '}

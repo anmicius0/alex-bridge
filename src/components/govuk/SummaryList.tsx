@@ -66,7 +66,7 @@ export function SummaryCard({
   return (
     <div className="govuk-summary-card">
       <div className="govuk-summary-card__title-wrapper">
-        <h2 className="govuk-summary-card__title">{title}</h2>
+        <h3 className="govuk-summary-card__title">{title}</h3>
         {action && (
           <ul className="govuk-summary-card__actions">
             <li className="govuk-summary-card__action">

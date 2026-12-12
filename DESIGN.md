@@ -18,10 +18,9 @@ service, so it must not imply government affiliation.
   homepage, separate the closed bar from the blue hero with a subtle white
   bottom rule.
 - The `Menü` toggle opens an in-flow `#super-navigation-menu` drawer beneath
-  the bar. Keep the drawer flush with the bar, with an `Angebote & Inhalte`
+  the bar. Keep the drawer flush with the bar, with an `Angebote und Inhalte`
   section containing the six primary links and an `Aktuelle Kurse` section
-  listing the current course pages. Use one link column on mobile and two on
-  desktop. Support Escape, outside-click and route-change closing, and keep the
+  listing the current course pages. Follow the `Menu panel` rules below. Support Escape, outside-click and route-change closing, and keep the
   full navigation available when JavaScript is disabled.
 - Use a three-tier page template. Tier 1 (`/`) has the blue header, a full-width
   blue hero, quick links, a standard GOV.UK notification
@@ -90,10 +89,28 @@ service, so it must not imply government affiliation.
   border tokens.
   Use the Frontend functional Sass colours where available.
 - Keep the navigation collapsed at every viewport. The full-height white menu
-  toggle opens a functional-surface in-flow drawer with active-route styling,
-  course links and comfortable touch targets. The open toggle shares the drawer
+  toggle opens a functional-surface in-flow drawer with course links and
+  comfortable touch targets. The open toggle shares the drawer
   surface without a separating rule. Preserve the GOV.UK yellow keyboard focus
   treatment. Without JavaScript, hide the toggle and show the drawer.
+- Menu panel (measured from the GOV.UK super navigation header; "desktop"
+  means 769px and up):
+  - Toggle: 16px bold at every width, chevron to the left of the label, 20px
+    side padding, no dividing rule. Hover, open and focus states show a 3px bar
+    inset 10px from each side, 1px above the bottom edge. Open text and bar use
+    the link colour. The chevron flips without animation.
+  - Panel: 30px top padding, 50px on desktop. No bottom border.
+  - Headings: 24px bold at every width, with no rule beneath.
+  - Links: 16px bold underlined, in the standard link colour. The whole list
+    item is clickable. Mark the current page with `aria-current` only.
+  - Descriptions: 16px regular in the main text colour, 5px below the link.
+  - Primary links: two equal columns on desktop, filled top to bottom, then
+    left to right. One column below desktop.
+  - Spacing: 15px padding under each item, plus a 10px margin (5px on desktop).
+    Lists start 15px below the heading margin (10px on desktop) and end with
+    25px padding (60px margin on desktop).
+  - Below desktop, a 1px border separates the two sections, with 30px above the
+    second heading.
 - Tier 1 follows the GOV.UK homepage rhythm: one blue Generic Header bar and a
   full-width blue hero without a CTA button. Follow the hero with a
   white quick-links section using ActionLink, then a quiet latest-blog strip.
@@ -126,7 +143,7 @@ service, so it must not imply government affiliation.
   first paragraph (never beside the H1). Related content has a 2px blue top rule,
   a bold 19px heading, 19px links and 15px spacing. Section headings in the
   reading column are 24px bold (`govuk-heading-m`) with 20px below.
-  Key facts (format, dates, cost, registration) are a `contact` block: a 1px
+  Key facts (format, dates, cost, link to the registration section) are a `contact` block: a 1px
   grey left rule, 15px left padding, bold label then value, 30px below.
   On mobile the sidebar follows the content. Keep pages on topic: no
   cross-section link lists (such as `Mehr entdecken`); related content lists
@@ -144,13 +161,16 @@ service, so it must not imply government affiliation.
   blog entries. Collection detail dates belong to the semantic page header.
 - Markdown body headings on detail pages start at level two beneath the page
   title, with level-three headings for subsections.
-- Balance detail-page titles and Markdown headings, and use pretty wrapping for
-  prose paragraphs and course fact values. Keep multiline Markdown photo
-  credits at readable 1.5 line-height. Article photos use display-sized WebP
+- Balance all GOV.UK headings site-wide (detail titles and Markdown headings
+  included), and use pretty wrapping for all body paragraphs and course fact
+  values. The nav chevron rotation is disabled under reduced motion. Keep
+  multiline Markdown photo credits at readable 1.5 line-height. Article photos use display-sized WebP
   assets up to 1600px on the long edge with embedded metadata preserved.
 - After a valid quiz submission, move keyboard focus to a named result group
-  while retaining the existing success panel, feedback banner, validation
-  focus, and next-question flow.
+  that holds a notification banner (green success variant when the answer is
+  right, default blue when it is not). Replace the form with a plain list of the
+  answers, with `Richtig` and `Falsch` tags, then an `Erläuterung` section and the
+  next-question flow.
 - Use the GOV.UK type scale and spacing rhythm (16px body-small, 19px body,
   24px body-large; standard heading classes). Unclassed Markdown headings use
   the GOV.UK answer-page scale beneath the page title: 24px `h2` and 19px bold `h3`/`h4`. Keep reading measures within the two-thirds layout and use
@@ -202,7 +222,11 @@ service, so it must not imply government affiliation.
   band or sidebar.
 - Start-page action: course registration follows the gov.uk start page. An
   `Anmeldung` level-two heading, one `StartButton` (WhatsApp) and an e-mail
-  link in a body paragraph, rather than two side-by-side buttons.
+  link in a body paragraph, rather than two side-by-side buttons. Use
+  `CourseRegistration`, through the `registration` prop of `CoursePage`. From
+  the day after the last scheduled session, the page replaces the button and
+  the facts-block link with `CourseEnded`: a short note that the course is over
+  and a link to current courses.
 
 - Use GOV.UK Frontend classes for links, buttons, forms, radios, tables,
   summary lists, tags, breadcrumbs, back links, inset text, warning text,
@@ -220,6 +244,196 @@ service, so it must not imply government affiliation.
 - Use semantic headings, landmarks, labels, accessible names, and status roles.
 - All visible product copy is German. Content frontmatter and code identifiers
   remain English where required by the content model.
+
+### Content style
+
+Adapted to German from the GOV.UK style guide and publishing guidance.
+
+#### Voice and wording
+
+- Address readers as `Sie` everywhere, including the homepage. Never mix in
+  `du` or `euch`. Use `wir` or `Alexander` for the provider.
+- Use plain, direct sentences. Avoid `Bitte`, `Leider` and exclamation marks in
+  buttons, hints, errors and empty states.
+- Write headings in normal sentence case, without a full stop. Write `und`, not
+  `&`, and separate facts with commas or new lines, not `·` or `/`.
+- Lists need at least two items. Keep each item to one sentence.
+
+#### Page titles
+
+- The browser title is `Seitentitel – Bridge mit Alexander`. Set only the page's
+  own title in `metadata`; the template in `layout.tsx` adds the site name.
+  The homepage is just `Bridge mit Alexander`.
+- Make titles unique and specific, with the important words first, in at most
+  65 characters. Use a colon rather than a dash or `|` inside a title.
+- The browser title matches the H1. On a validation error, prefix it with
+  `Fehler: `.
+
+#### Dates, times and prices
+
+Use `src/lib/format.ts` and `DateDisplay`. Do not format dates by hand.
+
+| Use                                           | Format                                       |
+| :-------------------------------------------- | :------------------------------------------- |
+| Publication date, running text                | `7. Oktober 2026`                            |
+| One event                                     | `Mittwoch, 7. Oktober 2026`                  |
+| Schedule table, year is clear                 | `Mittwoch, 7. Oktober` or `7. Oktober`       |
+| Several dates                                 | `7., 14. und 21. Oktober 2026`               |
+| Date range                                    | `17. bis 21. Februar 2027`                   |
+| Tight space only, such as the mobile calendar | `Mi., 7. Okt.`                               |
+| Time and time range                           | `9:30 Uhr`, `9:30 bis 10:00 Uhr`             |
+| Price                                         | `15 €`, `12,50 €`, with a non-breaking space |
+
+- Never show numeric dates such as `07.10.`, a leading zero, or a dash in a
+  range. Use `<time>` for dates where the component allows it.
+- Derive weekdays from the date; do not type them next to a schedule date.
+- Say what a price covers: `15 € pro Termin oder 50 € für alle 4 Termine`.
+
+#### Contact details
+
+- `src/lib/site.ts` is the only source for the e-mail address, WhatsApp number,
+  WhatsApp links and bank transfer details. Never type them into a page.
+- Show the e-mail address itself as a `mailto:` link, and the number as
+  `0179 4880345`. Use labelled lines: `E-Mail: …`, `WhatsApp: …`.
+- Registration appears once per course page, in the `Anmeldung` section. The
+  facts block only links to it.
+
+#### Links
+
+- Link text names the destination and makes sense on its own: `Alle Reisen`,
+  never `hier` or `mehr`. Add visually hidden text when a short label repeats.
+- Name the organisation when a link leaves the site:
+  `Bridge Base Online (BBO)`. Do not add an external-link icon.
+- Open links in the same tab. If a new tab is unavoidable, end the link text
+  with `(wird in einem neuen Tab geöffnet)` and set `rel="noopener"`.
+- Keep GOV.UK's visited colour in body content.
+
+#### Downloads
+
+- The descriptive document title is the link, never the file name. Put type and
+  size beneath: `PDF, 998 KB`. For several files, list each as
+  `Titel (PDF, 998 KB)`.
+- `src/lib/attachments.ts` reads type and size from the file: KB below 1 MB, MB
+  from there with up to two decimals. Do not type them into content.
+
+### Component rules
+
+#### Buttons
+
+- Use a button for an action and a link for navigation. `StartButton` is the one
+  exception: a link that starts registration.
+- One default (green) button per page. Use a secondary button only for a lesser
+  action beside it, inside `govuk-button-group`.
+- Use a warning button only for a destructive action that is hard to undo, after
+  a confirmation step. The site has none today.
+- Labels are a verb phrase saying what happens: `Termine anzeigen`,
+  `Antwort prüfen`. Never `OK`, `Absenden` or `Hier klicken`.
+- Do not use disabled buttons. Let people submit and explain what is missing.
+
+#### Form fields
+
+- Every field has a visible label above it, in sentence case without a colon.
+  Never use a placeholder instead.
+- A hint is one short sentence, without a full stop or link, connected with
+  `aria-describedby`.
+- Ask only for what is needed. Mark optional fields with `(optional)` in the
+  label; do not mark required fields with an asterisk.
+- Match the width to the answer with `govuk-input--width-*`. Set
+  `autocomplete`, `type="email"` or `type="tel"` where they apply, and
+  `inputmode="numeric"` rather than `type="number"`.
+- Use radios for one choice from a few, checkboxes for several choices. Group
+  them in a fieldset with a legend. Use a select only for long familiar lists,
+  such as months.
+- Stack radios. Put them inline only for two short options. Preselect an option
+  only in filters, never in a question. Small radios are for filters.
+
+#### Validation
+
+- Validate on submit, not while typing. Set `noValidate` and keep the answers.
+- Show `ErrorSummary` at the top of `<main>`, above the H1 and below the
+  breadcrumbs, by rendering it into `#error-summary-slot` from `PageShell`. Move
+  focus to it. Each entry links to its field, or to the first radio of a group.
+- Repeat the same message at the field, with a visually hidden `Fehler:` and
+  `govuk-form-group--error`. Connect it with `aria-describedby`.
+- Keep the messages until the next submit, and prefix the browser title.
+- Say how to fix it, without a full stop: `Wählen Sie eine Antwort aus`,
+  `Geben Sie Ihre E-Mail-Adresse ein`. Avoid `ungültig`, `Pflichtfeld`, `Bitte`.
+
+#### Choosing a message
+
+| Need                                          | Use                                       |
+| :-------------------------------------------- | :---------------------------------------- |
+| Normal information, including explanations    | Body text under a heading                 |
+| A quote, example or aside that must stand out | Inset text, very sparingly                |
+| A serious consequence if ignored              | Warning text                              |
+| News not about the page itself                | Notification banner                       |
+| The result of something just done             | Notification banner, success if it worked |
+| A mistake in a form                           | Error summary and error message           |
+| A finished transaction, on its own page       | Panel                                     |
+
+- Use at most one notification banner per page. Never use it for validation.
+- The quiz has no Panel: an answer is feedback, not a confirmation page.
+
+#### Empty states
+
+- Use `EmptyState`: plain body text, no inset, illustration or icon.
+- Say what is missing and, where useful, give one link or a next step: `Zurzeit
+sind keine Reisen geplant.` Never leave a heading without content. For
+  filters, say what to change.
+
+#### Tags
+
+- Tags show a status, never a category, count or date. They are not links or
+  buttons. Use `Tag`, not raw markup, and only when the status differs between
+  items.
+- Colour never carries the meaning alone. Use these statuses only:
+
+| Status                                | Colour |
+| :------------------------------------ | :----- |
+| `Nächster Termin`, `Verfügbar`, `Neu` | Blue   |
+| `Richtig`                             | Green  |
+| `Falsch`                              | Red    |
+| `Vergangen`, `Abgeschlossen`          | Grey   |
+
+#### Tables
+
+- Use a table to compare or look up data, never for layout. Use a list when
+  there is only one column of real content.
+- Give each table a caption. In Markdown, put a heading directly above it.
+- Use one header row with `scope="col"`, and row headers with `scope="row"`
+  where the first column names the row. Do not merge cells, leave them empty or
+  use a row as a subheading: split the table instead. Only the month calendar and
+  bidding sequences may have empty cells.
+- Split long timetables into one table per day.
+- Right-align prices and numbers people compare, with their heading:
+  `govuk-table__cell--numeric`, or `--:` in Markdown. Left-align dates and times.
+- Wide Markdown tables scroll sideways on mobile. Prefer three columns or fewer.
+
+#### Details
+
+- Use Details for information only some visitors need, such as past courses.
+  Never hide prices, dates, registration or errors in it.
+- The summary says what opens: `Vergangene Reisen anzeigen`.
+
+#### Facts: which pattern
+
+- Course and detail pages: one `contact` block (`CourseFacts`), up to eight
+  facts, the label in bold with a colon.
+- Course lists: `app-course-facts` rows, the same labels in the same order
+  (Termine, Uhrzeit, Format or Ort, Kosten).
+- Summary list: facts about one subject in a wider layout, such as the homepage
+  offer. Summary card: several subjects of the same kind, or one with an action.
+- Order course facts: Format, Termine, Ort, Voraussetzung, Kosten, Zahlung,
+  Hinweis, Anmeldung. Leave out facts that do not apply.
+
+#### Images
+
+- Use an image only when it adds something: a person, place or event. No stock
+  decoration, text inside images, borders or rounded corners.
+- Alt text describes what is visible in one sentence, without `Bild von`, and
+  differs for each image. Use `alt=""` for decoration.
+- Do not put information only in an image. Put a credit on a `<small>` line
+  directly below: `Foto: Name (Lizenz)`.
 
 ### Markdown and imagery
 

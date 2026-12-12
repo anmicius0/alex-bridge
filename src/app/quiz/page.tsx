@@ -1,18 +1,14 @@
 import { PageShell } from '@components/layout/PageShell';
+import { DateDisplay } from '@components/content/DateDisplay';
+import { EmptyState } from '@components/content/EmptyState';
 import Link from 'next/link';
 import { getSortedQuizzes } from '@lib/collections';
 export const metadata = {
-  title: 'Quiz - Alexander Bridge',
+  title: 'Quiz',
   description: 'Tägliche Rätsel für Reizung und Spiel',
 };
 export default async function QuizPage() {
   const entries = await getSortedQuizzes();
-  const fmt = new Intl.DateTimeFormat('de-DE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
   return (
     <PageShell
       width="full"
@@ -29,7 +25,7 @@ export default async function QuizPage() {
               <li className="app-card-list__item" key={e.id}>
                 {e.data.date && (
                   <p className="govuk-body-s govuk-!-margin-bottom-1">
-                    {fmt.format(e.data.date)}
+                    <DateDisplay date={e.data.date} style="full" />
                   </p>
                 )}
                 <h3 className="govuk-heading-s app-cards__heading">
@@ -42,7 +38,11 @@ export default async function QuizPage() {
           </ul>
         </>
       ) : (
-        <p className="govuk-body">Momentan keine Quizfragen.</p>
+        <EmptyState
+          link={{ href: '/kurse', label: 'Kurse und Termine ansehen' }}
+        >
+          Zurzeit sind keine Quizfragen verfügbar.
+        </EmptyState>
       )}
     </PageShell>
   );

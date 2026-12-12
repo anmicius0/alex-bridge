@@ -1,7 +1,7 @@
 import { PageShell } from '@components/layout/PageShell';
 import { RelatedContent } from '@components/govuk/RelatedContent';
 export const metadata = {
-  title: 'Allgemeine Geschäftsbedingungen - Alexander Bridge',
+  title: 'Allgemeine Geschäftsbedingungen',
   description: 'Die Regeln für Unterricht und Kurse — bewusst kurz gehalten.',
 };
 export default function Page() {

@@ -2,7 +2,7 @@
 
 There is no CMS. All site content is Markdown files under `src/content/`.
 The AI agent creates and edits these files directly. The binding schema is
-`src/content.config.ts` (zod) — if this guide and the schema disagree, the
+`src/lib/schemas.ts` (zod) — if this guide and the schema disagree, the
 schema wins. After any content change, run `bun run build`; it must pass.
 
 ## Collections
@@ -25,7 +25,7 @@ not layout bugs.
 
 ```yaml
 ---
-title: ALEXANDER GEWINNT DIE DEUTSCHE PAARMEISTERSCHAFT 2025 1BL
+title: Alexander gewinnt die Deutsche Paarmeisterschaft 2025
 time: 2025-10-29
 ---
 ```
@@ -38,7 +38,7 @@ time: 2025-10-29
 
 ```yaml
 ---
-title: Reizung & Bewertung Timmendorf | 27.02. - 01.03.26
+title: 'Reizung in Timmendorf: 27. Februar bis 1. März 2026'
 time: 2026-02-27
 ---
 ```
@@ -59,7 +59,9 @@ attachments:
 ```
 
 - `title`: string, required. `date`: `YYYY-MM-DD`, required.
+- `title` becomes the download link, so describe the document.
 - `description`: string, optional. `attachments`: list of URL paths, optional.
+  Do not write the file type or size; the page reads them from the file.
 - File entries are frontmatter-only; no body field.
 
 ### quiz
@@ -95,8 +97,11 @@ explanation: '2♦ zeigt mind. 4er Karo und 11+ FL. ...'
   `![Alt text](/images/holiday/2026-02-27-reizung-bewertung-timmendorf/timmendorfer_strand.jpg)`
 - One image per paragraph break; images render full-width in page order.
 - Photo credit (when required): a lone `<small>` line directly after the image, e.g. `<small>Foto: Name (Lizenz, via Quelle)</small>`. It renders as a tiny detached caption — never body copy, never a heading — and is excluded from auto-generated listing excerpts.
-- Prices, schedules: Markdown tables with `:---` left-aligned columns and
-  `**bold**` totals. Emoji section markers (📅 📍 🎯) are established style in
+- Alt text: describe what is visible, differently for each image.
+- Dates, times and prices follow DESIGN.md (`17. bis 21. Februar 2027`,
+  `9:30 bis 10:00 Uhr`, `458 €`). Address readers as `Sie`.
+- Tables: put a `###` heading directly above, no empty cells, one table per day
+  for timetables. Right-align prices with `--:`. Emoji section markers (📅 📍 🎯) are established style in
   holiday posts — keep them consistent when adding new ones.
 
 ## Agent workflow

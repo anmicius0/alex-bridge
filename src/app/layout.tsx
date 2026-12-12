@@ -3,20 +3,21 @@ import type { ReactNode } from 'react';
 import { Header } from '@components/layout/Header';
 import { Footer } from '@components/layout/Footer';
 import { GovukInit } from '@components/layout/GovukInit';
+import { siteName } from '@lib/site';
 import './govuk-compiled.css';
 
 const description =
-  'Alexander Smirnov ist Ihr professioneller Bridge-Lehrer & Coach (Deutscher Meister). Buchen Sie Premium-Bridge-Kurse, Seminare & Reisen in Lübeck, Travemünde und Online.';
+  'Alexander Smirnov ist Ihr professioneller Bridge-Lehrer und Coach (Deutscher Meister). Buchen Sie Premium-Bridge-Kurse, Seminare und Reisen in Lübeck, Travemünde und online.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://alex-bridge.vercel.app'),
-  title: 'Bridge mit Alexander',
+  title: { default: siteName, template: `%s – ${siteName}` },
   description,
   keywords:
     'Bridge Lehrer, Bridge Kurs, Bridge Unterricht, Bridge Coaching, Alexander Smirnov, Bridge Reisen, Lübeck, Travemünde, Timmendorfer Strand, Alleinspiel, Reizung, Gegenspiel',
   authors: [{ name: 'Alexander Smirnov' }],
   openGraph: {
-    title: 'Bridge mit Alexander',
+    title: siteName,
     description,
     type: 'website',
     locale: 'de_DE',

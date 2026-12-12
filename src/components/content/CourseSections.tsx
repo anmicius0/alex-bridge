@@ -1,4 +1,8 @@
+import Link from 'next/link';
+import { DateDisplay } from '@components/content/DateDisplay';
 import { StartButton } from '@components/govuk/StartButton';
+import { contact, whatsappRegistrationUrl } from '@lib/site';
+
 type CourseSectionProps = {
   title: string;
   items: string[];
@@ -18,17 +22,12 @@ export function CourseSection({ title, items }: CourseSectionProps) {
 }
 
 export type CourseScheduleItem = {
+  /** ISO date; the weekday is derived from it */
   date: string;
   topic: string;
 };
 
-export function CourseSchedule({
-  weekday,
-  items,
-}: {
-  weekday: string;
-  items: CourseScheduleItem[];
-}) {
+export function CourseSchedule({ items }: { items: CourseScheduleItem[] }) {
   return (
     <section className="govuk-!-margin-bottom-6 app-prose">
       <table className="govuk-table">
@@ -52,7 +51,7 @@ export function CourseSchedule({
                 scope="row"
                 className="govuk-table__header govuk-!-font-tabular-numbers"
               >
-                {weekday}, {date}
+                <DateDisplay date={date} style="weekday" />
               </th>
               <td className="govuk-table__cell">{topic}</td>
             </tr>
@@ -63,25 +62,42 @@ export function CourseSchedule({
   );
 }
 
-export function RegistrationButtons({ course }: { course: string }) {
-  const message = encodeURIComponent(
-    `Hallo Alexander, ich möchte mich für ${course} anmelden.`
-  );
-
+export function CourseRegistration({ course }: { course: string }) {
   return (
-    <>
-      <h2 className="govuk-heading-m">Anmeldung</h2>
+    <section id="anmeldung" aria-labelledby="anmeldung-heading">
+      <h2 className="govuk-heading-m" id="anmeldung-heading">
+        Anmeldung
+      </h2>
       <StartButton
-        href={`https://wa.me/491794880345?text=${message}`}
+        href={whatsappRegistrationUrl(course)}
         label="Jetzt per WhatsApp anmelden"
       />
       <p className="govuk-body">
         Oder schreiben Sie eine E-Mail an{' '}
-        <a className="govuk-link" href="mailto:alexis-bridge@gmx.de">
-          alexis-bridge@gmx.de
+        <a className="govuk-link" href={`mailto:${contact.email}`}>
+          {contact.email}
         </a>
-        .
+        . Die WhatsApp-Nummer ist {contact.whatsappLabel}.
       </p>
-    </>
+    </section>
+  );
+}
+
+/** Replaces registration once the last session is over. */
+export function CourseEnded() {
+  return (
+    <section aria-labelledby="anmeldung-heading">
+      <h2 className="govuk-heading-m" id="anmeldung-heading">
+        Anmeldung
+      </h2>
+      <p className="govuk-body">
+        Dieser Kurs ist beendet. Eine Anmeldung ist nicht mehr möglich.
+      </p>
+      <p className="govuk-body">
+        <Link className="govuk-link" href="/kurse">
+          Aktuelle Kurse ansehen
+        </Link>
+      </p>
+    </section>
   );
 }

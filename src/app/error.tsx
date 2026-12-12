@@ -14,8 +14,8 @@ export default function ErrorPage({
         Ein Fehler ist aufgetreten
       </h1>
       <p className="govuk-body">
-        Beim Laden dieser Seite ist ein Fehler aufgetreten. Bitte versuchen Sie
-        es erneut.
+        Diese Seite konnte nicht geladen werden. Versuchen Sie es später noch
+        einmal.
       </p>
       <button
         className="govuk-button"

@@ -6,16 +6,27 @@ import {
   type CardEntry,
 } from '@lib/content';
 import { DateDisplay } from './DateDisplay';
-import { InsetText } from '@components/govuk/InsetText';
+import { getAttachmentMeta } from '@lib/attachments';
+import { EmptyState } from './EmptyState';
 import { Details } from '@components/govuk/Details';
 import { Tag } from '@components/govuk/Tag';
+
+/** GOV.UK attachment: descriptive link with file type and size. */
+async function AttachmentMeta({ href }: { href: string }) {
+  return <>{await getAttachmentMeta(href)}</>;
+}
+
+/** `Trumpfkontrolle-2027.pdf` becomes `Trumpfkontrolle 2027`. */
+const getAttachmentTitle = (name: string) =>
+  name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
 
 export function NewsIndex({
   title,
   sectionHeading,
   lede,
   entries,
-  emptyText = 'Momentan keine Einträge — schauen Sie bald wieder vorbei!',
+  emptyText,
+  emptyLink,
   archiveHeading,
   archiveEntries = [],
 }: {
@@ -23,7 +34,8 @@ export function NewsIndex({
   sectionHeading?: string;
   lede?: string;
   entries: CardEntry[];
-  emptyText?: string;
+  emptyText: string;
+  emptyLink?: { href: string; label: string };
   archiveHeading?: string;
   archiveEntries?: CardEntry[];
 }) {
@@ -39,9 +51,7 @@ export function NewsIndex({
       )}
 
       {entries.length === 0 && (
-        <InsetText>
-          <p className="govuk-body">{emptyText}</p>
-        </InsetText>
+        <EmptyState link={emptyLink}>{emptyText}</EmptyState>
       )}
 
       {entries.length > 0 && (
@@ -54,6 +64,8 @@ export function NewsIndex({
               entry.collection === 'file'
                 ? undefined
                 : `/${entry.collection}/${entry.id}`;
+            const onlyAttachment =
+              attachments?.length === 1 ? attachments[0] : undefined;
 
             return (
               <li className="app-card-list__item" key={entry.id}>
@@ -69,27 +81,33 @@ export function NewsIndex({
                         <Link href={href} className="govuk-link">
                           {entry.data.title}
                         </Link>
+                      ) : onlyAttachment ? (
+                        <a href={onlyAttachment.href} className="govuk-link">
+                          {entry.data.title}
+                        </a>
                       ) : (
                         entry.data.title
                       )}
                     </h3>
+                    {onlyAttachment && (
+                      <p className="govuk-body-s govuk-!-margin-bottom-1">
+                        <AttachmentMeta href={onlyAttachment.href} />
+                      </p>
+                    )}
                     {excerpt && (
                       <p className="govuk-body app-card-list__description">
                         {excerpt.replace(/[.!?]+$/, '')}
                       </p>
                     )}
                   </div>
-                  {attachments && attachments.length > 0 && (
+                  {attachments && attachments.length > 1 && (
                     <ul className="govuk-list govuk-list--bullet">
                       {attachments.map((attachment) => (
                         <li key={attachment.href}>
-                          <a
-                            href={attachment.href}
-                            className="govuk-link"
-                            download={attachment.name}
-                          >
-                            {attachment.name}
-                          </a>
+                          <a href={attachment.href} className="govuk-link">
+                            {getAttachmentTitle(attachment.name)}
+                          </a>{' '}
+                          (<AttachmentMeta href={attachment.href} />)
                         </li>
                       ))}
                     </ul>
@@ -106,7 +124,7 @@ export function NewsIndex({
           <h2 className="govuk-heading-l govuk-!-margin-top-8">
             {archiveHeading}
           </h2>
-          <Details summary="Einträge anzeigen">
+          <Details summary={`${archiveHeading} anzeigen`}>
             <ul className="app-card-list">
               {archiveEntries.map((entry) => {
                 const date = getEntryDate(entry);
