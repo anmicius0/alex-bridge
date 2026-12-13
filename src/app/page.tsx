@@ -47,6 +47,21 @@ export default async function HomePage() {
                 Bridge-Reisen ansehen
               </ActionLink>
             </li>
+            <li className="govuk-grid-column-one-third app-home-quick-links__item">
+              <ActionLink href="/blog" large>
+                Blog lesen
+              </ActionLink>
+            </li>
+            <li className="govuk-grid-column-one-third app-home-quick-links__item">
+              <ActionLink href="/file" large>
+                Unterlagen herunterladen
+              </ActionLink>
+            </li>
+            <li className="govuk-grid-column-one-third app-home-quick-links__item">
+              <ActionLink href="/kurse/blitzseminare" large>
+                Blitzseminare buchen
+              </ActionLink>
+            </li>
           </ul>
         </div>
       </section>

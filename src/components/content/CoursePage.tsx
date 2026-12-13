@@ -78,7 +78,11 @@ export function CoursePage({
         (hasEnded ? (
           <CourseEnded />
         ) : (
-          <CourseRegistration course={registration} />
+          <CourseRegistration
+            course={registration}
+            slug={(currentHref ?? registration).replace(/^\//, '')}
+            title={title}
+          />
         ))}
     </PageShell>
   );

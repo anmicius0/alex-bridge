@@ -1,0 +1,242 @@
+'use server';
+
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { createClient, getUser } from '@lib/supabase/server';
+import { loginHref, safeNext, type FormState } from '@lib/account';
+
+const text = (formData: FormData, key: string) =>
+  String(formData.get(key) ?? '').trim();
+
+const email = z
+  .string()
+  .min(1, 'Geben Sie Ihre E-Mail-Adresse ein')
+  .email('Geben Sie eine gültige E-Mail-Adresse ein');
+const newPassword = z
+  .string()
+  .min(8, 'Das Passwort muss mindestens 8 Zeichen lang sein')
+  .max(72, 'Das Passwort darf höchstens 72 Zeichen lang sein');
+
+function fail(
+  error: z.ZodError,
+  values: Record<string, string>
+): FormState {
+  const errors: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? 'form');
+    errors[key] ??= issue.message;
+  }
+  return { errors, values };
+}
+
+async function origin() {
+  const h = await headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host');
+  const proto = h.get('x-forwarded-proto') ?? 'https';
+  return `${proto}://${host}`;
+}
+
+export async function signUp(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
+  const values = { fullName: text(formData, 'fullName'), email: text(formData, 'email') };
+  const password = String(formData.get('password') ?? '');
+  const parsed = z
+    .object({
+      fullName: z.string().min(1, 'Geben Sie Ihren Namen ein').max(120),
+      email,
+      password: newPassword,
+    })
+    .safeParse({ ...values, password });
+  if (!parsed.success) return fail(parsed.error, values);
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      data: { full_name: parsed.data.fullName },
+      emailRedirectTo: `${await origin()}/auth/confirm?next=/konto`,
+    },
+  });
+  if (error) {
+    return {
+      errors: { form: 'Die Registrierung ist fehlgeschlagen. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut.' },
+      values,
+    };
+  }
+  redirect('/konto/bestaetigung');
+}
+
+export async function signIn(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
+  const values = { email: text(formData, 'email'), next: text(formData, 'next') };
+  const password = String(formData.get('password') ?? '');
+  const parsed = z
+    .object({ email, password: z.string().min(1, 'Geben Sie Ihr Passwort ein') })
+    .safeParse({ email: values.email, password });
+  if (!parsed.success) return fail(parsed.error, values);
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) {
+    return {
+      errors: {
+        form:
+          error.code === 'email_not_confirmed'
+            ? 'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse über den Link in der E-Mail.'
+            : 'E-Mail-Adresse oder Passwort ist nicht korrekt.',
+      },
+      values,
+    };
+  }
+  redirect(safeNext(values.next));
+}
+
+export async function requestPasswordReset(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
+  const values = { email: text(formData, 'email') };
+  const parsed = z.object({ email }).safeParse(values);
+  if (!parsed.success) return fail(parsed.error, values);
+
+  const supabase = await createClient();
+  await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${await origin()}/auth/confirm?next=/konto/passwort-neu`,
+  });
+  // Same answer whether or not the account exists.
+  return {
+    values,
+    message:
+      'Falls ein Konto mit dieser E-Mail-Adresse existiert, haben wir Ihnen einen Link zum Zurücksetzen gesendet.',
+  };
+}
+
+export async function updatePassword(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
+  const password = String(formData.get('password') ?? '');
+  const confirm = String(formData.get('confirm') ?? '');
+  const parsed = z
+    .object({ password: newPassword })
+    .safeParse({ password });
+  if (!parsed.success) return fail(parsed.error, {});
+  if (password !== confirm)
+    return { errors: { confirm: 'Die Passwörter stimmen nicht überein' } };
+
+  const user = await getUser();
+  if (!user) redirect(loginHref('/konto/passwort-neu'));
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    return {
+      errors: { form: 'Das Passwort konnte nicht geändert werden. Bitte versuchen Sie es erneut.' },
+    };
+  }
+  redirect('/konto?passwort=geaendert');
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect('/');
+}
+
+export async function updateProfile(
+  _prev: FormState,
+  formData: FormData
+): Promise<FormState> {
+  const user = await getUser();
+  if (!user) redirect(loginHref('/konto'));
+  const values = {
+    fullName: text(formData, 'fullName'),
+    phone: text(formData, 'phone'),
+    dbvNumber: text(formData, 'dbvNumber'),
+  };
+  const parsed = z
+    .object({
+      fullName: z.string().min(1, 'Geben Sie Ihren Namen ein').max(120),
+      phone: z.string().max(40, 'Die Telefonnummer ist zu lang'),
+      dbvNumber: z.string().max(40, 'Die DBV-Nummer ist zu lang'),
+    })
+    .safeParse(values);
+  if (!parsed.success) return fail(parsed.error, values);
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from('profiles')
+    .update({
+      full_name: parsed.data.fullName,
+      phone: parsed.data.phone || null,
+      dbv_number: parsed.data.dbvNumber || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', user.id);
+  if (error) {
+    return {
+      errors: { form: 'Ihre Daten konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.' },
+      values,
+    };
+  }
+  revalidatePath('/konto');
+  return { values, message: 'Ihre Daten wurden gespeichert.' };
+}
+
+export type EventResult = { ok: boolean; error?: string };
+
+export async function registerForEvent(
+  eventSlug: string,
+  eventTitle: string
+): Promise<EventResult> {
+  const user = await getUser();
+  if (!user) return { ok: false, error: 'Bitte melden Sie sich an.' };
+  const supabase = await createClient();
+  const { error } = await supabase.from('registrations').insert({
+    user_id: user.id,
+    event_slug: eventSlug.slice(0, 200),
+    event_title: eventTitle.slice(0, 300),
+  });
+  // 23505: already registered, treat as success.
+  if (error && error.code !== '23505')
+    return { ok: false, error: 'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.' };
+  revalidatePath('/konto');
+  return { ok: true };
+}
+
+export async function cancelRegistration(
+  eventSlug: string
+): Promise<EventResult> {
+  const user = await getUser();
+  if (!user) return { ok: false, error: 'Bitte melden Sie sich an.' };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from('registrations')
+    .delete()
+    .eq('user_id', user.id)
+    .eq('event_slug', eventSlug);
+  if (error)
+    return { ok: false, error: 'Die Abmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.' };
+  revalidatePath('/konto');
+  return { ok: true };
+}
+
+export async function cancelRegistrationForm(formData: FormData) {
+  await cancelRegistration(text(formData, 'eventSlug'));
+}
+
+export async function deleteAccount() {
+  const user = await getUser();
+  if (!user) redirect(loginHref('/konto'));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('delete_own_account');
+  if (error) redirect('/konto/loeschen?fehler=1');
+  await supabase.auth.signOut();
+  redirect('/konto/geloescht');
+}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { DateDisplay } from '@components/content/DateDisplay';
+import { EventSignup } from '@components/konto/EventSignup';
 import { StartButton } from '@components/govuk/StartButton';
 import { contact, whatsappRegistrationUrl } from '@lib/site';
 
@@ -62,12 +63,23 @@ export function CourseSchedule({ items }: { items: CourseScheduleItem[] }) {
   );
 }
 
-export function CourseRegistration({ course }: { course: string }) {
+export function CourseRegistration({
+  course,
+  slug,
+  title,
+}: {
+  course: string;
+  /** Stable event id, e.g. `kurse/blitzseminare` or `holiday/<id>` */
+  slug: string;
+  title: string;
+}) {
   return (
     <section id="anmeldung" aria-labelledby="anmeldung-heading">
       <h2 className="govuk-heading-m" id="anmeldung-heading">
         Anmeldung
       </h2>
+      <EventSignup slug={slug} title={title} />
+      <h3 className="govuk-heading-s">Per WhatsApp oder E-Mail</h3>
       <StartButton
         href={whatsappRegistrationUrl(course)}
         label="Jetzt per WhatsApp anmelden"

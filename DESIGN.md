@@ -113,7 +113,7 @@ service, so it must not imply government affiliation.
     second heading.
 - Tier 1 follows the GOV.UK homepage rhythm: one blue Generic Header bar and a
   full-width blue hero without a CTA button. Follow the hero with a
-  white quick-links section using ActionLink, then a quiet latest-blog strip.
+  white quick-links section using six ActionLinks in a three-column grid (two rows, like "Popular on GOV.UK"), then a quiet latest-blog strip.
   Lay out Alexander's profile and portrait, then the hobby card list and next
   trip, in two-thirds/one-third rows. Structure the profile as a level-two
   heading, one `govuk-body-l` lead, and short `govuk-heading-m` level-three
@@ -456,3 +456,11 @@ The domain is `alex-bridge.com`, not `*.gov.uk`. Never include the Crown or
 Coat of Arms SVG, GOV.UK logotype, Crown copyright, Open Government Licence
 logo, or GDS Transport font. Use the site name “Bridge mit Alexander” in the
 generic header and site copyright only in the footer.
+
+## Account link and forms
+
+- Header bar shows one bold white text link (`app-nav-header__account`) left
+  of `Menü`: `Anmelden` when logged out, `Mein Konto` when logged in.
+- Account pages (`/konto/*`) use plain GOV.UK form patterns only: labels,
+  hints, inline error messages and the error summary above the form; no new
+  visual patterns. Account pages are `noindex`.

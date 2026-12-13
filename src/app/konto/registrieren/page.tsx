@@ -1,0 +1,39 @@
+import Link from 'next/link';
+import { PageShell } from '@components/layout/PageShell';
+import { AccountForm } from '@components/konto/AccountForm';
+import { signUp } from '../actions';
+
+export const metadata = { title: 'Konto erstellen' };
+
+export default function Page() {
+  return (
+    <PageShell
+      title="Konto erstellen"
+      lead="Mit einem Konto melden Sie sich online zu Kursen und Reisen an und laden Unterlagen herunter."
+      breadcrumbs={[{ label: 'Startseite', href: '/' }]}
+    >
+      <AccountForm
+        action={signUp}
+        submitLabel="Konto erstellen"
+        fields={[
+          { name: 'fullName', label: 'Vor- und Nachname', autoComplete: 'name' },
+          { name: 'email', label: 'E-Mail-Adresse', type: 'email', autoComplete: 'email' },
+          {
+            name: 'password',
+            label: 'Passwort',
+            type: 'password',
+            autoComplete: 'new-password',
+            hint: 'Mindestens 8 Zeichen.',
+          },
+        ]}
+      >
+        <p className="govuk-body">
+          Sie haben schon ein Konto?{' '}
+          <Link className="govuk-link" href="/konto/anmelden">
+            Anmelden
+          </Link>
+        </p>
+      </AccountForm>
+    </PageShell>
+  );
+}

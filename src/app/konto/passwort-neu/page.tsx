@@ -1,0 +1,39 @@
+import { redirect } from 'next/navigation';
+import { PageShell } from '@components/layout/PageShell';
+import { AccountForm } from '@components/konto/AccountForm';
+import { loginHref } from '@lib/account';
+import { getUser } from '@lib/supabase/server';
+import { updatePassword } from '../actions';
+
+export const metadata = { title: 'Neues Passwort festlegen' };
+
+export default async function Page() {
+  if (!(await getUser())) redirect(loginHref('/konto/passwort-neu'));
+
+  return (
+    <PageShell
+      title="Neues Passwort festlegen"
+      breadcrumbs={[{ label: 'Startseite', href: '/' }]}
+    >
+      <AccountForm
+        action={updatePassword}
+        submitLabel="Passwort speichern"
+        fields={[
+          {
+            name: 'password',
+            label: 'Neues Passwort',
+            type: 'password',
+            autoComplete: 'new-password',
+            hint: 'Mindestens 8 Zeichen.',
+          },
+          {
+            name: 'confirm',
+            label: 'Neues Passwort wiederholen',
+            type: 'password',
+            autoComplete: 'new-password',
+          },
+        ]}
+      />
+    </PageShell>
+  );
+}

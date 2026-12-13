@@ -15,6 +15,9 @@ import { getBodyImages, getEntryDate } from '@lib/content';
 import { renderMarkdown } from '@lib/markdown';
 
 export const dynamicParams = false;
+// Re-render hourly so "is this trip still upcoming?" uses a current date,
+// not the date of the last deploy.
+export const revalidate = 3600;
 export async function generateStaticParams() {
   const [blog, holidays, quizzes] = await Promise.all([
     getAllBlogPosts(),
@@ -79,6 +82,7 @@ export default async function ContentPage(props: Props) {
     quiz: 'Alle Quizfragen',
   }[entry.collection];
 
+  const startOfToday = new Date(new Date().setHours(0, 0, 0, 0));
   return (
     <PageShell
       width="two-thirds"
@@ -125,8 +129,12 @@ export default async function ContentPage(props: Props) {
         )}
       </article>
       {entry.collection === 'holiday' &&
-        entry.data.time >= new Date(new Date().setHours(0, 0, 0, 0)) && (
-          <CourseRegistration course={`die Reise „${entry.data.title}“`} />
+        entry.data.time >= startOfToday && (
+          <CourseRegistration
+            course={`die Reise „${entry.data.title}“`}
+            slug={`holiday/${entry.id}`}
+            title={entry.data.title}
+          />
         )}
     </PageShell>
   );

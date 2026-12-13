@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { useAccountUser } from '@hooks/useAccountUser';
 
 const links = [
   { name: 'Startseite', path: '/' },
@@ -33,6 +34,7 @@ const courses = [
 
 export function Header() {
   const pathname = usePathname();
+  const { user } = useAccountUser();
   const [openPathname, setOpenPathname] = useState<string | null>(null);
   const isOpen = openPathname === pathname;
   const headerRef = useRef<HTMLElement>(null);
@@ -80,6 +82,12 @@ export function Header() {
               Bridge mit Alexander
             </Link>
           </div>
+          <Link
+            href={user ? '/konto' : '/konto/anmelden'}
+            className="govuk-link app-nav-header__account"
+          >
+            {user ? 'Mein Konto' : 'Anmelden'}
+          </Link>
           <button
             ref={toggleRef}
             className="app-nav-header__toggle"

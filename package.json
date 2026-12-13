@@ -28,6 +28,8 @@
   },
   "type": "module",
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "date-fns": "^4.4.0",
     "govuk-frontend": "^6.6.0",
     "gray-matter": "^4.0.3",

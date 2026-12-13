@@ -89,6 +89,25 @@ body {
 
 /* Menu toggle and panel: values measured from the GOV.UK super navigation
    header (16px labels at every width, 24px headings, desktop from 769px). */
+.app-nav-header__account {
+ @include govuk-font($size: 19, $weight: bold);
+ display: inline-flex;
+ align-items: center;
+ padding: 0 govuk-spacing(3);
+ color: govuk-functional-colour(inverse-text);
+ white-space: nowrap;
+
+ &:link,
+ &:visited,
+ &:hover {
+ color: govuk-functional-colour(inverse-text);
+ }
+
+ &:focus {
+ color: govuk-functional-colour(focus-text);
+ }
+}
+
 .app-nav-header__toggle {
   @include govuk-typography-common;
   font-size: govuk-px-to-rem(16px);
@@ -769,6 +788,12 @@ body:not(.js-enabled) .app-nav-header__drawer[hidden] {
 
 .app-home-quick-links__item {
   margin-bottom: govuk-spacing(4);
+
+  @include govuk-media-query($from: desktop) {
+    &:nth-child(3n + 1) {
+      clear: left;
+    }
+  }
 }
 
 /* /kurse: compact fact rows (Termine, Uhrzeit, Ort, Kosten) */
