@@ -119,9 +119,10 @@ service, so it must not imply government affiliation.
   trip, in two-thirds/one-third rows. Structure the profile as a level-two
   heading, one `govuk-body-l` lead, and short `govuk-heading-m` level-three
   sections, with a bulleted list for online teaching and the summary list for
-  the offer. Mark major rows with a 3px brand-blue top
+  the offer. Mark major rows with a 5px brand-blue top
   rule at every width, inset to the column gutters like GOV.UK's homepage,
-  followed by 30px space (60px from desktop). Keep the blog tag on one line on mobile.
+  with 40px margin above and below it (60px from desktop); margins, not
+  padding. Keep the blog tag on one line on mobile.
 - Tier 2 section hubs use full-width light-blue (`#d2e2f1`) breadcrumb and title
   bands with standard dark breadcrumbs and text, a parent breadcrumb, XL
   heading and large lead in a two-thirds column; the content below returns to

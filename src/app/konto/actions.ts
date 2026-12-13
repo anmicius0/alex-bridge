@@ -136,6 +136,14 @@ export async function updatePassword(
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
+    const messages: Record<string, string> = {
+      same_password:
+        'Das neue Passwort muss sich von Ihrem bisherigen Passwort unterscheiden',
+      weak_password:
+        'Das Passwort ist zu schwach. Wählen Sie ein längeres Passwort mit Buchstaben und Zahlen',
+    };
+    const message = error.code ? messages[error.code] : undefined;
+    if (message) return { errors: { password: message } };
     return {
       errors: { form: 'Das Passwort konnte nicht geändert werden. Bitte versuchen Sie es erneut.' },
     };

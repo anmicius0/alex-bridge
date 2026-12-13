@@ -345,11 +345,19 @@ body:not(.js-enabled) .app-nav-header__drawer[hidden] {
 }
 
 /* GOV.UK homepage section rule: a blue line inside the gutters, at every width */
+.app-border-top-blue {
+  margin-top: govuk-spacing(7);
+
+  @include govuk-media-query($from: desktop) {
+    margin-top: govuk-spacing(9);
+  }
+}
+
 .app-border-top-blue::before {
   content: "";
   display: block;
-  margin: 0 $govuk-gutter-half govuk-spacing(6);
-  border-top: 3px solid govuk-functional-colour(brand);
+  margin: 0 $govuk-gutter-half govuk-spacing(7);
+  border-top: 5px solid govuk-functional-colour(brand);
 
   @include govuk-media-query($from: desktop) {
     margin-bottom: govuk-spacing(9);
