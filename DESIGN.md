@@ -13,10 +13,10 @@ service, so it must not imply government affiliation.
   site's blue (`#1d70b8`) with white `Bridge mit Alexander` service text. Do
   not use the GOV.UK logotype, Crown or Coat of Arms, Crown copyright notice,
   OGL mark, or GDS Transport font.
-- Use one 60px blue header bar at every viewport. Align the 24px type-scale
-  wordmark on the left and a full-height `Menü` toggle on the right. On the
-  homepage, separate the closed bar from the blue hero with a subtle white
-  bottom rule.
+- Use one 60px blue header bar at every viewport. Align the wordmark on the left
+  (`govuk-font` size 27 bold: 21px mobile, 27px from tablet; always smaller
+  than the homepage hero H1, which is 40px mobile / 64px from tablet) and a full-height `Menü` toggle on the right. No rule between the
+  bar and the blue hero.
 - The `Menü` toggle opens an in-flow `#super-navigation-menu` drawer beneath
   the bar. Keep the drawer flush with the bar, with an `Angebote und Inhalte`
   section containing the six primary links and an `Aktuelle Kurse` section
@@ -95,7 +95,7 @@ service, so it must not imply government affiliation.
   treatment. Without JavaScript, hide the toggle and show the drawer.
 - Menu panel (measured from the GOV.UK super navigation header; "desktop"
   means 769px and up):
-  - Toggle: 16px bold at every width, chevron to the left of the label, 20px
+  - Toggle: `govuk-font` size 19 bold, as on GOV.UK, chevron to the left of the label, 20px
     side padding, no dividing rule. Hover, open and focus states show a 3px bar
     inset 10px from each side, 1px above the bottom edge. Open text and bar use
     the link colour. The chevron flips without animation.
@@ -104,23 +104,24 @@ service, so it must not imply government affiliation.
   - Links: 16px bold underlined, in the standard link colour. The whole list
     item is clickable. Mark the current page with `aria-current` only.
   - Descriptions: 16px regular in the main text colour, 5px below the link.
-  - Primary links: two equal columns on desktop, filled top to bottom, then
-    left to right. One column below desktop.
+  - Primary links: two equal grid columns on desktop (row count = half the links, rounded up, via `--app-nav-rows`), filled top to
+    bottom, then left to right, so any number of links fits (an odd count puts
+    the extra link in the left column). One column below desktop.
   - Spacing: 15px padding under each item, plus a 10px margin (5px on desktop).
     Lists start 15px below the heading margin (10px on desktop) and end with
     25px padding (60px margin on desktop).
   - Below desktop, a 1px border separates the two sections, with 30px above the
     second heading.
 - Tier 1 follows the GOV.UK homepage rhythm: one blue Generic Header bar and a
-  full-width blue hero without a CTA button. Follow the hero with a
-  white quick-links section using six ActionLinks in a three-column grid (two rows, like "Popular on GOV.UK"), then a quiet latest-blog strip.
-  Lay out Alexander's profile and portrait, then the hobby card list and next
+  full-width blue hero: a single h1 tagline ("Bridge lernen mit Alexander: mit Herz, Können und Geduld."; no intro paragraph), a bold credential line (`app-home-hero__credential`, "Mit Alexander Smirnov – Deutscher Paarmeister 2025, Lübeck & online"), one inverse GOV.UK start button "Kurse finden" (/kurse). The hero has no portrait or other image. Follow the hero with a
+  white quick-links section using six ActionLinks in a three-column grid (two rows, like "Popular on GOV.UK"; large ActionLinks use a 40px pale-blue #d2e2f1 disc with a black arrow, top-aligned to wrapping text, and items are spaced govuk-spacing(5) apart), then a quiet latest-blog strip.
+  Lay out Alexander's profile (lead, "Mein Angebot" summary list, short summary and the "Mehr über Alexander" link to `/ueber-mich`, which holds the full biography) and portrait, then the hobby card list and next
   trip, in two-thirds/one-third rows. Structure the profile as a level-two
   heading, one `govuk-body-l` lead, and short `govuk-heading-m` level-three
   sections, with a bulleted list for online teaching and the summary list for
-  the offer. Mark major rows with a 2px brand-blue top
-  rule from desktop upward and 60px top padding. Below desktop, use 30px top
-  padding and no rule. Keep the blog tag on one line on mobile.
+  the offer. Mark major rows with a 3px brand-blue top
+  rule at every width, inset to the column gutters like GOV.UK's homepage,
+  followed by 30px space (60px from desktop). Keep the blog tag on one line on mobile.
 - Tier 2 section hubs use full-width light-blue (`#d2e2f1`) breadcrumb and title
   bands with standard dark breadcrumbs and text, a parent breadcrumb, XL
   heading and large lead in a two-thirds column; the content below returns to
@@ -171,6 +172,13 @@ service, so it must not imply government affiliation.
   right, default blue when it is not). Replace the form with a plain list of the
   answers, with `Richtig` and `Falsch` tags, then an `Erläuterung` section and the
   next-question flow.
+- Comfortable spacing (site-wide, last block of `govuk.scss`): one step more
+  air than stock GOV.UK. Main wrapper 30/50px top and 50/60px bottom
+  (phone/tablet+). Body text and lists use 1.5 line height and 20/25px
+  bottom margin, `govuk-body-l` 1.45 and 25/30px. Headings L get 20/25px
+  below and 30/40px above when they follow content; M and S get 15/20px
+  below and 25/30px above. List items 10px apart; summary list rows 15px
+  vertical padding. Don't tighten these back per page.
 - Use the GOV.UK type scale and spacing rhythm (16px body-small, 19px body,
   24px body-large; standard heading classes). Unclassed Markdown headings use
   the GOV.UK answer-page scale beneath the page title: 24px `h2` and 19px bold `h3`/`h4`. Keep reading measures within the two-thirds layout and use
@@ -452,15 +460,18 @@ sind keine Reisen geplant.` Never leave a heading without content. For
 
 ### Non-GOV.UK branding restrictions
 
-The domain is `alex-bridge.com`, not `*.gov.uk`. Never include the Crown or
+The domain is `bridge-mit-alexander.de`, not `*.gov.uk`. Never include the Crown or
 Coat of Arms SVG, GOV.UK logotype, Crown copyright, Open Government Licence
 logo, or GDS Transport font. Use the site name “Bridge mit Alexander” in the
 generic header and site copyright only in the footer.
 
 ## Account link and forms
 
-- Header bar shows one bold white text link (`app-nav-header__account`) left
-  of `Menü`: `Anmelden` when logged out, `Mein Konto` when logged in.
+- From the GOV.UK tablet breakpoint (641px) the header bar shows one bold
+  white text link (`app-nav-header__account`) left of `Menü`. Below tablet it
+  is hidden (it overlapped the wordmark at 390px) and the same link appears at
+  the top of the Menü drawer (`app-nav-header__drawer-account`, bold 19px,
+  1px border below, hidden from tablet). Label: `Anmelden` when logged out, `Mein Konto` when logged in.
 - Account pages (`/konto/*`) use plain GOV.UK form patterns only: labels,
   hints, inline error messages and the error summary above the form; no new
   visual patterns. Account pages are `noindex`.

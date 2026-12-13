@@ -11,6 +11,7 @@ const links = [
   { name: 'Reisen', path: '/holiday' },
   { name: 'Unterlagen', path: '/file' },
   { name: 'Blog', path: '/blog' },
+  { name: 'Über Alexander', path: '/ueber-mich' },
   { name: 'Quiz', path: '/quiz' },
 ];
 
@@ -74,7 +75,7 @@ export function Header() {
   return (
     <header className="app-nav-header" ref={headerRef}>
       <div
-        className={`app-nav-header__bar${pathname === '/' && !isOpen ? ' app-nav-header__bar--home' : ''}`}
+        className="app-nav-header__bar"
       >
         <div className="govuk-width-container app-nav-header__inner">
           <div className="app-nav-header__logo">
@@ -124,12 +125,29 @@ export function Header() {
         hidden={!isOpen}
       >
         <div className="govuk-width-container">
+          <p className="app-nav-header__drawer-account">
+            <Link
+              href={user ? '/konto' : '/konto/anmelden'}
+              className="govuk-link app-nav-header__link"
+              aria-current={isActive('/konto') ? 'page' : undefined}
+              onClick={() => setOpenPathname(null)}
+            >
+              {user ? 'Mein Konto' : 'Anmelden'}
+            </Link>
+          </p>
           <div className="govuk-grid-row">
             <section className="govuk-grid-column-two-thirds-from-desktop">
               <h2 className="govuk-heading-m app-nav-header__drawer-heading">
                 Angebote und Inhalte
               </h2>
-              <ul className="app-nav-header__list app-nav-header__list--primary">
+              <ul
+                className="app-nav-header__list app-nav-header__list--primary"
+                style={
+                  {
+                    '--app-nav-rows': Math.ceil(links.length / 2),
+                  } as React.CSSProperties
+                }
+              >
                 {links.map((link) => {
                   const active = isActive(link.path);
                   return (

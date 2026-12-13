@@ -30,18 +30,16 @@ export function Footer() {
                   Blog
                 </Link>
               </li>
-            </ul>
-          </div>
-          <div className="govuk-footer__section govuk-grid-column-one-third">
-            <h2 className="govuk-footer__heading govuk-heading-m">
-              Weitere Angebote
-            </h2>
-            <ul className="govuk-footer__list">
               <li className="govuk-footer__list-item">
                 <Link className="govuk-footer__link" href="/holiday">
                   Alle Reisen
                 </Link>
               </li>
+            </ul>
+          </div>
+          <div className="govuk-footer__section govuk-grid-column-one-third">
+            <h2 className="govuk-footer__heading govuk-heading-m">Kontakt</h2>
+            <ul className="govuk-footer__list">
               <li className="govuk-footer__list-item">
                 <a
                   className="govuk-footer__link"

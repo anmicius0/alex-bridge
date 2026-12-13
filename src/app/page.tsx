@@ -98,52 +98,6 @@ export default async function HomePage() {
               strategischen Weiterentwicklung ambitionierter Spieler.
             </p>
 
-            <h3 className="govuk-heading-m">Mein Weg zum Bridge</h3>
-            <p className="govuk-body">
-              Meine Begeisterung für Bridge begann mit 5 Jahren. Mein Vater
-              spielte Bridge und brachte mir das Spiel bei. Mit 9 Jahren nahm
-              ich an meinem ersten Clubturnier teil, mit 17 Jahren wurde ich in
-              die Juniorennationalmannschaft berufen.
-            </p>
-            <p className="govuk-body">
-              Seit 1997 bin ich Mitglied im Lübecker Bridge-Club. Zu meinen
-              sportlichen Erfolgen zählen mehrere deutsche Meistertitel.
-            </p>
-
-            <h3 className="govuk-heading-m">Unterricht seit meiner Jugend</h3>
-            <p className="govuk-body">
-              Mit 16 Jahren begann ich, eine kleine private Gruppe zu
-              unterrichten. Daraus entwickelte sich ein vielseitiges Angebot aus
-              Tagesseminaren, Kursen und Workshops. Seit 2004 unterrichte ich
-              auch Anfänger.
-            </p>
-
-            <h3 className="govuk-heading-m">Online-Unterricht seit 2020</h3>
-            <p className="govuk-body">
-              Seit 2020 habe ich mich zusätzlich auf Online-Bridgeunterricht
-              spezialisiert. Er verbindet moderne Technik mit persönlicher
-              Betreuung. Beim Online-Unterricht:
-            </p>
-            <ul className="govuk-list govuk-list--bullet">
-              <li>nehmen Sie von überall teil und sparen sich die Anfahrt</li>
-              <li>
-                analysieren wir Reizungen, Spielverläufe und einzelne Karten
-                gemeinsam am Bildschirm
-              </li>
-              <li>
-                spielen wir jederzeit Boards, stellen Spielsituationen nach und
-                probieren verschiedene Lösungswege aus
-              </li>
-              <li>
-                sehen alle Teilnehmer dieselben Karten, Reizverläufe und
-                Spielzüge
-              </li>
-              <li>
-                besprechen wir Ihre Fragen direkt und ausführlich an konkreten
-                Spielsituationen
-              </li>
-            </ul>
-
             <h3 className="govuk-heading-m">Mein Angebot</h3>
             <SummaryList
               rows={[
@@ -165,6 +119,16 @@ export default async function HomePage() {
                 },
               ]}
             />
+
+            <p className="govuk-body">
+              Seit 1997 bin ich Mitglied im Lübecker Bridge-Club und
+              unterrichte, seit ich 16 bin. Zu meinen sportlichen Erfolgen
+              zählen die Deutsche Paarmeisterschaft 2025 und mehrere deutsche
+              Meistertitel.
+            </p>
+            <p className="govuk-body">
+              <ActionLink href="/ueber-mich">Mehr über Alexander</ActionLink>
+            </p>
           </section>
           <div className="govuk-grid-column-one-third">
             <Image
