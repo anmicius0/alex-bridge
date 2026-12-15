@@ -14,6 +14,7 @@ export interface ScheduleEntry {
   part?: string;
 }
 
+// Raw data only; read it through ./calendar (sorted, Berlin-time aware).
 // SCHEDULE SLOT: the user sends the class schedule; add one entry per event,
 // sorted ascending by date. Each entry may link to a detail sub-page at
 // src/app/kurse/<slug>/page.tsx. Leave the list empty until dates arrive.
@@ -244,10 +245,3 @@ export const schedule: ScheduleEntry[] = [
     part: 'Teil 4 von 4',
   },
 ];
-
-/** Entries on or after today, in listed (ascending) order. */
-export function getUpcomingSchedule(
-  today = new Date().toISOString().slice(0, 10)
-): ScheduleEntry[] {
-  return schedule.filter((entry) => entry.date >= today);
-}

@@ -134,7 +134,7 @@ export function QuizQuestion({
                   const inputId = `quiz-choice-${index}`;
                   const letter = letterFor(index);
                   return (
-                    <div key={inputId} className="govuk-radios__item">
+                    <div key={choice.choiceText} className="govuk-radios__item">
                       <input
                         className="govuk-radios__input"
                         id={inputId}
@@ -173,7 +173,7 @@ export function QuizQuestion({
           <h2 className="govuk-heading-m">Antworten im Überblick</h2>
           <ul className="govuk-list govuk-list--spaced">
             {choices.map((choice, index) => (
-              <li key={letterFor(index)}>
+              <li key={choice.choiceText}>
                 <strong>{letterFor(index)}:</strong>{' '}
                 <Suits text={choice.choiceText} />
                 {index === selected && ' (Ihre Antwort)'}

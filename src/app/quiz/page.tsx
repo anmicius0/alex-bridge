@@ -3,7 +3,7 @@ import { PageShell } from '@components/layout/PageShell';
 import { DateDisplay } from '@components/content/DateDisplay';
 import { EmptyState } from '@components/content/EmptyState';
 import Link from 'next/link';
-import { getSortedQuizzes } from '@lib/collections';
+import { getRoutableQuizzes } from '@lib/collections';
 const description = 'Tägliche Rätsel für Reizung und Spiel';
 export const metadata = pageMetadata({
   title: 'Quiz',
@@ -12,7 +12,7 @@ export const metadata = pageMetadata({
   path: '/quiz',
 });
 export default async function QuizPage() {
-  const entries = await getSortedQuizzes();
+  const entries = await getRoutableQuizzes();
   return (
     <PageShell
       width="full"

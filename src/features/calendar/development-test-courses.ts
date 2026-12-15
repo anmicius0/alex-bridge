@@ -1,3 +1,5 @@
+import { getBerlinToday } from './calendar';
+
 export type DevelopmentTestSession = {
   date: string;
   time: string;
@@ -35,18 +37,6 @@ export function areTestCoursesEnabled() {
     process.env.NODE_ENV !== 'production' ||
     process.env.SHOW_TEST_COURSES === 'true'
   );
-}
-
-export function getBerlinToday() {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    timeZone: 'Europe/Berlin',
-  }).formatToParts(new Date());
-  const part = (type: string) =>
-    parts.find((value) => value.type === type)?.value;
-  return part('year') + '-' + part('month') + '-' + part('day');
 }
 
 export function getDevelopmentTestCourses(today = getBerlinToday()) {

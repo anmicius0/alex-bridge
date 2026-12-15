@@ -1,9 +1,5 @@
 import type { MetadataRoute } from 'next';
-import {
-  getAllBlogPosts,
-  getAllHolidays,
-  getAllQuizzes,
-} from '@lib/collections';
+import { getRoutableEntries } from '@lib/collections';
 import { getEntryDate } from '@lib/content';
 import { siteUrl } from '@lib/seo';
 
@@ -26,11 +22,7 @@ const staticRoutes = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries = [
-    ...(await getAllBlogPosts()),
-    ...(await getAllHolidays()),
-    ...(await getAllQuizzes()),
-  ];
+  const entries = await getRoutableEntries();
   return [
     ...staticRoutes.map((route) => ({
       url: `${siteUrl}${route}`,

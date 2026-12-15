@@ -4,7 +4,7 @@ import { contact } from '@lib/site';
 export function Footer() {
   const year = new Date().getFullYear();
   return (
-    <footer className="govuk-footer" role="contentinfo">
+    <footer className="govuk-footer">
       <div className="govuk-width-container">
         <div className="govuk-footer__navigation govuk-!-display-none-print">
           <div className="govuk-footer__section govuk-grid-column-two-thirds">

@@ -1,8 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import portraitImage from '@assets/alex/portrait.webp';
-import { DateDisplay } from '@components/content/DateDisplay';
-import { SummaryCard, SummaryList } from '@components/govuk/SummaryList';
+import { SummaryList } from '@components/govuk/SummaryList';
 import { ActionLink } from '@components/govuk/ActionLink';
 import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { Hero } from '@features/home/components/Hero';
@@ -291,28 +290,17 @@ export default async function HomePage() {
             aria-labelledby="trips-heading"
           >
             <h2 className="govuk-heading-m" id="trips-heading">
-              Kommende Reisen
+              Nächste Bridge-Reise
             </h2>
             {upcoming[0] ? (
-              <SummaryCard
-                title="Nächste Bridge-Reise"
-                action={{
-                  href: `/holiday/${upcoming[0].id}`,
-                  label: 'Details ansehen',
-                  visuallyHiddenText: `zu ${upcoming[0].data.title}`,
-                }}
-              >
-                <SummaryList
-                  noBorder
-                  rows={[
-                    { key: 'Titel', value: upcoming[0].data.title },
-                    {
-                      key: 'Beginn',
-                      value: <DateDisplay date={upcoming[0].data.time} />,
-                    },
-                  ]}
-                />
-              </SummaryCard>
+              <p className="govuk-body">
+                <Link
+                  className="govuk-link govuk-!-font-weight-bold"
+                  href={`/holiday/${upcoming[0].id}`}
+                >
+                  {upcoming[0].data.title}
+                </Link>
+              </p>
             ) : (
               <p className="govuk-body">
                 <ActionLink href="/holiday">

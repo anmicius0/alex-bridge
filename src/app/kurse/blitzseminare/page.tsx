@@ -47,6 +47,7 @@ export default function Page() {
       facts={facts}
       currentHref="/kurse/blitzseminare"
       registration="die Bridge-Blitzseminare"
+      sessionSignup
     >
       <section className="govuk-!-margin-bottom-6 app-prose">
         <h2 className="govuk-heading-m">Worum es geht</h2>

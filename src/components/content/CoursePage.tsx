@@ -5,8 +5,7 @@ import {
   CourseEnded,
   CourseRegistration,
 } from '@components/content/CourseSections';
-import { getBerlinToday } from '@features/calendar/development-test-courses';
-import { schedule } from '@features/calendar/schedule';
+import { getBerlinToday, getSessionsFor } from '@features/calendar/calendar';
 import { RelatedContent } from '@components/govuk/RelatedContent';
 
 export function CoursePage({
@@ -15,6 +14,7 @@ export function CoursePage({
   facts,
   currentHref,
   registration,
+  sessionSignup = false,
   children,
 }: {
   title: string;
@@ -23,6 +23,8 @@ export function CoursePage({
   currentHref?: string;
   /** Course name for the registration message, e.g. `die Webinarreihe …` */
   registration?: string;
+  /** Let signed-in users pick single sessions (weekly series) */
+  sessionSignup?: boolean;
   children: ReactNode;
 }) {
   const currentCourses = [
@@ -34,7 +36,7 @@ export function CoursePage({
     { label: 'Special Topics', href: '/kurse/special-topics' },
   ].filter((link) => link.href !== currentHref);
 
-  const sessions = schedule.filter((entry) => entry.href === currentHref);
+  const sessions = currentHref ? getSessionsFor(currentHref) : [];
   const today = getBerlinToday();
   const hasEnded =
     sessions.length > 0 && sessions.every((entry) => entry.date < today);
@@ -65,7 +67,7 @@ export function CoursePage({
                   term: 'Anmeldung',
                   value: (
                     <a className="govuk-link" href="#anmeldung">
-                      Per WhatsApp oder E-Mail anmelden
+                      Online oder per WhatsApp anmelden
                     </a>
                   ),
                 },
@@ -82,6 +84,15 @@ export function CoursePage({
             course={registration}
             slug={(currentHref ?? registration).replace(/^\//, '')}
             title={title}
+            sessions={
+              sessionSignup
+                ? sessions.map(({ date, time, shortTopic }) => ({
+                    date,
+                    time,
+                    shortTopic,
+                  }))
+                : undefined
+            }
           />
         ))}
     </PageShell>

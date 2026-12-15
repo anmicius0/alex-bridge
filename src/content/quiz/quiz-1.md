@@ -28,4 +28,4 @@ explanation: '2♦ zeigt mind. 4er Karo und 11+ FL, 2♥ würde 5er zeigen und z
 
 | Partner | Sie |
 | ------- | --- |
-| 1♠      | ?   |
+| 1♣      | ?   |

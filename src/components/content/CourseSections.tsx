@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { DateDisplay } from '@components/content/DateDisplay';
-import { EventSignup } from '@components/konto/EventSignup';
-import { StartButton } from '@components/govuk/StartButton';
+import { EventSignup, type SignupSession } from '@components/konto/EventSignup';
 import { contact, whatsappRegistrationUrl } from '@lib/site';
 
 type CourseSectionProps = {
@@ -67,29 +66,31 @@ export function CourseRegistration({
   course,
   slug,
   title,
+  sessions,
 }: {
   course: string;
   /** Stable event id, e.g. `kurse/blitzseminare` or `holiday/<id>` */
   slug: string;
   title: string;
+  /** Weekly series: lets signed-in users pick single sessions */
+  sessions?: SignupSession[];
 }) {
   return (
     <section id="anmeldung" aria-labelledby="anmeldung-heading">
       <h2 className="govuk-heading-m" id="anmeldung-heading">
         Anmeldung
       </h2>
-      <EventSignup slug={slug} title={title} />
-      <h3 className="govuk-heading-s">Per WhatsApp oder E-Mail</h3>
-      <StartButton
-        href={whatsappRegistrationUrl(course)}
-        label="Jetzt per WhatsApp anmelden"
-      />
+      <EventSignup slug={slug} title={title} sessions={sessions} />
       <p className="govuk-body">
-        Oder schreiben Sie eine E-Mail an{' '}
+        Sie können sich auch per{' '}
+        <a className="govuk-link" href={whatsappRegistrationUrl(course)}>
+          WhatsApp
+        </a>{' '}
+        ({contact.whatsappLabel.replaceAll(' ', '\u00a0')}) oder per E-Mail an{' '}
         <a className="govuk-link" href={`mailto:${contact.email}`}>
           {contact.email}
-        </a>
-        . Die WhatsApp-Nummer ist {contact.whatsappLabel}.
+        </a>{' '}
+        anmelden.
       </p>
     </section>
   );

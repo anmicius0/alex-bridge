@@ -1,4 +1,5 @@
 import { getUser, createClient } from '@lib/supabase/server';
+import { createSupabaseRegistrations } from '@lib/registrations.server';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,7 +10,9 @@ export async function GET() {
   const supabase = await createClient();
   const [profile, registrations] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-    supabase.from('registrations').select('*').eq('user_id', user.id),
+    createSupabaseRegistrations(supabase)
+      .exportForUser(user.id)
+      .catch(() => []),
   ]);
 
   const body = JSON.stringify(
@@ -17,7 +20,7 @@ export async function GET() {
       exportedAt: new Date().toISOString(),
       email: user.email,
       profile: profile.data,
-      registrations: registrations.data ?? [],
+      registrations,
     },
     null,
     2

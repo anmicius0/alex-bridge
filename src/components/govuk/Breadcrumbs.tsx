@@ -18,9 +18,9 @@ export function Breadcrumbs({
       aria-label="Brotkrümelnavigation"
     >
       <ol className="govuk-breadcrumbs__list">
-        {items.map((item, idx) => (
+        {items.map((item) => (
           <li
-            key={`${item.label}-${idx}`}
+            key={item.href ?? item.label}
             className="govuk-breadcrumbs__list-item"
             aria-current={!item.href ? 'page' : undefined}
           >

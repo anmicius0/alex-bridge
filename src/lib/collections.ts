@@ -4,6 +4,7 @@ import matter from 'gray-matter';
 import { collectionSchemas, type CardCollection, type CollectionEntry } from '@lib/schemas';
 import { getEntryDate, type CardEntry } from '@lib/content';
 import { ErrorHandler } from '@lib/error-handler';
+import { getBerlinToday } from '@features/calendar/calendar';
 
 export type QueryCollection = CardCollection;
 
@@ -19,17 +20,19 @@ async function defaultFetch<C extends QueryCollection>(
   collection: C
 ): Promise<CollectionEntry<C>[]> {
   const root = path.join(process.cwd(), 'src/content', collection);
-  const files: string[] = [];
-  async function walk(directory: string): Promise<void> {
+  // Sibling directories are read concurrently; Promise.all keeps the
+  // original depth-first file order.
+  async function walk(directory: string): Promise<string[]> {
     let entries;
-    try { entries = await readdir(directory, { withFileTypes: true }); } catch { return; }
-    for (const entry of entries) {
+    try { entries = await readdir(directory, { withFileTypes: true }); } catch { return []; }
+    const nested = await Promise.all(entries.map(async (entry) => {
       const full = path.join(directory, entry.name);
-      if (entry.isDirectory()) await walk(full);
-      else if (entry.isFile() && entry.name.endsWith('.md')) files.push(full);
-    }
+      if (entry.isDirectory()) return walk(full);
+      return entry.isFile() && entry.name.endsWith('.md') ? [full] : [];
+    }));
+    return nested.flat();
   }
-  await walk(root);
+  const files = await walk(root);
   return Promise.all(files.map(async (file) => {
     const parsed = matter(await readFile(file, 'utf8'));
     const id = path.relative(root, file).replace(/\\/g, '/').replace(/\.md$/, '');
@@ -83,10 +86,9 @@ function byDateAsc<T extends CardEntry>(entries: readonly T[]): T[] {
   );
 }
 
-function startOfDay(date: Date): Date {
-  const day = new Date(date);
-  day.setHours(0, 0, 0, 0);
-  return day;
+/** Europe/Berlin calendar day of an instant, as a comparable ISO date. */
+function berlinDay(date: Date): string {
+  return getBerlinToday(date);
 }
 
 export function getAllBlogPosts(
@@ -144,12 +146,12 @@ export async function getHolidayGroups(
 ): Promise<HolidayGroups> {
   const { fetch, now = new Date() } = options;
   const allHolidays = await getAllHolidays({ fetch });
-  const startOfToday = startOfDay(now);
+  const today = berlinDay(now);
 
   const upcoming: CollectionEntry<'holiday'>[] = [];
   const past: CollectionEntry<'holiday'>[] = [];
   for (const holiday of allHolidays) {
-    if (startOfDay(holiday.data.time) >= startOfToday) {
+    if (berlinDay(holiday.data.time) >= today) {
       upcoming.push(holiday);
     } else {
       past.push(holiday);
@@ -158,4 +160,51 @@ export async function getHolidayGroups(
   past.reverse();
 
   return { upcoming, past };
+}
+
+export type RoutableCollection = 'blog' | 'holiday' | 'quiz';
+export type RoutableEntry =
+  | CollectionEntry<'blog'>
+  | CollectionEntry<'holiday'>
+  | CollectionEntry<'quiz'>;
+
+/**
+ * Routing policy: every blog post and holiday is routable; quizzes only once
+ * their date has passed (future-dated quizzes are hidden everywhere: static
+ * params, detail page, next-quiz links, sitemap, OG image).
+ * Unlike the list queries this is NOT relaxed in development, so routes
+ * behave the same in every environment.
+ */
+export async function getRoutableEntries(
+  options: Pick<QueryOptions, 'fetch' | 'now'> = {}
+): Promise<RoutableEntry[]> {
+  const { fetch, now } = options;
+  const [blog, holidays, quizzes] = await Promise.all([
+    getAllBlogPosts({ fetch }),
+    getAllHolidays({ fetch }),
+    getAllQuizzes({ fetch, now, includeFuture: false }),
+  ]);
+  return [...blog, ...holidays, ...quizzes];
+}
+
+export async function findEntry(
+  collection: string,
+  slug: string,
+  options: Pick<QueryOptions, 'fetch' | 'now'> = {}
+): Promise<RoutableEntry | undefined> {
+  return (await getRoutableEntries(options)).find(
+    (entry) => entry.collection === collection && entry.id === slug
+  );
+}
+
+/** Routable quizzes, newest first (the quiz index and next-quiz chain). */
+export async function getRoutableQuizzes(
+  options: Pick<QueryOptions, 'fetch' | 'now'> = {}
+): Promise<CollectionEntry<'quiz'>[]> {
+  const entries = await getRoutableEntries(options);
+  return byDateDesc(
+    entries.filter(
+      (entry): entry is CollectionEntry<'quiz'> => entry.collection === 'quiz'
+    )
+  );
 }

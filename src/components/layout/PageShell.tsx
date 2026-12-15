@@ -10,18 +10,7 @@ export interface PageHeaderBand {
   description?: string;
 }
 
-export function PageShell({
-  width = 'two-thirds',
-  breadcrumbs,
-  backHref,
-  backLabel,
-  headerBand,
-  title,
-  lead,
-  meta,
-  sidebar,
-  children,
-}: {
+type PageShellProps = {
   width?: 'two-thirds' | 'full';
   breadcrumbs?: BreadcrumbItem[];
   backHref?: string;
@@ -35,67 +24,116 @@ export function PageShell({
   meta?: ReactNode;
   sidebar?: ReactNode;
   children: ReactNode;
-}) {
-  if (headerBand) {
-    return (
-      <>
-        {breadcrumbs && (
-          <div className="app-breadcrumb-band">
-            <div className="govuk-width-container">
-              <div className="govuk-grid-row">
-                <div className="govuk-grid-column-full">
-                  <Breadcrumbs items={breadcrumbs} />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-        <main
-          className="govuk-main-wrapper govuk-!-padding-top-0"
-          id="main-content"
-          tabIndex={-1}
-        >
-          <div className="app-page-header govuk-!-margin-bottom-9">
-            <div className="govuk-width-container">
-              {!breadcrumbs && backHref && (
-                <BackLink href={backHref} label={backLabel} />
-              )}
-              <div className="govuk-grid-row">
-                <div className="govuk-grid-column-two-thirds">
-                  <h1 className="govuk-heading-xl">{headerBand.title}</h1>
-                  {headerBand.description && (
-                    <p className="govuk-body-l">{headerBand.description}</p>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
+};
+
+export function PageShell(props: PageShellProps) {
+  return props.headerBand ? (
+    <BandPageShell {...props} headerBand={props.headerBand} />
+  ) : (
+    <WhitePageShell {...props} />
+  );
+}
+
+/** Two-thirds reading column with an optional one-third sidebar. */
+function ContentColumns({
+  width = 'two-thirds',
+  sidebar,
+  children,
+}: Pick<PageShellProps, 'width' | 'sidebar' | 'children'>) {
+  if (width !== 'two-thirds') return children;
+  return (
+    <div className="govuk-grid-row">
+      <div className="govuk-grid-column-two-thirds">{children}</div>
+      {sidebar && <div className="govuk-grid-column-one-third">{sidebar}</div>}
+    </div>
+  );
+}
+
+function BackNavigation({
+  breadcrumbs,
+  backHref,
+  backLabel,
+}: Pick<PageShellProps, 'breadcrumbs' | 'backHref' | 'backLabel'>) {
+  if (breadcrumbs) return <Breadcrumbs items={breadcrumbs} />;
+  if (backHref) return <BackLink href={backHref} label={backLabel} />;
+  return null;
+}
+
+/** Tier 2 section hubs: light-blue breadcrumb and title bands. */
+function BandPageShell({
+  width,
+  breadcrumbs,
+  backHref,
+  backLabel,
+  headerBand,
+  sidebar,
+  children,
+}: PageShellProps & { headerBand: PageHeaderBand }) {
+  return (
+    <>
+      {breadcrumbs && (
+        <div className="app-breadcrumb-band">
           <div className="govuk-width-container">
-            {width === 'two-thirds' ? (
-              <div className="govuk-grid-row">
-                <div className="govuk-grid-column-two-thirds">{children}</div>
-                {sidebar && (
-                  <div className="govuk-grid-column-one-third">{sidebar}</div>
+            <div className="govuk-grid-row">
+              <div className="govuk-grid-column-full">
+                <Breadcrumbs items={breadcrumbs} />
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      <main
+        className="govuk-main-wrapper govuk-!-padding-top-0"
+        id="main-content"
+        tabIndex={-1}
+      >
+        <div className="app-page-header govuk-!-margin-bottom-9">
+          <div className="govuk-width-container">
+            {!breadcrumbs && backHref && (
+              <BackLink href={backHref} label={backLabel} />
+            )}
+            <div className="govuk-grid-row">
+              <div className="govuk-grid-column-two-thirds">
+                <h1 className="govuk-heading-xl">{headerBand.title}</h1>
+                {headerBand.description && (
+                  <p className="govuk-body-l">{headerBand.description}</p>
                 )}
               </div>
-            ) : (
-              children
-            )}
+            </div>
           </div>
-        </main>
-      </>
-    );
-  }
+        </div>
+        <div className="govuk-width-container">
+          <ContentColumns width={width} sidebar={sidebar}>
+            {children}
+          </ContentColumns>
+        </div>
+      </main>
+    </>
+  );
+}
 
+/** Tier 3 white template: breadcrumbs, H1 row, content and sidebar. */
+function WhitePageShell({
+  width = 'two-thirds',
+  breadcrumbs,
+  backHref,
+  backLabel,
+  title,
+  lead,
+  meta,
+  sidebar,
+  children,
+}: PageShellProps) {
   const isStandalone = !breadcrumbs && !backHref;
   const isContentPage = title !== undefined && width === 'two-thirds';
 
   return (
     <div className="govuk-width-container">
-      {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
-      {!breadcrumbs && backHref && (
-        <BackLink href={backHref} label={backLabel} />
-      )}
+      <BackNavigation
+        breadcrumbs={breadcrumbs}
+        backHref={backHref}
+        backLabel={backLabel}
+      />
       <main
         className={`govuk-main-wrapper${isStandalone ? ' govuk-main-wrapper--l' : ''}`}
         id="main-content"
@@ -113,19 +151,10 @@ export function PageShell({
             </div>
           </div>
         )}
-        {width === 'two-thirds' ? (
-          <div className="govuk-grid-row">
-            <div className="govuk-grid-column-two-thirds">
-              {isContentPage && lead && <p className="govuk-body">{lead}</p>}
-              {children}
-            </div>
-            {sidebar && (
-              <div className="govuk-grid-column-one-third">{sidebar}</div>
-            )}
-          </div>
-        ) : (
-          children
-        )}
+        <ContentColumns width={width} sidebar={sidebar}>
+          {isContentPage && lead && <p className="govuk-body">{lead}</p>}
+          {children}
+        </ContentColumns>
       </main>
     </div>
   );

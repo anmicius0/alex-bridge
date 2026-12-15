@@ -6,11 +6,12 @@ import { QuizQuestion } from '@features/quiz/components/QuizQuestion';
 import { RelatedContent } from '@components/govuk/RelatedContent';
 import { CourseRegistration } from '@components/content/CourseSections';
 import {
-  getAllBlogPosts,
-  getAllHolidays,
-  getSortedQuizzes,
+  findEntry,
+  getRoutableEntries,
+  getRoutableQuizzes,
   getSortedBlogPosts,
 } from '@lib/collections';
+import { getBerlinToday } from '@features/calendar/calendar';
 import { getBodyExcerpt, getEntryDate, getEntryExcerpt } from '@lib/content';
 import { blogPostingJsonLd, jsonLdString, pageMetadata } from '@lib/seo';
 import { renderMarkdown } from '@lib/markdown';
@@ -20,28 +21,12 @@ export const dynamicParams = false;
 // not the date of the last deploy.
 export const revalidate = 3600;
 export async function generateStaticParams() {
-  const [blog, holidays, quizzes] = await Promise.all([
-    getAllBlogPosts(),
-    getAllHolidays(),
-    getSortedQuizzes({ includeFuture: true }),
-  ]);
-  return [...blog, ...holidays, ...quizzes].map(({ collection, id }) => ({
+  return (await getRoutableEntries()).map(({ collection, id }) => ({
     collection,
     slug: id,
   }));
 }
 type Props = { params: Promise<{ collection: string; slug: string }> };
-async function findEntry(collection: string, slug: string) {
-  if (collection === 'blog')
-    return (await getAllBlogPosts()).find((entry) => entry.id === slug);
-  if (collection === 'holiday')
-    return (await getAllHolidays()).find((entry) => entry.id === slug);
-  if (collection === 'quiz')
-    return (await getSortedQuizzes({ includeFuture: true })).find(
-      (entry) => entry.id === slug
-    );
-  return undefined;
-}
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { collection, slug } = await props.params;
   const entry = await findEntry(collection, slug);
@@ -74,7 +59,7 @@ export default async function ContentPage(props: Props) {
   const articleDate = getEntryDate(entry);
   const quizzes =
     entry.collection === 'quiz'
-      ? await getSortedQuizzes({ includeFuture: true })
+      ? await getRoutableQuizzes()
       : [];
   const quizIndex =
     entry.collection === 'quiz'
@@ -93,7 +78,7 @@ export default async function ContentPage(props: Props) {
     quiz: 'Alle Quizfragen',
   }[entry.collection];
 
-  const startOfToday = new Date(new Date().setHours(0, 0, 0, 0));
+  const today = getBerlinToday();
   return (
     <PageShell
       width="two-thirds"
@@ -155,7 +140,7 @@ export default async function ContentPage(props: Props) {
           />
         )}
       </article>
-      {entry.collection === 'holiday' && entry.data.time >= startOfToday && (
+      {entry.collection === 'holiday' && getBerlinToday(entry.data.time) >= today && (
         <CourseRegistration
           course={`die Reise „${entry.data.title}“`}
           slug={`holiday/${entry.id}`}

@@ -81,7 +81,8 @@ service, so it must not imply government affiliation.
   with its linked topics, without repeating event counts. Hide that preview list
   when a day is selected. Show only the selected day's full session details
   below the calendar, with the topic before its time and format. Label past
-  months and elapsed sessions. Separate multiple topics on the same day with a
+  months in the calendar caption and an elapsed selected day once in its
+  heading (`(vergangen)`), not with a tag on every session. Separate multiple topics on the same day with a
   thin mid-grey divider and a small gap in the desktop cells and mobile preview.
   Keep the past-course archive collapsed.
 - Breadcrumb trails stop at the parent page and never repeat the current page.
@@ -131,7 +132,9 @@ service, so it must not imply government affiliation.
   full-width blue hero: a single h1 tagline ("Bring dein Bridge auf ein neues Niveau – Onlineunterricht mit Alexander"; no intro paragraph), then one inverse GOV.UK start button "Kurse finden" (/kurse). The hero has no portrait or other image. Follow the hero with a
   white quick-links section using six ActionLinks in a three-column grid (two rows, like "Popular on GOV.UK"; large ActionLinks use a 40px pale-blue #d2e2f1 disc with a black arrow, top-aligned to wrapping text, and items are spaced govuk-spacing(5) apart), then a quiet latest-blog strip.
   Lay out Alexander's profile (lead, "Mein Angebot" summary list, and the full biography as dated summary lists) and portrait, then the hobby card list and next
-  trip, in two-thirds/one-third rows. Structure the profile as a level-two
+  trip, in two-thirds/one-third rows. The next trip is a `Nächste Bridge-Reise`
+  heading and the trip title as one bold link (the title carries the dates), no
+  summary card. Structure the profile as a level-two
   heading, one `govuk-body-l` lead, and short `govuk-heading-m` level-three
   sections ("Mein Angebot", "Mein Weg zum Bridge", "Unterricht seit meiner Jugend",
   "Online-Unterricht"): dated summary lists (key = age or year, value = one short
@@ -195,8 +198,10 @@ service, so it must not imply government affiliation.
   (phone/tablet+). Body text and lists use 1.5 line height and 20/25px
   bottom margin, `govuk-body-l` 1.45 and 25/30px. Headings L get 20/25px
   below and 30/40px above when they follow content; M and S get 15/20px
-  below and 25/30px above. List items 10px apart; summary list rows 15px
-  vertical padding. Don't tighten these back per page.
+  below and 25/30px above (also when an M heading opens a `<section>` that
+  follows content). List items 10px apart; summary list rows 15px
+  vertical padding from tablet (below tablet key and value stack with stock
+  GOV.UK spacing). Don't tighten these back per page.
 - Use the GOV.UK type scale and spacing rhythm (16px body-small, 19px body,
   24px body-large; standard heading classes). Unclassed Markdown headings use
   the GOV.UK answer-page scale beneath the page title: 24px `h2` and 19px bold `h3`/`h4`. Keep reading measures within the two-thirds layout and use
@@ -205,6 +210,41 @@ service, so it must not imply government affiliation.
   its site links and copyright in German and use no Crown or OGL marks.
 - Icons are inline SVG with restrained geometry and `aria-hidden="true"` when
   decorative. Do not use emoji or icon fonts in interface chrome.
+
+### Design tokens
+
+GOV.UK Frontend supplies the base tokens: `govuk-spacing()` (0–9), the
+`govuk-font()` type scale, `govuk-functional-colour()`, `govuk-colour()` tints,
+`$govuk-border-width*`, `$govuk-focus-width`, `$govuk-gutter*` and the
+mobile/tablet/desktop media queries. Site tokens live at the top of
+`src/styles/govuk.scss` as `$app-*` Sass variables and derive only from those.
+Site Sass uses tokens, not literal colours, rule widths, sizes or line
+heights. The only literals left are small optical offsets, such as icon nudges
+and the calendar dot.
+
+| Group      | Token                                                       | Value                                  |
+| :--------- | :---------------------------------------------------------- | :------------------------------------- |
+| Colour     | `$app-band-colour`                                          | blue tint-80 `#d2e2f1`: title bands, ActionLink disc |
+| Colour     | `$app-muted-background`                                     | black tint-95: calendar header, empty cells |
+| Colour     | `$app-selected-background`                                  | functional `surface-background`        |
+| Colour     | borders                                                     | always `govuk-functional-colour(border)` |
+| Rules      | `$app-rule-hairline` / `-related` / `-brand`                | 1px / 2px / `$govuk-border-width` (5px) |
+| Sizes      | `$app-header-height`                                        | 60px                                   |
+| Sizes      | `$app-touch-target`                                         | 44px minimum tap target                |
+| Sizes      | `$app-icon-small` / `-medium` / `-large`                    | 16px / 27px / 40px                     |
+| Sizes      | `$app-logo-mark` / `-tablet`                                | 24px / 30px                            |
+| Sizes      | `$app-fact-label-width`, `$app-portrait-mobile`             | 7rem, 160px                            |
+| Type       | `$app-line-height-body` / `-lead` / `-compact`              | 1.5 / 1.45 / 1.25                      |
+| Stacking   | `$app-z-cell-target` / `-content`                           | 1 / 2                                  |
+
+- Font sizes come from the GOV.UK scale (`govuk-font`, `govuk-font-size`). The
+  homepage hero H1 is scale step 48 (32px mobile, 48px from tablet). The only
+  fixed size is the 24px menu-drawer heading, which stays 24px at every width,
+  as on GOV.UK.
+- Bold is `$govuk-font-weight-bold`. Focus states use `govuk-focused-text` or
+  `$govuk-focus-width`, never hand-written yellow values.
+- Below tablet, course fact rows stack label over value with 10px between
+  facts (5px when side by side from tablet).
 
 ### Components and accessibility
 
@@ -243,90 +283,28 @@ service, so it must not imply government affiliation.
   Omit the decorative title band and sidebar unless the content needs them.
 - Error: not-found and recoverable error pages follow gov.uk's "Page not found"
   (two-thirds column, `govuk-heading-xl` with 40px below, short `govuk-body`
-  guidance, links to the homepage and `/kurse`, and a small `Status: 404` line).
+  guidance, and links to the homepage and `/kurse`).
   Recoverable errors keep the same heading and a primary retry button. No title
   band or sidebar.
-- Start-page action: course registration follows the gov.uk start page. An
-  `Anmeldung` level-two heading, one `StartButton` (WhatsApp) and an e-mail
-  link in a body paragraph, rather than two side-by-side buttons. Use
-  `CourseRegistration`, through the `registration` prop of `CoursePage`. From
-  the day after the last scheduled session, the page replaces the button and
-  the facts-block link with `CourseEnded`: a short note that the course is over
-  and a link to current courses.
-  Trip pages (`/holiday/…`) use the same `CourseRegistration` block below the
-  article while the trip date is today or later (checked at build time). The
-  WhatsApp text names `die Reise „Titel“`. Past trips show no registration
-  section and no ended note.
-
-- Use GOV.UK Frontend classes for links, buttons, forms, radios, tables,
-  summary lists, tags, breadcrumbs, back links, inset text, warning text,
-  notification banners, and error summaries.
-- Keep prose and index pages within a two-thirds GOV.UK grid column where
-  useful. Use breadcrumbs on subpages. The home page uses quick links and
-  two-thirds/one-third content rows without a duplicate primary-navigation
-  sidebar.
-- Present course offerings, quiz indexes, and content indexes as single-column
-  topic lists with GOV.UK border colours. Card list
-  items use 1px bottom hairlines, heading-s links and body descriptions.
-- Use ActionLink for prominent related destinations and GOV.UK block Pagination
-  for sequential collection navigation. Keep pagination labels in German.
-- Keep keyboard focus highly visible with the GOV.UK yellow focus treatment.
-- Use semantic headings, landmarks, labels, accessible names, and status roles.
-- All visible product copy is German. Content frontmatter and code identifiers
-  remain English where required by the content model.
-
-### Content style
-
-Adapted to German from the GOV.UK style guide and publishing guidance.
-
-#### Voice and wording
-
-- Address readers as `Sie` everywhere, including the homepage. Never mix in
-  `du` or `euch`. Use `wir` or `Alexander` for the provider.
-- Use plain, direct sentences. Avoid `Bitte`, `Leider` and exclamation marks in
-  buttons, hints, errors and empty states.
-- Write headings in normal sentence case, without a full stop. Write `und`, not
-  `&`, and separate facts with commas or new lines, not `·` or `/`.
-- Lists need at least two items. Keep each item to one sentence.
-
-#### Page titles
-
-- The browser title is `Seitentitel – Bridge mit Alexander`. Set only the page's
-  own title in `metadata`; the template in `layout.tsx` adds the site name.
-  The homepage is just `Bridge mit Alexander`.
-- Make titles unique and specific, with the important words first, in at most
-  65 characters. Use a colon rather than a dash or `|` inside a title.
-- The browser title matches the H1. On a validation error, prefix it with
-  `Fehler: `.
-
-#### Dates, times and prices
-
-Use `src/lib/format.ts` and `DateDisplay`. Do not format dates by hand.
-
-| Use                                           | Format                                       |
-| :-------------------------------------------- | :------------------------------------------- |
-| Publication date, running text                | `7. Oktober 2026`                            |
-| One event                                     | `Mittwoch, 7. Oktober 2026`                  |
-| Schedule table, year is clear                 | `Mittwoch, 7. Oktober` or `7. Oktober`       |
-| Several dates                                 | `7., 14. und 21. Oktober 2026`               |
-| Date range                                    | `17. bis 21. Februar 2027`                   |
-| Tight space only, such as the mobile calendar | `Mi., 7. Okt.`                               |
-| Time and time range                           | `9:30 Uhr`, `9:30 bis 10:00 Uhr`             |
-| Price                                         | `15 €`, `12,50 €`, with a non-breaking space |
-
-- Never show numeric dates such as `07.10.`, a leading zero, or a dash in a
-  range. Use `<time>` for dates where the component allows it.
-- Derive weekdays from the date; do not type them next to a schedule date.
-- Say what a price covers: `15 € pro Termin oder 50 € für alle 4 Termine`.
-
-#### Contact details
-
-- `src/lib/site.ts` is the only source for the e-mail address, WhatsApp number,
-  WhatsApp links and bank transfer details. Never type them into a page.
+- Start-page action: course registration is account-first. The `Anmeldung`
+  level-two heading is followed by the account block, then one plain
+  `govuk-body` sentence offering WhatsApp (number shown as text) and e-mail as
+  alternatives; no second button and no sub-heading. Logged out, the block is
+  one body sentence plus a green `StartButton` "Online anmelden" (to login,
+  returning to `#anmeldung`). Logged in, it is a primary "Jetzt anmelden"
+  button, or the green `Angemeldet` tag with a secondary "Abmelden" button.
+  The weekly series (`sessionSignup` on `CoursePage`) instead shows a GOV.UK
+  checkboxes fieldset, one checkbox per upcoming session (date label, time and
+  topic as item hint), "Anmeldung speichern", an inline error and a success
+  notification banner. Use `CourseRegistration`, through the `registration`
+  prop of `CoursePage`. From the day after the last scheduled session, the
+  page replaces the section and the facts-block link with `CourseEnded`: a
+  short note that the course is over and a link to current courses.
 - Show the e-mail address itself as a `mailto:` link, and the number as
   `0179 4880345`. Use labelled lines: `E-Mail: …`, `WhatsApp: …`.
-- Registration appears once per course or upcoming trip page, in the `Anmeldung` section. The
-  facts block only links to it.
+- Registration appears once per course or upcoming trip page, in the `Anmeldung` section: the
+  account start button is the emphasised path, WhatsApp and e-mail are one plain sentence. The
+  facts block only links to it, with the text `Online oder per WhatsApp anmelden`.
 
 #### Links
 
@@ -366,6 +344,9 @@ Use `src/lib/format.ts` and `DateDisplay`. Do not format dates by hand.
   Never use a placeholder instead.
 - A hint is one short sentence, without a full stop or link, connected with
   `aria-describedby`.
+- Add a hint, caption, label or other small text only when it says something new.
+  Never restate what the label, legend, heading or surrounding text already
+  says, such as a "select all that apply" line under a question that asks it.
 - Ask only for what is needed. Mark optional fields with `(optional)` in the
   label; do not mark required fields with an asterisk.
 - Match the width to the answer with `govuk-input--width-*`. Set
@@ -441,6 +422,10 @@ sind keine Reisen geplant.` Never leave a heading without content. For
 - Right-align prices and numbers people compare, with their heading:
   `govuk-table__cell--numeric`, or `--:` in Markdown. Left-align dates and times.
 - Wide Markdown tables scroll sideways on mobile. Prefer three columns or fewer.
+- The first column of a Markdown table hugs its content and does not wrap
+  (`width: 1%`, `nowrap`; below tablet only in two-column tables), so
+  consecutive tables align. Keep first-column
+  cells short (a time, date or name).
 
 #### Details
 

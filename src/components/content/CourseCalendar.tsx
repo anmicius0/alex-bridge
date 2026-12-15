@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Tag } from '@components/govuk/Tag';
 import { formatDate, getStartTime } from '@lib/format';
 
 export type AgendaEntry = {
@@ -279,6 +278,7 @@ export function SelectedDayAgenda({
         className="govuk-heading-m govuk-!-margin-top-4"
       >
         Termine am {formatDate(day, 'full')}
+        {day < today && ' (vergangen)'}
       </h3>
       <ul className="govuk-list">
         {entries.map((entry) => {
@@ -310,11 +310,6 @@ export function SelectedDayAgenda({
                 </strong>
                 , {entry.format}
               </p>
-              {entry.date < today && (
-                <p className="govuk-body-s govuk-!-margin-bottom-0">
-                  <Tag colour="grey">Vergangen</Tag>
-                </p>
-              )}
             </li>
           );
         })}

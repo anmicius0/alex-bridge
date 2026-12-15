@@ -30,7 +30,6 @@ export default function NotFound() {
         </Link>{' '}
         ansehen.
       </p>
-      <p className="govuk-body-s govuk-!-margin-top-8">Status: 404</p>
     </PageShell>
   );
 }

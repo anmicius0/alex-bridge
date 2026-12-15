@@ -9,6 +9,8 @@
   `.app-card-list`, `.app-cards`, `.app-home-cards__link`,
   `.app-border-top-blue`, and the collapsible `.app-nav-header`.
 - Use GOV.UK component classes and Sass tokens for all interface styling.
+  Site-level `$app-*` tokens sit at the top of `govuk.scss` (see DESIGN.md,
+  Design tokens); add a token there instead of a literal value.
 - Do not override GOV.UK button colours, shadows, hover states, or focus states.
 - Do not add Tailwind, shadcn, CSS Modules, bespoke component styles, or remote
   fonts.

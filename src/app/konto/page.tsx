@@ -6,11 +6,8 @@ import { AccountForm } from '@components/konto/AccountForm';
 import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { loginHref } from '@lib/account';
 import { createClient, getUser } from '@lib/supabase/server';
-import {
-  cancelRegistrationForm,
-  signOut,
-  updateProfile,
-} from './actions';
+import { createSupabaseRegistrations } from '@lib/registrations.server';
+import { cancelRegistrationForm, signOut, updateProfile } from './actions';
 
 export const metadata = pageMetadata({
   title: 'Mein Konto',
@@ -26,15 +23,15 @@ export default async function Page({
 }) {
   const user = await getUser();
   if (!user) redirect(loginHref('/konto'));
-  const { passwort } = await searchParams;
-
-  const supabase = await createClient();
-  const [{ data: profile }, { data: registrations }] = await Promise.all([
+  const [{ passwort }, supabase] = await Promise.all([
+    searchParams,
+    createClient(),
+  ]);
+  const [{ data: profile }, registrations] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-    supabase
-      .from('registrations')
-      .select('event_slug, event_title, created_at')
-      .order('created_at', { ascending: false }),
+    createSupabaseRegistrations(supabase)
+      .listForUser(user.id)
+      .catch(() => []),
   ]);
 
   return (
@@ -67,7 +64,10 @@ export default async function Page({
                   data-module="govuk-button"
                 >
                   Abmelden
-                  <span className="govuk-visually-hidden"> von {r.event_title}</span>
+                  <span className="govuk-visually-hidden">
+                    {' '}
+                    von {r.event_title}
+                  </span>
                 </button>
               </form>
             </li>
@@ -92,8 +92,17 @@ export default async function Page({
           dbvNumber: profile?.dbv_number ?? '',
         }}
         fields={[
-          { name: 'fullName', label: 'Vor- und Nachname', autoComplete: 'name' },
-          { name: 'phone', label: 'Telefon (optional)', type: 'tel', autoComplete: 'tel' },
+          {
+            name: 'fullName',
+            label: 'Vor- und Nachname',
+            autoComplete: 'name',
+          },
+          {
+            name: 'phone',
+            label: 'Telefon (optional)',
+            type: 'tel',
+            autoComplete: 'tel',
+          },
           {
             name: 'dbvNumber',
             label: 'DBV-Nummer (optional)',

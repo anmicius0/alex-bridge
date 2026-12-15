@@ -143,3 +143,37 @@ test('file sorts newest-first through the shared date seam', async () => {
     ['new', 'old']
   );
 });
+
+// --- routing policy ---
+import { findEntry, getRoutableEntries, getRoutableQuizzes } from '../src/lib/collections.ts';
+
+const routingStore = {
+  blog: [B('post', '2026-01-01')],
+  holiday: [entry('holiday', 'trip', { title: 'trip', time: new Date('2027-05-01') })],
+  quiz: [
+    entry('quiz', 'past', { title: 'past', date: new Date('2026-01-01'), choices: [] }),
+    entry('quiz', 'future', { title: 'future', date: new Date('2099-01-01'), choices: [] }),
+  ],
+};
+const routingNow = new Date('2026-06-01T12:00:00Z');
+
+test('getRoutableEntries hides future quizzes only', async () => {
+  const entries = await getRoutableEntries({ fetch: memoryFetch(routingStore), now: routingNow });
+  assert.deepEqual(
+    entries.map((e) => `${e.collection}/${e.id}`).toSorted(),
+    ['blog/post', 'holiday/trip', 'quiz/past']
+  );
+});
+
+test('findEntry resolves routable entries and rejects hidden ones', async () => {
+  const options = { fetch: memoryFetch(routingStore), now: routingNow };
+  assert.equal((await findEntry('quiz', 'past', options))?.id, 'past');
+  assert.equal(await findEntry('quiz', 'future', options), undefined);
+  assert.equal(await findEntry('blog', 'trip', options), undefined);
+  assert.equal(await findEntry('nope', 'post', options), undefined);
+});
+
+test('getRoutableQuizzes excludes future quizzes from the next-quiz chain', async () => {
+  const quizzes = await getRoutableQuizzes({ fetch: memoryFetch(routingStore), now: routingNow });
+  assert.deepEqual(quizzes.map((q) => q.id), ['past']);
+});

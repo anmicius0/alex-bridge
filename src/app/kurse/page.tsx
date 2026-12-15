@@ -17,10 +17,13 @@ import {
   SelectedDayAgenda,
   type AgendaEntry,
 } from '@components/content/CourseCalendar';
-import { schedule } from '@features/calendar/schedule';
+import {
+  getBerlinToday,
+  getSchedule,
+  getSessionsFor,
+} from '@features/calendar/calendar';
 import {
   areTestCoursesEnabled,
-  getBerlinToday,
   getDevelopmentTestCourses,
 } from '@features/calendar/development-test-courses';
 
@@ -151,30 +154,30 @@ const supplementalPublishedSessions: AgendaEntry[] = [
 
 function createPublishedCourses(): Course[] {
   return courseDefinitions.map((definition) => {
-    const scheduledSessions = schedule
-      .filter((entry) => definition.href && entry.href === definition.href)
-      .map((entry) => {
-        const sharedStartTime = entry.time;
-        const courseStartTime = getStartTime(definition.time);
+    const scheduledSessions = (
+      definition.href ? getSessionsFor(definition.href) : []
+    ).map((entry) => {
+      const sharedStartTime = entry.time;
+      const courseStartTime = getStartTime(definition.time);
 
-        return {
-          date: entry.date,
-          time:
-            sharedStartTime && sharedStartTime === courseStartTime
-              ? definition.time
-              : sharedStartTime
-                ? formatTime(sharedStartTime)
-                : definition.time,
-          title: entry.title,
-          shortTopic:
-            entry.shortTopic ??
-            entry.title.replace(/^(Online-Webinar|Bridge-Seminar):\s*/, ''),
-          href: definition.href,
-          part: entry.part,
-          format: definition.format,
-          formatType: definition.formatType,
-        };
-      });
+      return {
+        date: entry.date,
+        time:
+          sharedStartTime && sharedStartTime === courseStartTime
+            ? definition.time
+            : sharedStartTime
+              ? formatTime(sharedStartTime)
+              : definition.time,
+        title: entry.title,
+        shortTopic:
+          entry.shortTopic ??
+          entry.title.replace(/^(Online-Webinar|Bridge-Seminar):\s*/, ''),
+        href: definition.href,
+        part: entry.part,
+        format: definition.format,
+        formatType: definition.formatType,
+      };
+    });
     const extraSessions = supplementalPublishedSessions.filter(
       (entry) => entry.href === definition.href
     );
@@ -189,7 +192,7 @@ function createPublishedCourses(): Course[] {
 const publishedCourses = createPublishedCourses();
 
 function getStandaloneScheduleEntries(courseRecords: Course[]): AgendaEntry[] {
-  return schedule
+  return getSchedule()
     .filter(
       (entry) =>
         !courseRecords.some(
@@ -377,6 +380,281 @@ function WeeklySeries({ course, today }: { course: Course; today: string }) {
   );
 }
 
+type CourseWithNext = { course: Course; nextSession: AgendaEntry };
+
+/** Courses with a session today or later, soonest first. */
+function getUpcomingCourses(
+  courses: Course[],
+  today: string
+): CourseWithNext[] {
+  return courses
+    .flatMap((course) => {
+      const nextSession = course.sessions.find(
+        (session) => session.date >= today
+      );
+      return nextSession ? [{ course, nextSession }] : [];
+    })
+    .sort((a, b) => a.nextSession.date.localeCompare(b.nextSession.date));
+}
+
+/** Courses whose sessions are all over, oldest first. */
+function getPastCourses(courses: Course[], today: string): Course[] {
+  return courses
+    .filter(
+      (course) =>
+        course.sessions.length > 0 &&
+        course.sessions.every((session) => session.date < today)
+    )
+    .sort((a, b) =>
+      (a.sessions[0]?.date ?? '').localeCompare(b.sessions[0]?.date ?? '')
+    );
+}
+
+type CalendarFormat = 'all' | 'online' | 'in-person';
+
+const firstString = (value: string | string[] | undefined) =>
+  typeof value === 'string' ? value : undefined;
+
+/** Reads the shareable month, format and day filters from the URL. */
+function readCalendarFilters(
+  params: Awaited<SearchParams>,
+  agenda: AgendaEntry[],
+  today: string
+) {
+  const currentMonth = today.slice(0, 7);
+  const monthOptions = Array.from(
+    new Set([currentMonth, ...agenda.map((entry) => entry.date.slice(0, 7))])
+  ).sort();
+  const requestedMonth = firstString(params.month) ?? currentMonth;
+  const selectedMonth = monthOptions.includes(requestedMonth)
+    ? requestedMonth
+    : currentMonth;
+  const requestedFormat = firstString(params.format);
+  const selectedFormat: CalendarFormat =
+    requestedFormat === 'online' || requestedFormat === 'in-person'
+      ? requestedFormat
+      : 'all';
+  const filteredEntries = agenda.filter(
+    (entry) =>
+      entry.date.startsWith(selectedMonth) &&
+      (selectedFormat === 'all' || entry.formatType === selectedFormat)
+  );
+  const requestedDay = firstString(params.day);
+  const selectedEntries = filteredEntries.filter(
+    (entry) => entry.date === requestedDay
+  );
+  return {
+    monthOptions,
+    selectedMonth,
+    selectedFormat,
+    monthLabel: formatDate(selectedMonth, 'month'),
+    isPastMonth: selectedMonth < currentMonth,
+    filteredEntries,
+    selectedEntries,
+    selectedDay: selectedEntries[0]?.date,
+  };
+}
+
+function emptyAgendaMessage(
+  monthLabel: string,
+  isPastMonth: boolean,
+  selectedFormat: CalendarFormat
+) {
+  const anyFormat = selectedFormat === 'all';
+  return `Für ${monthLabel} sind keine${isPastMonth ? ' vergangenen' : ''} Termine${
+    anyFormat ? '' : ' mit diesem Format'
+  } eingetragen. Wählen Sie einen anderen Monat${
+    anyFormat ? '' : ' oder das Format „Alle“'
+  }.`;
+}
+
+function WeeklySection({
+  weeklyCourses,
+  today,
+}: {
+  weeklyCourses: CourseWithNext[];
+  today: string;
+}) {
+  return (
+    <section id="dienstag" aria-labelledby="dienstag-heading">
+      <h2
+        id="dienstag-heading"
+        className="govuk-heading-l app-cards__heading--underline"
+      >
+        Dienstags-Reihe
+      </h2>
+      <p className="govuk-body-l govuk-!-margin-top-4">
+        Wie eine Serie: immer dienstags, immer zur gleichen Zeit, immer am
+        gleichen Ort. Nur das Thema wechselt.
+      </p>
+      {weeklyCourses.length > 0 ? (
+        weeklyCourses.map(({ course }) => (
+          <WeeklySeries course={course} today={today} key={course.id} />
+        ))
+      ) : (
+        <EmptyState>
+          Die nächste Themenreihe am Dienstag wird hier angekündigt.
+        </EmptyState>
+      )}
+    </section>
+  );
+}
+
+function OtherCoursesSection({
+  otherCourses,
+  pastCourses,
+}: {
+  otherCourses: CourseWithNext[];
+  pastCourses: Course[];
+}) {
+  return (
+    <section id="weitere-kurse" aria-labelledby="weitere-kurse-heading">
+      <h2
+        id="weitere-kurse-heading"
+        className="govuk-heading-l app-cards__heading--underline govuk-!-margin-top-8"
+      >
+        Weitere Kurse und Seminare
+      </h2>
+      {otherCourses.length > 0 ? (
+        <ul className="app-card-list">
+          {otherCourses.map(({ course, nextSession }) => (
+            <CourseListing
+              course={course}
+              nextSession={nextSession}
+              key={course.id}
+            />
+          ))}
+        </ul>
+      ) : (
+        <EmptyState>
+          Zurzeit sind keine weiteren Kurse geplant. Neue Termine werden hier
+          veröffentlicht.
+        </EmptyState>
+      )}
+      {pastCourses.length > 0 && (
+        <Details summary="Vergangene Kurse anzeigen">
+          <ul className="app-card-list">
+            {pastCourses.map((course) => (
+              <CourseListing course={course} key={course.id} />
+            ))}
+          </ul>
+        </Details>
+      )}
+    </section>
+  );
+}
+
+function CalendarSection({
+  agenda,
+  params,
+  today,
+}: {
+  agenda: AgendaEntry[];
+  params: Awaited<SearchParams>;
+  today: string;
+}) {
+  const {
+    monthOptions,
+    selectedMonth,
+    selectedFormat,
+    monthLabel,
+    isPastMonth,
+    filteredEntries,
+    selectedEntries,
+    selectedDay,
+  } = readCalendarFilters(params, agenda, today);
+
+  return (
+    <section id="terminplan" aria-labelledby="terminplan-heading">
+      <h2
+        id="terminplan-heading"
+        className="govuk-heading-l govuk-!-margin-top-8"
+      >
+        Terminplan
+      </h2>
+      <form action="/kurse#terminplan" method="get">
+        <div className="govuk-form-group">
+          <label className="govuk-label" htmlFor="month">
+            Monat
+          </label>
+          <select
+            className="govuk-select"
+            id="month"
+            name="month"
+            defaultValue={selectedMonth}
+          >
+            {monthOptions.map((month) => (
+              <option key={month} value={month}>
+                {formatDate(month, 'month')}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="govuk-form-group">
+          <fieldset className="govuk-fieldset">
+            <legend className="govuk-fieldset__legend">Format</legend>
+            <div
+              className="govuk-radios govuk-radios--small"
+              data-module="govuk-radios"
+            >
+              {[
+                ['all', 'Alle'],
+                ['online', 'Online'],
+                ['in-person', 'Präsenz'],
+              ].map(([value, label]) => (
+                <div className="govuk-radios__item" key={value}>
+                  <input
+                    className="govuk-radios__input"
+                    id={`format-${value}`}
+                    name="format"
+                    type="radio"
+                    value={value}
+                    defaultChecked={selectedFormat === value}
+                  />
+                  <label
+                    className="govuk-label govuk-radios__label"
+                    htmlFor={`format-${value}`}
+                  >
+                    {label}
+                  </label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+        <button
+          className="govuk-button"
+          type="submit"
+          data-module="govuk-button"
+        >
+          Termine anzeigen
+        </button>
+      </form>
+
+      <CourseCalendar
+        entries={filteredEntries}
+        month={selectedMonth}
+        monthLabel={`${monthLabel}${isPastMonth ? ' (vergangene Termine)' : ''}`}
+        selectedDay={selectedDay}
+        selectedFormat={selectedFormat}
+        today={today}
+      />
+      {selectedDay && (
+        <SelectedDayAgenda
+          day={selectedDay}
+          entries={selectedEntries}
+          today={today}
+        />
+      )}
+      {filteredEntries.length === 0 && (
+        <EmptyState>
+          {emptyAgendaMessage(monthLabel, isPastMonth, selectedFormat)}
+        </EmptyState>
+      )}
+    </section>
+  );
+}
+
 export default async function CoursesPage({
   searchParams,
 }: {
@@ -384,7 +662,6 @@ export default async function CoursesPage({
 }) {
   const params = await searchParams;
   const today = getBerlinToday();
-  const currentMonth = today.slice(0, 7);
   const testCourses = areTestCoursesEnabled()
     ? getDevelopmentTestCourses(today)
     : [];
@@ -395,55 +672,7 @@ export default async function CoursesPage({
       compareStartTime(a, b) ||
       a.title.localeCompare(b.title)
   );
-  const monthOptions = Array.from(
-    new Set([currentMonth, ...agenda.map((entry) => entry.date.slice(0, 7))])
-  ).sort();
-  const requestedMonth =
-    typeof params.month === 'string' ? params.month : currentMonth;
-  const selectedMonth = monthOptions.includes(requestedMonth)
-    ? requestedMonth
-    : currentMonth;
-  const requestedFormat =
-    typeof params.format === 'string' ? params.format : 'all';
-  const selectedFormat =
-    requestedFormat === 'online' || requestedFormat === 'in-person'
-      ? requestedFormat
-      : 'all';
-  const monthLabel = formatDate(selectedMonth, 'month');
-  const isPastMonth = selectedMonth < currentMonth;
-  const filteredEntries = agenda.filter(
-    (entry) =>
-      entry.date.startsWith(selectedMonth) &&
-      (selectedFormat === 'all' || entry.formatType === selectedFormat)
-  );
-  const requestedDay = typeof params.day === 'string' ? params.day : undefined;
-  const selectedEntries = filteredEntries.filter(
-    (entry) => entry.date === requestedDay
-  );
-  const selectedDay = selectedEntries[0]?.date;
-  const upcomingCourses = courses
-    .flatMap((course) => {
-      const nextSession = course.sessions.find(
-        (session) => session.date >= today
-      );
-      return nextSession ? [{ course, nextSession }] : [];
-    })
-    .sort((a, b) => a.nextSession.date.localeCompare(b.nextSession.date));
-  const weeklyCourses = upcomingCourses.filter(
-    ({ course }) => course.kind === 'weekly'
-  );
-  const otherCourses = upcomingCourses.filter(
-    ({ course }) => course.kind !== 'weekly'
-  );
-  const pastCourses = courses
-    .filter(
-      (course) =>
-        course.sessions.length > 0 &&
-        course.sessions.every((session) => session.date < today)
-    )
-    .sort((a, b) =>
-      (a.sessions[0]?.date ?? '').localeCompare(b.sessions[0]?.date ?? '')
-    );
+  const upcomingCourses = getUpcomingCourses(courses, today);
 
   return (
     <PageShell
@@ -459,160 +688,19 @@ export default async function CoursesPage({
           { label: 'Terminplan', href: '#terminplan' },
         ]}
       />
-
-      <section id="dienstag" aria-labelledby="dienstag-heading">
-        <h2
-          id="dienstag-heading"
-          className="govuk-heading-l app-cards__heading--underline"
-        >
-          Dienstags-Reihe
-        </h2>
-        <p className="govuk-body-l govuk-!-margin-top-4">
-          Wie eine Serie: immer dienstags, immer zur gleichen Zeit, immer am
-          gleichen Ort. Nur das Thema wechselt.
-        </p>
-        {weeklyCourses.length > 0 ? (
-          weeklyCourses.map(({ course }) => (
-            <WeeklySeries course={course} today={today} key={course.id} />
-          ))
-        ) : (
-          <EmptyState>
-            Die nächste Themenreihe am Dienstag wird hier angekündigt.
-          </EmptyState>
+      <WeeklySection
+        weeklyCourses={upcomingCourses.filter(
+          ({ course }) => course.kind === 'weekly'
         )}
-      </section>
-
-      <section id="weitere-kurse" aria-labelledby="weitere-kurse-heading">
-        <h2
-          id="weitere-kurse-heading"
-          className="govuk-heading-l app-cards__heading--underline govuk-!-margin-top-8"
-        >
-          Weitere Kurse und Seminare
-        </h2>
-        {otherCourses.length > 0 ? (
-          <ul className="app-card-list">
-            {otherCourses.map(({ course, nextSession }) => (
-              <CourseListing
-                course={course}
-                nextSession={nextSession}
-                key={course.id}
-              />
-            ))}
-          </ul>
-        ) : (
-          <EmptyState>
-            Zurzeit sind keine weiteren Kurse geplant. Neue Termine werden hier
-            veröffentlicht.
-          </EmptyState>
+        today={today}
+      />
+      <OtherCoursesSection
+        otherCourses={upcomingCourses.filter(
+          ({ course }) => course.kind !== 'weekly'
         )}
-        {pastCourses.length > 0 && (
-          <Details summary="Vergangene Kurse anzeigen">
-            <ul className="app-card-list">
-              {pastCourses.map((course) => (
-                <CourseListing course={course} key={course.id} />
-              ))}
-            </ul>
-          </Details>
-        )}
-      </section>
-
-      <section id="terminplan" aria-labelledby="terminplan-heading">
-        <h2
-          id="terminplan-heading"
-          className="govuk-heading-l govuk-!-margin-top-8"
-        >
-          Terminplan
-        </h2>
-        <form action="/kurse#terminplan" method="get">
-          <div className="govuk-form-group">
-            <label className="govuk-label" htmlFor="month">
-              Monat
-            </label>
-            <select
-              className="govuk-select"
-              id="month"
-              name="month"
-              defaultValue={selectedMonth}
-            >
-              {monthOptions.map((month) => (
-                <option key={month} value={month}>
-                  {formatDate(month, 'month')}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="govuk-form-group">
-            <fieldset className="govuk-fieldset">
-              <legend className="govuk-fieldset__legend">Format</legend>
-              <div
-                className="govuk-radios govuk-radios--small"
-                data-module="govuk-radios"
-              >
-                {[
-                  ['all', 'Alle'],
-                  ['online', 'Online'],
-                  ['in-person', 'Präsenz'],
-                ].map(([value, label]) => (
-                  <div className="govuk-radios__item" key={value}>
-                    <input
-                      className="govuk-radios__input"
-                      id={`format-${value}`}
-                      name="format"
-                      type="radio"
-                      value={value}
-                      defaultChecked={selectedFormat === value}
-                    />
-                    <label
-                      className="govuk-label govuk-radios__label"
-                      htmlFor={`format-${value}`}
-                    >
-                      {label}
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-          <button
-            className="govuk-button"
-            type="submit"
-            data-module="govuk-button"
-          >
-            Termine anzeigen
-          </button>
-        </form>
-
-        {filteredEntries.length > 0 && !selectedDay && (
-          <p className="govuk-body-s">
-            Wählen Sie ein Datum für die Termindetails oder ein Thema für die
-            Kursseite.
-          </p>
-        )}
-        <CourseCalendar
-          entries={filteredEntries}
-          month={selectedMonth}
-          monthLabel={`${monthLabel}${isPastMonth ? ' (vergangene Termine)' : ''}`}
-          selectedDay={selectedDay}
-          selectedFormat={selectedFormat}
-          today={today}
-        />
-        {selectedDay && (
-          <SelectedDayAgenda
-            day={selectedDay}
-            entries={selectedEntries}
-            today={today}
-          />
-        )}
-        {filteredEntries.length === 0 && (
-          <EmptyState>
-            {`Für ${monthLabel} sind keine${isPastMonth ? ' vergangenen' : ''} Termine${
-              selectedFormat === 'all' ? '' : ' mit diesem Format'
-            } eingetragen. Wählen Sie einen anderen Monat${
-              selectedFormat === 'all' ? '' : ' oder das Format „Alle“'
-            }.`}
-          </EmptyState>
-        )}
-      </section>
+        pastCourses={getPastCourses(courses, today)}
+      />
+      <CalendarSection agenda={agenda} params={params} today={today} />
     </PageShell>
   );
 }

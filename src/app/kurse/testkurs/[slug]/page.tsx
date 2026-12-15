@@ -4,9 +4,9 @@ import { CoursePage } from '@components/content/CoursePage';
 import { CourseSection } from '@components/content/CourseSections';
 import { DateDisplay } from '@components/content/DateDisplay';
 import { getStartTime } from '@lib/format';
+import { getBerlinToday } from '@features/calendar/calendar';
 import {
   areTestCoursesEnabled,
-  getBerlinToday,
   getDevelopmentTestCourses,
 } from '@features/calendar/development-test-courses';
 

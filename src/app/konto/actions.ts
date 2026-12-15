@@ -6,6 +6,21 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { createClient, getUser } from '@lib/supabase/server';
 import { loginHref, safeNext, type FormState } from '@lib/account';
+import {
+  cancelRegistration as cancelRegistrationFor,
+  registerForEvent as registerFor,
+  type EventResult,
+} from '@lib/registrations';
+import { createSupabaseRegistrations } from '@lib/registrations.server';
+import { getAllHolidays } from '@lib/collections';
+import {
+  getBerlinToday,
+  getSessionsFor,
+  isScheduledEventSlug,
+  isScheduledSessionSlug,
+  sessionSlug,
+} from '@features/calendar/calendar';
+import { formatDate } from '@lib/format';
 
 const text = (formData: FormData, key: string) =>
   String(formData.get(key) ?? '').trim();
@@ -197,42 +212,98 @@ export async function updateProfile(
   return { values, message: 'Ihre Daten wurden gespeichert.' };
 }
 
-export type EventResult = { ok: boolean; error?: string };
+async function isKnownEvent(slug: string) {
+  if (isScheduledEventSlug(slug)) return true;
+  if (isScheduledSessionSlug(slug, getBerlinToday())) return true;
+  const holiday = /^holiday\/(.+)$/.exec(slug)?.[1];
+  return Boolean(
+    holiday && (await getAllHolidays()).some((entry) => entry.id === holiday)
+  );
+}
 
 export async function registerForEvent(
   eventSlug: string,
   eventTitle: string
 ): Promise<EventResult> {
   const user = await getUser();
-  if (!user) return { ok: false, error: 'Bitte melden Sie sich an.' };
-  const supabase = await createClient();
-  const { error } = await supabase.from('registrations').insert({
-    user_id: user.id,
-    event_slug: eventSlug.slice(0, 200),
-    event_title: eventTitle.slice(0, 300),
-  });
-  // 23505: already registered, treat as success.
-  if (error && error.code !== '23505')
-    return { ok: false, error: 'Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.' };
-  revalidatePath('/konto');
-  return { ok: true };
+  if (!user) return { ok: false, error: 'Melden Sie sich an.' };
+  const store = createSupabaseRegistrations(await createClient());
+  const result = await registerFor(
+    store,
+    user.id,
+    eventSlug,
+    eventTitle,
+    isKnownEvent
+  );
+  if (result.ok) revalidatePath('/konto');
+  return result;
 }
 
 export async function cancelRegistration(
   eventSlug: string
 ): Promise<EventResult> {
   const user = await getUser();
-  if (!user) return { ok: false, error: 'Bitte melden Sie sich an.' };
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from('registrations')
-    .delete()
-    .eq('user_id', user.id)
-    .eq('event_slug', eventSlug);
-  if (error)
-    return { ok: false, error: 'Die Abmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut.' };
+  if (!user) return { ok: false, error: 'Melden Sie sich an.' };
+  const store = createSupabaseRegistrations(await createClient());
+  const result = await cancelRegistrationFor(store, user.id, eventSlug);
+  if (result.ok) revalidatePath('/konto');
+  return result;
+}
+
+/**
+ * Saves the chosen sessions of a course series: registers newly checked
+ * dates and cancels registered dates that are no longer checked. Past dates
+ * are never touched. `courseSlug` is e.g. `kurse/blitzseminare`.
+ */
+export async function saveSessionRegistrations(
+  courseSlug: string,
+  courseTitle: string,
+  dates: string[]
+): Promise<EventResult & { dates?: string[] }> {
+  const user = await getUser();
+  if (!user) return { ok: false, error: 'Melden Sie sich an.' };
+  const href = `/${courseSlug.replace(/^\//, '')}`;
+  const today = getBerlinToday();
+  const sessions = getSessionsFor(href);
+  const upcoming = sessions.filter((entry) => entry.date >= today);
+  if (
+    !Array.isArray(dates) ||
+    !dates.every((date) => upcoming.some((entry) => entry.date === date))
+  )
+    return { ok: false, error: 'Ein gewählter Termin ist nicht bekannt.' };
+
+  const store = createSupabaseRegistrations(await createClient());
+  const wanted = new Set(dates);
+  try {
+    // One read for all current registrations, then the independent
+    // per-date writes (distinct slugs) run together.
+    const current = new Set(
+      (await store.listForUser(user.id)).map((row) => row.event_slug)
+    );
+    await Promise.all(
+      upcoming.map((entry) => {
+        const slug = sessionSlug(href, entry.date);
+        const registered = current.has(slug);
+        if (wanted.has(entry.date) && !registered) {
+          const topic = entry.shortTopic ? ` – ${entry.shortTopic}` : '';
+          return store.register(
+            user.id,
+            slug,
+            `${courseTitle}: ${formatDate(entry.date, 'full')}${topic}`.slice(0, 300)
+          );
+        }
+        if (!wanted.has(entry.date) && registered) return store.cancel(user.id, slug);
+        return undefined;
+      })
+    );
+  } catch {
+    return {
+      ok: false,
+      error: 'Die Anmeldung konnte nicht gespeichert werden. Versuchen Sie es erneut.',
+    };
+  }
   revalidatePath('/konto');
-  return { ok: true };
+  return { ok: true, dates: upcoming.map((e) => e.date).filter((d) => wanted.has(d)) };
 }
 
 export async function cancelRegistrationForm(formData: FormData) {
