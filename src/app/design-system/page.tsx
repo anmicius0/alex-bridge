@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import Link from 'next/link';
 import { BackLink } from '@components/govuk/BackLink';
 import { Breadcrumbs } from '@components/govuk/Breadcrumbs';
@@ -17,7 +18,12 @@ import { Pagination } from '@components/govuk/Pagination';
 import { formatDate, formatDateList, formatTime } from '@lib/format';
 import { contact, siteName } from '@lib/site';
 
-export const metadata = { title: 'Design-System' };
+export const metadata = pageMetadata({
+  title: 'Design-System',
+  description: 'Design-System',
+  path: '/design-system',
+  noindex: true,
+});
 
 const statusTags: [string, TagColour][] = [
   ['Nächster Termin', 'blue'],

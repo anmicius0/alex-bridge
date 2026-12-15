@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import { CoursePage } from '@components/content/CoursePage';
 
 import { CourseSection } from '@components/content/CourseSections';
@@ -11,11 +12,12 @@ const facts = [
       '32\u00a0€ pro Teilnehmer (schriftliche Unterlagen inklusive; weitere Mappen 10\u00a0€)',
   },
 ];
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Keine Angst vor Sans-Atout',
   description:
     'Bridge-Seminar mit Alexander Smirnov in Lübeck: Alleinspieltechnik in Sans-Atout-Kontrakten. Sonntag, 1. November 2026, 12:00 bis 16:00 Uhr.',
-};
+  path: '/kurse/sans-atout-luebeck',
+});
 export default function Page() {
   return (
     <CoursePage

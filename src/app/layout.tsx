@@ -16,13 +16,18 @@ export const metadata: Metadata = {
   keywords:
     'Bridge Lehrer, Bridge Kurs, Bridge Unterricht, Bridge Coaching, Alexander Smirnov, Bridge Reisen, Lübeck, Travemünde, Timmendorfer Strand, Alleinspiel, Reizung, Gegenspiel',
   authors: [{ name: 'Alexander Smirnov' }],
+  alternates: { canonical: '/' },
+  applicationName: siteName,
+  formatDetection: { telephone: false },
   openGraph: {
     title: siteName,
     description,
+    url: '/',
+    siteName,
     type: 'website',
     locale: 'de_DE',
-    images: ['/alex/alex-professional.png'],
   },
+  twitter: { card: 'summary_large_image', title: siteName, description },
   icons: {
     icon: ['/favicon.ico', '/favicon-32x32.png', '/favicon-16x16.png'],
     apple: '/apple-touch-icon.png',

@@ -15,8 +15,23 @@ service, so it must not imply government affiliation.
   OGL mark, or GDS Transport font.
 - Use one 60px blue header bar at every viewport. Align the wordmark on the left
   (`govuk-font` size 27 bold: 21px mobile, 27px from tablet; always smaller
-  than the homepage hero H1, which is 40px mobile / 64px from tablet) and a full-height `Menü` toggle on the right. No rule between the
+  than the homepage hero H1, which is 32px mobile / 48px from tablet) and a full-height `Menü` toggle on the right. No rule between the
   bar and the blue hero.
+- Logotype: a solid spade mark (`app-nav-header__logo-mark`, inline SVG,
+  `currentColor`, 24px mobile / 30px from tablet, 10px gap) before the
+  wordmark, mirroring the GOV.UK mark-plus-wordmark rhythm without the Crown.
+  The mark is decorative (`aria-hidden`); the link name stays the site name.
+- Favicons and app icons use the same white spade on a square `#1d70b8`
+  field (spade inset further on the maskable and Apple touch icons).
+- Open Graph images (`src/lib/og.tsx`, 1200×630, New Transport AA) are
+  crop-safe: a `#1d70b8` field with every element centred inside the central
+  580px column, so square crops (WhatsApp, iMessage, small X cards) lose
+  nothing. Keep text minimal and large: a 96px white spade, then the bold
+  white title (84/68/56px by length); detail pages add the bold 34px
+  wordmark below at 85% opacity. The root card's title is the wordmark itself.
+  A 20px `#d2e2f1` bottom band closes the card. The root and every
+  `/[collection]/[slug]` page use
+  generated cards; no photos.
 - The `Menü` toggle opens an in-flow `#super-navigation-menu` drawer beneath
   the bar. Keep the drawer flush with the bar, with an `Angebote und Inhalte`
   section containing the six primary links and an `Aktuelle Kurse` section
@@ -36,7 +51,7 @@ service, so it must not imply government affiliation.
   relevant.
 - The `/kurse` index has three sections under a `ContentsList` (see Table of contents):
   `Dienstags-Reihe`, `Weitere Kurse und Seminare` and `Terminplan`, each with a
-  `govuk-heading-l` and a thin underline. The Dienstags-Reihe presents
+  `govuk-heading-l` and a thin underline. In any list (`app-card-list`) under an underlined heading, the heading rule is the only line above the first item: the first item has no top border, just a 20px gap. The Dienstags-Reihe presents
   fixed-slot weekly series like an episode guide: a 5px brand-blue left rule,
   a bold kicker with weekday and time, the linked title, one line of
   description, Wo/Kosten fact rows and a GOV.UK table of date and topic, with a
@@ -113,13 +128,15 @@ service, so it must not imply government affiliation.
   - Below desktop, a 1px border separates the two sections, with 30px above the
     second heading.
 - Tier 1 follows the GOV.UK homepage rhythm: one blue Generic Header bar and a
-  full-width blue hero: a single h1 tagline ("Bridge lernen mit Alexander: mit Herz, Können und Geduld."; no intro paragraph), a bold credential line (`app-home-hero__credential`, "Mit Alexander Smirnov – Deutscher Paarmeister 2025, Lübeck & online"), one inverse GOV.UK start button "Kurse finden" (/kurse). The hero has no portrait or other image. Follow the hero with a
+  full-width blue hero: a single h1 tagline ("Bring dein Bridge auf ein neues Niveau – Onlineunterricht mit Alexander"; no intro paragraph), then one inverse GOV.UK start button "Kurse finden" (/kurse). The hero has no portrait or other image. Follow the hero with a
   white quick-links section using six ActionLinks in a three-column grid (two rows, like "Popular on GOV.UK"; large ActionLinks use a 40px pale-blue #d2e2f1 disc with a black arrow, top-aligned to wrapping text, and items are spaced govuk-spacing(5) apart), then a quiet latest-blog strip.
-  Lay out Alexander's profile (lead, "Mein Angebot" summary list, short summary and the "Mehr über Alexander" link to `/ueber-mich`, which holds the full biography) and portrait, then the hobby card list and next
+  Lay out Alexander's profile (lead, "Mein Angebot" summary list, and the full biography as dated summary lists) and portrait, then the hobby card list and next
   trip, in two-thirds/one-third rows. Structure the profile as a level-two
   heading, one `govuk-body-l` lead, and short `govuk-heading-m` level-three
-  sections, with a bulleted list for online teaching and the summary list for
-  the offer. Mark major rows with a 5px brand-blue top
+  sections ("Mein Angebot", "Mein Weg zum Bridge", "Unterricht seit meiner Jugend",
+  "Online-Unterricht"): dated summary lists (key = age or year, value = one short
+  sentence) for the biography, a bulleted list for online teaching, and the summary list for
+  the offer. There is no separate about page and no menu item for it. Below tablet the portrait sits above the profile text (CSS `order`; DOM keeps text first). Mark major rows with a 5px brand-blue top
   rule at every width, inset to the column gutters like GOV.UK's homepage,
   with 40px margin above and below it (60px from desktop); margins, not
   padding. Keep the blog tag on one line on mobile.
@@ -386,6 +403,9 @@ Use `src/lib/format.ts` and `DateDisplay`. Do not format dates by hand.
 
 - Use at most one notification banner per page. Never use it for validation.
 - The quiz has no Panel: an answer is feedback, not a confirmation page.
+- Quiz question bodies and answer choices colour ♥ and ♦ in the GOV.UK red
+  (`govuk-functional-colour(error)`, class `app-suit--red`); ♠ and ♣ keep the
+  text colour. Colour never carries meaning alone: the suit symbol itself stays.
 
 #### Empty states
 

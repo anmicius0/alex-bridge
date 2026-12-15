@@ -1,18 +1,22 @@
+import { pageMetadata } from '@lib/seo';
 import { PageShell } from '@components/layout/PageShell';
 import { DateDisplay } from '@components/content/DateDisplay';
 import { EmptyState } from '@components/content/EmptyState';
 import Link from 'next/link';
 import { getSortedQuizzes } from '@lib/collections';
-export const metadata = {
+const description = 'Tägliche Rätsel für Reizung und Spiel';
+export const metadata = pageMetadata({
   title: 'Quiz',
-  description: 'Tägliche Rätsel für Reizung und Spiel',
-};
+  description:
+    'Bridge-Quiz mit Alexander Smirnov: tägliche Rätsel zu Reizung und Spielführung. Testen Sie Ihr Wissen und lernen Sie mit ausführlichen Erklärungen.',
+  path: '/quiz',
+});
 export default async function QuizPage() {
   const entries = await getSortedQuizzes();
   return (
     <PageShell
       width="full"
-      headerBand={{ title: 'Quiz', description: metadata.description }}
+      headerBand={{ title: 'Quiz', description }}
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}
     >
       {entries.length ? (

@@ -1,9 +1,12 @@
+import { pageMetadata } from '@lib/seo';
 import { PageShell } from '@components/layout/PageShell';
 import { RelatedContent } from '@components/govuk/RelatedContent';
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Allgemeine Geschäftsbedingungen',
-  description: 'Die Regeln für Unterricht und Kurse — bewusst kurz gehalten.',
-};
+  description:
+    'Allgemeine Geschäftsbedingungen für Bridge-Unterricht, Kurse und Reisen von Alexander Smirnov: Anmeldung, Zahlung und Rücktritt, bewusst kurz gehalten.',
+  path: '/agb',
+});
 export default function Page() {
   return (
     <PageShell

@@ -1,9 +1,15 @@
+import { pageMetadata } from '@lib/seo';
 import Link from 'next/link';
 import { PageShell } from '@components/layout/PageShell';
 import { AccountForm } from '@components/konto/AccountForm';
 import { signUp } from '../actions';
 
-export const metadata = { title: 'Konto erstellen' };
+export const metadata = pageMetadata({
+  title: 'Konto erstellen',
+  description: 'Konto erstellen',
+  path: '/konto/registrieren',
+  noindex: true,
+});
 
 export default function Page() {
   return (

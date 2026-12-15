@@ -1,7 +1,13 @@
+import { pageMetadata } from '@lib/seo';
 import { PageShell } from '@components/layout/PageShell';
 import { Panel } from '@components/govuk/Panel';
 
-export const metadata = { title: 'Konto gelöscht' };
+export const metadata = pageMetadata({
+  title: 'Konto gelöscht',
+  description: 'Konto gelöscht',
+  path: '/konto/geloescht',
+  noindex: true,
+});
 
 export default function Page() {
   return (

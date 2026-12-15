@@ -7,6 +7,20 @@ import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { Tag } from '@components/govuk/Tag';
 import { Pagination } from '@components/govuk/Pagination';
 
+function Suits({ text }: { text: string }) {
+  return text
+    .split(/([♥♦])/)
+    .map((part, i) =>
+      /[♥♦]/.test(part) ? (
+        <span key={i} className="app-suit app-suit--red">
+          {part}
+        </span>
+      ) : (
+        part
+      )
+    );
+}
+
 const letterFor = (index: number) => String.fromCharCode(65 + index);
 const errorText = 'Wählen Sie eine Antwort aus';
 
@@ -16,10 +30,12 @@ export function QuizQuestion({
   choices,
   explanation,
   nextQuestionUrl,
+  nextQuestionLabel,
 }: {
   choices: Choice[];
   explanation: string;
   nextQuestionUrl?: string;
+  nextQuestionLabel?: string;
 }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -134,7 +150,7 @@ export function QuizQuestion({
                         className="govuk-label govuk-radios__label"
                         htmlFor={inputId}
                       >
-                        <strong>{letter}:</strong> {choice.choiceText}
+                        <strong>{letter}:</strong> <Suits text={choice.choiceText} />
                       </label>
                     </div>
                   );
@@ -158,7 +174,8 @@ export function QuizQuestion({
           <ul className="govuk-list govuk-list--spaced">
             {choices.map((choice, index) => (
               <li key={letterFor(index)}>
-                <strong>{letterFor(index)}:</strong> {choice.choiceText}
+                <strong>{letterFor(index)}:</strong>{' '}
+                <Suits text={choice.choiceText} />
                 {index === selected && ' (Ihre Antwort)'}
                 {choice.isCorrect && (
                   <>
@@ -184,7 +201,7 @@ export function QuizQuestion({
 
       {nextQuestionUrl && (
         <Pagination
-          next={{ href: nextQuestionUrl, label: 'Nächste Quizfrage' }}
+          next={{ href: nextQuestionUrl, label: nextQuestionLabel }}
           ariaLabel="Quiznavigation"
         />
       )}

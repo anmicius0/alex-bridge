@@ -1,8 +1,14 @@
+import { pageMetadata } from '@lib/seo';
 import { PageShell } from '@components/layout/PageShell';
 import { AccountForm } from '@components/konto/AccountForm';
 import { requestPasswordReset } from '../actions';
 
-export const metadata = { title: 'Passwort vergessen' };
+export const metadata = pageMetadata({
+  title: 'Passwort vergessen',
+  description: 'Passwort vergessen',
+  path: '/konto/passwort-vergessen',
+  noindex: true,
+});
 
 export default function Page() {
   return (

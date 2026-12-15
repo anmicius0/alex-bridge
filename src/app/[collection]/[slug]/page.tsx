@@ -11,7 +11,8 @@ import {
   getSortedQuizzes,
   getSortedBlogPosts,
 } from '@lib/collections';
-import { getBodyImages, getEntryDate } from '@lib/content';
+import { getBodyExcerpt, getEntryDate, getEntryExcerpt } from '@lib/content';
+import { blogPostingJsonLd, jsonLdString, pageMetadata } from '@lib/seo';
 import { renderMarkdown } from '@lib/markdown';
 
 export const dynamicParams = false;
@@ -45,18 +46,28 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const { collection, slug } = await props.params;
   const entry = await findEntry(collection, slug);
   if (!entry) return {};
-  const image = getBodyImages(entry.body)[0];
-  return {
+
+  const description =
+    getEntryExcerpt(entry, 155) ??
+    getBodyExcerpt(entry.body, 155) ??
+    entry.data.title;
+  const isBlog = entry.collection === 'blog';
+  return pageMetadata({
     title: entry.data.title,
-    description: entry.data.title,
-    openGraph: image ? { images: [image] } : undefined,
-  };
+    description,
+    path: `/${collection}/${slug}`,
+    image: false,
+    type: isBlog ? 'article' : 'website',
+    publishedTime: isBlog ? getEntryDate(entry) : undefined,
+  });
 }
 export default async function ContentPage(props: Props) {
   const { collection, slug } = await props.params;
   const entry = await findEntry(collection, slug);
   if (!entry) notFound();
-  const content = await renderMarkdown(entry.body);
+  const content = await renderMarkdown(entry.body, {
+    colourSuits: entry.collection === 'quiz',
+  });
   const category = { blog: 'Blog', holiday: 'Reisen', quiz: 'Quiz' }[
     entry.collection
   ];
@@ -119,23 +130,38 @@ export default async function ContentPage(props: Props) {
       ]}
     >
       <article className="app-content-detail">
+        {entry.collection === 'blog' && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{
+              __html: jsonLdString(
+                blogPostingJsonLd({
+                  headline: entry.data.title,
+                  description: getEntryExcerpt(entry, 155) ?? entry.data.title,
+                  path: `/blog/${entry.id}`,
+                  datePublished: articleDate,
+                })
+              ),
+            }}
+          />
+        )}
         <div className="app-prose">{content}</div>
         {entry.collection === 'quiz' && (
           <QuizQuestion
             choices={entry.data.choices}
             explanation={entry.data.explanation}
             nextQuestionUrl={nextQuiz ? `/quiz/${nextQuiz.id}` : undefined}
+            nextQuestionLabel={`Frage ${quizIndex + 2} von ${quizzes.length}`}
           />
         )}
       </article>
-      {entry.collection === 'holiday' &&
-        entry.data.time >= startOfToday && (
-          <CourseRegistration
-            course={`die Reise „${entry.data.title}“`}
-            slug={`holiday/${entry.id}`}
-            title={entry.data.title}
-          />
-        )}
+      {entry.collection === 'holiday' && entry.data.time >= startOfToday && (
+        <CourseRegistration
+          course={`die Reise „${entry.data.title}“`}
+          slug={`holiday/${entry.id}`}
+          title={entry.data.title}
+        />
+      )}
     </PageShell>
   );
 }

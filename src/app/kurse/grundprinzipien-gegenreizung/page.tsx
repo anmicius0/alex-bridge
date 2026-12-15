@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import { CoursePage } from '@components/content/CoursePage';
 import { bankTransfer } from '@lib/site';
 import { CourseSchedule } from '@components/content/CourseSections';
@@ -21,11 +22,12 @@ const facts = [
     value: 'Am Montag, 5. Oktober, findet kein Unterricht statt.',
   },
 ];
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Grundprinzipien in der Gegenreizung',
   description:
     'Online-Webinare mit Alexander Smirnov: vier Termine zur Gegenreizung am 12., 19. und 26. Oktober und 2. November 2026, jeweils 11:15 bis 12:15 Uhr.',
-};
+  path: '/kurse/grundprinzipien-gegenreizung',
+});
 export default function Page() {
   return (
     <CoursePage

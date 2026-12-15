@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import { CoursePage } from '@components/content/CoursePage';
 
 import { CourseSchedule } from '@components/content/CourseSections';
@@ -16,11 +17,12 @@ const facts = [
   { term: 'Hinweis', value: 'Alle Veranstaltungen finden online statt.' },
 ];
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Special Topics mit Alexander',
   description:
     'Ausgewählte Themen für ambitionierte Bridge-Spieler: vier Online-Einheiten, samstags am 9., 16., 23. und 30. Januar 2027, jeweils 11:00 bis 13:00 Uhr.',
-};
+  path: '/kurse/special-topics',
+});
 
 export default function Page() {
   return (

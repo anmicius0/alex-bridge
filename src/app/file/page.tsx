@@ -1,10 +1,13 @@
+import { pageMetadata } from '@lib/seo';
 import { PageShell } from '@components/layout/PageShell';
 import { NewsIndex } from '@components/content/NewsIndex';
 import { getSortedFiles } from '@lib/collections';
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Unterlagen',
-  description: 'Laden Sie Ihre Bridge-Materialien herunter',
-};
+  description:
+    'Bridge-Unterlagen zum Download: Skripte, Übungsblätter und Materialien zu den Kursen und Seminaren von Alexander Smirnov in Lübeck und online.',
+  path: '/file',
+});
 export default async function FilesPage() {
   const entries = await getSortedFiles();
   return (

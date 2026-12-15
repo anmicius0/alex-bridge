@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import Link from 'next/link';
 import { PageShell } from '@components/layout/PageShell';
 import { ContentsList } from '@components/govuk/ContentsList';
@@ -24,7 +25,12 @@ import {
 } from '@features/calendar/development-test-courses';
 
 const description = 'Webinare, Seminare und Termine';
-export const metadata = { title: 'Kurse', description };
+export const metadata = pageMetadata({
+  title: 'Kurse',
+  description:
+    'Bridge-Kurse, Webinare und Seminare mit Alexander Smirnov in Lübeck und online: alle Termine im Kalender, mit Anmeldung per WhatsApp oder E-Mail.',
+  path: '/kurse',
+});
 
 type CourseFormat = 'online' | 'in-person';
 type CourseDefinition = {

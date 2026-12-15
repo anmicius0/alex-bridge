@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import { CoursePage } from '@components/content/CoursePage';
 import { BridgeBaseLink } from '@components/content/CourseFacts';
 import { bankTransfer } from '@lib/site';
@@ -28,11 +29,12 @@ const facts = [
     value: bankTransfer,
   },
 ];
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Die Blattbewertung',
   description:
     'Online-Webinare mit Alexander Smirnov: Hände realistisch, präzise und partnerschaftlich bewerten. 7., 14., 21. und 28. Oktober 2026, jeweils 17:00 bis 18:00 Uhr.',
-};
+  path: '/kurse/blattbewertung',
+});
 export default function Page() {
   return (
     <CoursePage

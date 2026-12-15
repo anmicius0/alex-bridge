@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { PageShell } from '@components/layout/PageShell';
@@ -7,7 +8,12 @@ import { loginHref } from '@lib/account';
 import { getUser } from '@lib/supabase/server';
 import { deleteAccount } from '../actions';
 
-export const metadata = { title: 'Konto löschen' };
+export const metadata = pageMetadata({
+  title: 'Konto löschen',
+  description: 'Konto löschen',
+  path: '/konto/loeschen',
+  noindex: true,
+});
 
 export default async function Page({
   searchParams,

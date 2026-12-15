@@ -7,6 +7,31 @@ import { ActionLink } from '@components/govuk/ActionLink';
 import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { Hero } from '@features/home/components/Hero';
 import { getHolidayGroups, getSortedBlogPosts } from '@lib/collections';
+import type { Metadata } from 'next';
+import { siteName } from '@lib/site';
+import { jsonLdString, personJsonLd, websiteJsonLd } from '@lib/seo';
+
+const homeDescription =
+  'Alexander Smirnov ist Ihr professioneller Bridge-Lehrer und Coach (Deutscher Meister). Buchen Sie Premium-Bridge-Kurse, Seminare und Reisen in Lübeck, Travemünde und online.';
+
+export const metadata: Metadata = {
+  title: { absolute: siteName },
+  description: homeDescription,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    title: siteName,
+    description: homeDescription,
+    url: '/',
+    siteName,
+    locale: 'de_DE',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: siteName,
+    description: homeDescription,
+  },
+};
 
 export default async function HomePage() {
   const [posts, { upcoming }] = await Promise.all([
@@ -21,6 +46,12 @@ export default async function HomePage() {
       tabIndex={-1}
       className="govuk-main-wrapper govuk-!-padding-top-0"
     >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdString([personJsonLd(), websiteJsonLd()]),
+        }}
+      />
       <Hero />
 
       <section
@@ -84,9 +115,9 @@ export default async function HomePage() {
       )}
 
       <div className="govuk-width-container">
-        <div className="govuk-grid-row app-border-top-blue">
+        <div className="govuk-grid-row app-border-top-blue app-profile">
           <section
-            className="govuk-grid-column-two-thirds"
+            className="govuk-grid-column-two-thirds app-profile__text"
             aria-labelledby="about-heading"
           >
             <h2 className="govuk-heading-l" id="about-heading">
@@ -120,17 +151,72 @@ export default async function HomePage() {
               ]}
             />
 
+            <h3 className="govuk-heading-m">Mein Weg zum Bridge</h3>
+            <SummaryList
+              rows={[
+                {
+                  key: 'Mit 5 Jahren',
+                  value: 'Mein Vater bringt mir das Spiel bei.',
+                },
+                { key: 'Mit 9 Jahren', value: 'Mein erstes Clubturnier.' },
+                {
+                  key: 'Mit 17 Jahren',
+                  value: 'Berufung in die Juniorennationalmannschaft.',
+                },
+                {
+                  key: 'Seit 1997',
+                  value: 'Mitglied im Lübecker Bridge-Club.',
+                },
+                {
+                  key: 'Erfolge',
+                  value:
+                    'Deutsche Paarmeisterschaft 2025 und mehrere deutsche Meistertitel.',
+                },
+              ]}
+            />
+
+            <h3 className="govuk-heading-m">Unterricht seit meiner Jugend</h3>
+            <SummaryList
+              rows={[
+                {
+                  key: 'Mit 16 Jahren',
+                  value:
+                    'Start mit einer kleinen privaten Gruppe, daraus wurden Tagesseminare, Kurse und Workshops.',
+                },
+                { key: 'Seit 2004', value: 'Unterricht auch für Anfänger.' },
+                {
+                  key: 'Seit 2020',
+                  value: 'Zusätzlich Online-Bridgeunterricht.',
+                },
+              ]}
+            />
+
+            <h3 className="govuk-heading-m">Online-Unterricht</h3>
             <p className="govuk-body">
-              Seit 1997 bin ich Mitglied im Lübecker Bridge-Club und
-              unterrichte, seit ich 16 bin. Zu meinen sportlichen Erfolgen
-              zählen die Deutsche Paarmeisterschaft 2025 und mehrere deutsche
-              Meistertitel.
+              Moderne Technik mit persönlicher Betreuung. Beim
+              Online-Unterricht:
             </p>
-            <p className="govuk-body">
-              <ActionLink href="/ueber-mich">Mehr über Alexander</ActionLink>
-            </p>
+            <ul className="govuk-list govuk-list--bullet">
+              <li>nehmen Sie von überall teil und sparen sich die Anfahrt</li>
+              <li>
+                analysieren wir Reizungen, Spielverläufe und einzelne Karten
+                gemeinsam am Bildschirm
+              </li>
+              <li>
+                spielen wir jederzeit Boards, stellen Spielsituationen nach und
+                probieren verschiedene Lösungswege aus
+              </li>
+              <li>
+                sehen alle Teilnehmer dieselben Karten, Reizverläufe und
+                Spielzüge
+              </li>
+              <li>
+                besprechen wir Ihre Fragen direkt und ausführlich an konkreten
+                Spielsituationen
+              </li>
+            </ul>
           </section>
-          <div className="govuk-grid-column-one-third">
+          <div className="govuk-grid-column-one-third app-profile__portrait">
             <Image
               src={portraitImage}
               alt="Porträt von Alexander Smirnov in dunklem Anzug"

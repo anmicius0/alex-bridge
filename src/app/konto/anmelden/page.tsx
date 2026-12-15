@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import Link from 'next/link';
 import { PageShell } from '@components/layout/PageShell';
 import { AccountForm } from '@components/konto/AccountForm';
@@ -5,7 +6,12 @@ import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { safeNext } from '@lib/account';
 import { signIn } from '../actions';
 
-export const metadata = { title: 'Anmelden' };
+export const metadata = pageMetadata({
+  title: 'Anmelden',
+  description: 'Anmelden',
+  path: '/konto/anmelden',
+  noindex: true,
+});
 
 export default async function Page({
   searchParams,

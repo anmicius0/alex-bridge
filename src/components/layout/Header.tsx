@@ -11,7 +11,6 @@ const links = [
   { name: 'Reisen', path: '/holiday' },
   { name: 'Unterlagen', path: '/file' },
   { name: 'Blog', path: '/blog' },
-  { name: 'Über Alexander', path: '/ueber-mich' },
   { name: 'Quiz', path: '/quiz' },
 ];
 
@@ -80,7 +79,19 @@ export function Header() {
         <div className="govuk-width-container app-nav-header__inner">
           <div className="app-nav-header__logo">
             <Link href="/" className="app-nav-header__logo-link">
-              Bridge mit Alexander
+              <svg
+                className="app-nav-header__logo-mark"
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 32 32"
+                focusable="false"
+                aria-hidden="true"
+              >
+                <path
+                  fill="currentColor"
+                  d="M16 2C12 8 3 13 3 19.5 3 23.6 6.2 26.5 9.8 26.5c2.2 0 4.1-1 5.2-2.5-.3 2.6-1.4 4.6-3.5 6h9c-2.1-1.4-3.2-3.4-3.5-6 1.1 1.5 3 2.5 5.2 2.5 3.6 0 6.8-2.9 6.8-7C29 13 20 8 16 2Z"
+                />
+              </svg>
+              <span className="app-nav-header__logo-text">Bridge mit Alexander</span>
             </Link>
           </div>
           <Link

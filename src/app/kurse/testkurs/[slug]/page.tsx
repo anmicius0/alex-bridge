@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import { notFound } from 'next/navigation';
 import { CoursePage } from '@components/content/CoursePage';
 import { CourseSection } from '@components/content/CourseSections';
@@ -9,10 +10,12 @@ import {
   getDevelopmentTestCourses,
 } from '@features/calendar/development-test-courses';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Testkurs',
   description: 'Demo-Kursseite zur Prüfung der Kursdarstellung.',
-};
+  path: '/kurse/testkurs',
+  noindex: true,
+});
 
 export default async function DevelopmentTestCoursePage({
   params,

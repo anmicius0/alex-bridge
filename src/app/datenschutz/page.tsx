@@ -1,10 +1,16 @@
+import { pageMetadata } from '@lib/seo';
 import { PageShell } from '@components/layout/PageShell';
 import { RelatedContent } from '@components/govuk/RelatedContent';
 import { contact } from '@lib/site';
 const title = 'Datenschutzerklärung';
 const description =
   'Wie wir mit Ihren Daten umgehen: kurz, ohne Tracking und ohne Kleingedrucktes.';
-export const metadata = { title, description };
+export const metadata = pageMetadata({
+  title,
+  description:
+    'Datenschutzerklärung von Bridge mit Alexander: Wie wir Ihre Daten bei Konto, Anmeldung und Kontakt verarbeiten – kurz, ohne Tracking und ohne Kleingedrucktes.',
+  path: '/datenschutz',
+});
 export default function Page() {
   return (
     <PageShell

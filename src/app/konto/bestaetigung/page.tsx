@@ -1,7 +1,13 @@
+import { pageMetadata } from '@lib/seo';
 import { PageShell } from '@components/layout/PageShell';
 import { Panel } from '@components/govuk/Panel';
 
-export const metadata = { title: 'E-Mail bestätigen' };
+export const metadata = pageMetadata({
+  title: 'E-Mail bestätigen',
+  description: 'E-Mail bestätigen',
+  path: '/konto/bestaetigung',
+  noindex: true,
+});
 
 export default function Page() {
   return (

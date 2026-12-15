@@ -46,6 +46,19 @@ body {
   flex: 1 1 auto;
 }
 
+/* Logotype: solid spade mark + bold wordmark, after the GOV.UK logotype rhythm */
+.app-nav-header__logo-mark {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-right: govuk-spacing(2);
+
+  @include govuk-media-query($from: tablet) {
+    width: 30px;
+    height: 30px;
+  }
+}
+
 .app-nav-header__logo-link {
   @include govuk-font($size: 27, $weight: bold);
   display: inline-flex;
@@ -305,13 +318,13 @@ body:not(.js-enabled) .app-nav-header__drawer[hidden] {
   }
 
   .govuk-heading-xl {
-    /* Larger than the wordmark: 40px phone, 64px from tablet */
-    font-size: 2.5rem;
+    /* Larger than the wordmark: 32px phone, 48px from tablet (long German tagline) */
+    font-size: 2rem;
     line-height: 1.1;
     margin-bottom: govuk-spacing(3);
 
     @include govuk-media-query($from: tablet) {
-      font-size: 4rem;
+      font-size: 3rem;
       margin-bottom: govuk-spacing(4);
     }
   }
@@ -327,11 +340,6 @@ body:not(.js-enabled) .app-nav-header__drawer[hidden] {
   .govuk-button {
     margin-bottom: 0;
   }
-}
-
-.app-home-hero__credential {
-  margin-bottom: govuk-spacing(5);
-  @include govuk-font($size: 19, $weight: bold);
 }
 
 /* Latest-post notification banner below the homepage hero: standard GOV.UK
@@ -350,6 +358,33 @@ body:not(.js-enabled) .app-nav-header__drawer[hidden] {
 
   @include govuk-media-query($from: desktop) {
     margin-top: govuk-spacing(9);
+  }
+}
+
+.app-profile {
+  display: flex;
+  flex-wrap: wrap;
+
+  &::before {
+    flex: 0 0 calc(100% - #{$govuk-gutter});
+  }
+
+  &__portrait {
+    order: 1;
+  }
+
+  &__text {
+    order: 2;
+  }
+
+  @include govuk-media-query($from: tablet) {
+    &__text {
+      order: 1;
+    }
+
+    &__portrait {
+      order: 2;
+    }
   }
 }
 
@@ -381,6 +416,10 @@ body:not(.js-enabled) .app-nav-header__drawer[hidden] {
 .app-card-list__content {
   min-width: 0;
   flex: 1;
+}
+
+.app-suit--red {
+  color: govuk-functional-colour(error);
 }
 
 .app-prose {
@@ -621,6 +660,12 @@ body:not(.js-enabled) .app-nav-header__drawer[hidden] {
   padding-bottom: govuk-spacing(2);
   margin-bottom: 0;
   border-bottom: 1px solid $govuk-border-colour;
+}
+
+/* The heading rule already separates the first item: no second line */
+.app-cards__heading--underline + .app-card-list > .app-card-list__item:first-child {
+  border-top: 0;
+  padding-top: govuk-spacing(4);
 }
 
 .app-home-cards__link {

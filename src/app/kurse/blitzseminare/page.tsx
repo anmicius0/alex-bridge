@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import { CoursePage } from '@components/content/CoursePage';
 import { BridgeBaseLink } from '@components/content/CourseFacts';
 import { bankTransfer } from '@lib/site';
@@ -31,11 +32,12 @@ const facts = [
   },
 ];
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Bridge-Blitzseminare 2027',
   description:
     'Wissen to go: dienstags von 9:30 bis 10:00 Uhr online über BBO. Themenreihe Ausspiele und Markierungen im Gegenspiel, 5. bis 26. Januar 2027.',
-};
+  path: '/kurse/blitzseminare',
+});
 
 export default function Page() {
   return (

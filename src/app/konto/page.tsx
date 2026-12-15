@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { PageShell } from '@components/layout/PageShell';
@@ -11,7 +12,12 @@ import {
   updateProfile,
 } from './actions';
 
-export const metadata = { title: 'Mein Konto' };
+export const metadata = pageMetadata({
+  title: 'Mein Konto',
+  description: 'Mein Konto',
+  path: '/konto',
+  noindex: true,
+});
 
 export default async function Page({
   searchParams,

@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import { CoursePage } from '@components/content/CoursePage';
 import { bankTransfer } from '@lib/site';
 import {
@@ -21,11 +22,12 @@ const facts = [
   },
 ];
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Tipps für die Wettbewerbsreizung',
   description:
     'Online-Webinare mit Alexander Smirnov: montags am 4., 11., 18. und 25. Januar 2027, jeweils 10:15 bis 11:05 Uhr.',
-};
+  path: '/kurse/wettbewerbsreizung',
+});
 
 export default function Page() {
   return (

@@ -1,3 +1,4 @@
+import { pageMetadata } from '@lib/seo';
 import { redirect } from 'next/navigation';
 import { PageShell } from '@components/layout/PageShell';
 import { AccountForm } from '@components/konto/AccountForm';
@@ -5,7 +6,12 @@ import { loginHref } from '@lib/account';
 import { getUser } from '@lib/supabase/server';
 import { updatePassword } from '../actions';
 
-export const metadata = { title: 'Neues Passwort festlegen' };
+export const metadata = pageMetadata({
+  title: 'Neues Passwort festlegen',
+  description: 'Neues Passwort festlegen',
+  path: '/konto/passwort-neu',
+  noindex: true,
+});
 
 export default async function Page() {
   if (!(await getUser())) redirect(loginHref('/konto/passwort-neu'));

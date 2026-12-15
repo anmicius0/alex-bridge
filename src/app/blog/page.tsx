@@ -1,10 +1,13 @@
+import { pageMetadata } from '@lib/seo';
 import { PageShell } from '@components/layout/PageShell';
 import { NewsIndex } from '@components/content/NewsIndex';
 import { getSortedBlogPosts } from '@lib/collections';
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Blog',
-  description: 'Bridge-Tipps und Neuigkeiten',
-};
+  description:
+    'Bridge-Tipps und Neuigkeiten von Alexander Smirnov: Beiträge zu Reizung, Alleinspiel und Gegenspiel, Berichte von Turnieren und Hinweise zu Kursen.',
+  path: '/blog',
+});
 export default async function BlogPage() {
   const entries = await getSortedBlogPosts();
   return (
