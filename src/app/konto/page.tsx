@@ -3,8 +3,10 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { PageShell } from '@components/layout/PageShell';
 import { AccountForm } from '@components/konto/AccountForm';
+import { getPhoneCountries } from '@lib/phone';
 import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { loginHref } from '@lib/account';
+import { splitPhone } from '@lib/phone';
 import { createClient, getUser } from '@lib/supabase/server';
 import { createSupabaseRegistrations } from '@lib/registrations.server';
 import { cancelRegistrationForm, signOut, updateProfile } from './actions';
@@ -85,10 +87,11 @@ export default async function Page({
       <h2 className="govuk-heading-m">Meine Daten</h2>
       <AccountForm
         action={updateProfile}
+        phoneCountries={getPhoneCountries()}
         submitLabel="Daten speichern"
         defaults={{
           fullName: profile?.full_name ?? '',
-          phone: profile?.phone ?? '',
+          ...splitPhone(profile?.phone),
           dbvNumber: profile?.dbv_number ?? '',
         }}
         fields={[
@@ -99,9 +102,8 @@ export default async function Page({
           },
           {
             name: 'phone',
-            label: 'Telefon (optional)',
-            type: 'tel',
-            autoComplete: 'tel',
+            label: 'Telefonnummer',
+            type: 'phone',
           },
           {
             name: 'dbvNumber',

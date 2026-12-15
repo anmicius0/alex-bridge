@@ -1,5 +1,6 @@
 $site-font-family: ('New Transport AA Web', Helvetica, Arial, sans-serif);
 
+@use 'sass:meta';
 @use '../../node_modules/govuk-frontend/dist/govuk' as * with (
   $govuk-assets-path: '/govuk-assets/',
   $govuk-font-family: $site-font-family,
@@ -54,6 +55,8 @@ $app-fact-label-width: 7rem; // label column in course fact rows
 $app-portrait-mobile: 160px; // homepage portrait below tablet
 
 // Typography (GOV.UK keeps its own type scale; these are the site's leading)
+$app-phone-country-share: 1.2fr; // country column vs number column (1fr)
+$app-placeholder-opacity: 0.55; // example text in empty inputs
 $app-line-height-body: 1.5;
 $app-line-height-lead: 1.45;
 $app-line-height-compact: 1.25; // nav lists, calendar topics
@@ -1115,4 +1118,56 @@ body:not(.js-enabled) .app-nav-header__drawer[hidden] {
     padding-top: govuk-spacing(3);
     padding-bottom: govuk-spacing(3);
   }
+}
+
+/* Phone field: country and national number share one row, exactly as wide
+   as the other inputs (govuk-input--width-20), at every screen size. */
+.app-phone {
+  @include govuk-font($size: 19);
+  display: grid;
+  grid-template-columns: minmax(0, $app-phone-country-share) minmax(0, 1fr);
+  gap: govuk-spacing(2);
+  max-width: 20.5em;
+}
+
+.app-phone .govuk-select,
+.app-phone .autocomplete__wrapper {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Country autocomplete (alphagov accessible-autocomplete), matched to GOV.UK inputs. */
+@include meta.load-css('accessible-autocomplete/dist/accessible-autocomplete.min.css');
+
+.autocomplete__input,
+.autocomplete__option,
+.autocomplete__hint {
+  @include govuk-font($size: 19);
+}
+
+.autocomplete__input {
+  border-color: govuk-functional-colour(input-border);
+  color: govuk-functional-colour(text);
+}
+
+.autocomplete__menu {
+  border-color: govuk-functional-colour(border);
+  color: govuk-functional-colour(text);
+}
+
+.autocomplete__input--focused {
+  border-color: govuk-functional-colour(text);
+  outline: $govuk-focus-width solid govuk-functional-colour(focus);
+  box-shadow: inset 0 0 0 $govuk-border-width-form-element;
+}
+
+.autocomplete__menu {
+  width: max-content;
+  min-width: calc(100% - 4px);
+  max-width: 90vw;
+}
+
+.govuk-input::placeholder {
+  color: govuk-functional-colour(text);
+  opacity: $app-placeholder-opacity;
 }

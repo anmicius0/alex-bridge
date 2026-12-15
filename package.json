@@ -30,9 +30,11 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "accessible-autocomplete": "^3.0.2",
     "date-fns": "^4.4.0",
     "govuk-frontend": "^6.6.0",
     "gray-matter": "^4.0.3",
+    "libphonenumber-js": "^1.13.18",
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

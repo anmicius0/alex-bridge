@@ -352,6 +352,13 @@ and the calendar dot.
 - Match the width to the answer with `govuk-input--width-*`. Set
   `autocomplete`, `type="email"` or `type="tel"` where they apply, and
   `inputmode="numeric"` rather than `type="number"`.
+- A phone number is a type-to-search country autocomplete (flag, English name
+  and dial code, default Germany; matches English or German name, dial code or
+  ISO code, and falls back to a native select without JavaScript) beside the
+  number without its national 0. Both sit on one row exactly as wide as a
+  `width-20` input, at every screen size. The placeholder shows an example
+  number in muted text as a format cue, in addition to the label and never
+  instead of it.
 - Use radios for one choice from a few, checkboxes for several choices. Group
   them in a fieldset with a legend. Use a select only for long familiar lists,
   such as months.

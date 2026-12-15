@@ -21,6 +21,7 @@ import {
   sessionSlug,
 } from '@features/calendar/calendar';
 import { formatDate } from '@lib/format';
+import { toE164 } from '@lib/phone';
 
 const text = (formData: FormData, key: string) =>
   String(formData.get(key) ?? '').trim();
@@ -34,16 +35,43 @@ const newPassword = z
   .min(8, 'Das Passwort muss mindestens 8 Zeichen lang sein')
   .max(72, 'Das Passwort darf höchstens 72 Zeichen lang sein');
 
-function fail(
-  error: z.ZodError,
-  values: Record<string, string>
-): FormState {
+// Country + national number, stored as E.164. A number typed with a leading
+// "+" is read as international. Validation runs in `parsePhone`.
+function parsePhone(formData: FormData): {
+  values: { phoneCountry: string; phone: string };
+  e164?: string;
+  error?: string;
+} {
+  const values = {
+    phoneCountry: text(formData, 'phoneCountry') || 'DE',
+    phone: text(formData, 'phone'),
+  };
+  if (!values.phone)
+    return { values, error: 'Geben Sie Ihre Telefonnummer ein' };
+  const e164 = toE164(values.phoneCountry, values.phone);
+  if (!e164)
+    return { values, error: 'Geben Sie eine gültige Telefonnummer ein' };
+  return { values, e164 };
+}
+
+function fail(error: z.ZodError, values: Record<string, string>): FormState {
   const errors: Record<string, string> = {};
   for (const issue of error.issues) {
     const key = String(issue.path[0] ?? 'form');
     errors[key] ??= issue.message;
   }
   return { errors, values };
+}
+
+/** Orders errors like the form fields so the summary reads top to bottom. */
+function sortErrors(errors: Record<string, string>, order: string[]) {
+  const rank = (key: string) => {
+    const i = order.indexOf(key);
+    return i === -1 ? -1 : i;
+  };
+  return Object.fromEntries(
+    Object.entries(errors).sort(([a], [b]) => rank(a) - rank(b))
+  );
 }
 
 async function origin() {
@@ -57,7 +85,12 @@ export async function signUp(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const values = { fullName: text(formData, 'fullName'), email: text(formData, 'email') };
+  const phoneInput = parsePhone(formData);
+  const values = {
+    fullName: text(formData, 'fullName'),
+    email: text(formData, 'email'),
+    ...phoneInput.values,
+  };
   const password = String(formData.get('password') ?? '');
   const parsed = z
     .object({
@@ -66,20 +99,30 @@ export async function signUp(
       password: newPassword,
     })
     .safeParse({ ...values, password });
-  if (!parsed.success) return fail(parsed.error, values);
+  if (!parsed.success || phoneInput.error) {
+    const result = parsed.success ? { errors: {} } : fail(parsed.error, values);
+    const errors: Record<string, string> = { ...result.errors };
+    if (phoneInput.error) errors.phone = phoneInput.error;
+    return {
+      errors: sortErrors(errors, ['fullName', 'email', 'phone', 'password']),
+      values,
+    };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
-      data: { full_name: parsed.data.fullName },
+      data: { full_name: parsed.data.fullName, phone: phoneInput.e164 },
       emailRedirectTo: `${await origin()}/auth/confirm?next=/konto`,
     },
   });
   if (error) {
     return {
-      errors: { form: 'Die Registrierung ist fehlgeschlagen. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut.' },
+      errors: {
+        form: 'Die Registrierung ist fehlgeschlagen. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut.',
+      },
       values,
     };
   }
@@ -90,10 +133,16 @@ export async function signIn(
   _prev: FormState,
   formData: FormData
 ): Promise<FormState> {
-  const values = { email: text(formData, 'email'), next: text(formData, 'next') };
+  const values = {
+    email: text(formData, 'email'),
+    next: text(formData, 'next'),
+  };
   const password = String(formData.get('password') ?? '');
   const parsed = z
-    .object({ email, password: z.string().min(1, 'Geben Sie Ihr Passwort ein') })
+    .object({
+      email,
+      password: z.string().min(1, 'Geben Sie Ihr Passwort ein'),
+    })
     .safeParse({ email: values.email, password });
   if (!parsed.success) return fail(parsed.error, values);
 
@@ -139,9 +188,7 @@ export async function updatePassword(
 ): Promise<FormState> {
   const password = String(formData.get('password') ?? '');
   const confirm = String(formData.get('confirm') ?? '');
-  const parsed = z
-    .object({ password: newPassword })
-    .safeParse({ password });
+  const parsed = z.object({ password: newPassword }).safeParse({ password });
   if (!parsed.success) return fail(parsed.error, {});
   if (password !== confirm)
     return { errors: { confirm: 'Die Passwörter stimmen nicht überein' } };
@@ -160,7 +207,9 @@ export async function updatePassword(
     const message = error.code ? messages[error.code] : undefined;
     if (message) return { errors: { password: message } };
     return {
-      errors: { form: 'Das Passwort konnte nicht geändert werden. Bitte versuchen Sie es erneut.' },
+      errors: {
+        form: 'Das Passwort konnte nicht geändert werden. Bitte versuchen Sie es erneut.',
+      },
     };
   }
   redirect('/konto?passwort=geaendert');
@@ -178,33 +227,44 @@ export async function updateProfile(
 ): Promise<FormState> {
   const user = await getUser();
   if (!user) redirect(loginHref('/konto'));
+  const phoneInput = parsePhone(formData);
   const values = {
     fullName: text(formData, 'fullName'),
-    phone: text(formData, 'phone'),
+    ...phoneInput.values,
     dbvNumber: text(formData, 'dbvNumber'),
   };
   const parsed = z
     .object({
       fullName: z.string().min(1, 'Geben Sie Ihren Namen ein').max(120),
-      phone: z.string().max(40, 'Die Telefonnummer ist zu lang'),
       dbvNumber: z.string().max(40, 'Die DBV-Nummer ist zu lang'),
     })
     .safeParse(values);
-  if (!parsed.success) return fail(parsed.error, values);
+  if (!parsed.success || phoneInput.error) {
+    const errors: Record<string, string> = parsed.success
+      ? {}
+      : fail(parsed.error, values).errors!;
+    if (phoneInput.error) errors.phone = phoneInput.error;
+    return {
+      errors: sortErrors(errors, ['fullName', 'phone', 'dbvNumber']),
+      values,
+    };
+  }
 
   const supabase = await createClient();
   const { error } = await supabase
     .from('profiles')
     .update({
       full_name: parsed.data.fullName,
-      phone: parsed.data.phone || null,
+      phone: phoneInput.e164,
       dbv_number: parsed.data.dbvNumber || null,
       updated_at: new Date().toISOString(),
     })
     .eq('id', user.id);
   if (error) {
     return {
-      errors: { form: 'Ihre Daten konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.' },
+      errors: {
+        form: 'Ihre Daten konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.',
+      },
       values,
     };
   }
@@ -289,21 +349,29 @@ export async function saveSessionRegistrations(
           return store.register(
             user.id,
             slug,
-            `${courseTitle}: ${formatDate(entry.date, 'full')}${topic}`.slice(0, 300)
+            `${courseTitle}: ${formatDate(entry.date, 'full')}${topic}`.slice(
+              0,
+              300
+            )
           );
         }
-        if (!wanted.has(entry.date) && registered) return store.cancel(user.id, slug);
+        if (!wanted.has(entry.date) && registered)
+          return store.cancel(user.id, slug);
         return undefined;
       })
     );
   } catch {
     return {
       ok: false,
-      error: 'Die Anmeldung konnte nicht gespeichert werden. Versuchen Sie es erneut.',
+      error:
+        'Die Anmeldung konnte nicht gespeichert werden. Versuchen Sie es erneut.',
     };
   }
   revalidatePath('/konto');
-  return { ok: true, dates: upcoming.map((e) => e.date).filter((d) => wanted.has(d)) };
+  return {
+    ok: true,
+    dates: upcoming.map((e) => e.date).filter((d) => wanted.has(d)),
+  };
 }
 
 export async function cancelRegistrationForm(formData: FormData) {
