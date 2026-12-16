@@ -102,7 +102,7 @@ export function Header() {
             href={user ? '/konto' : '/konto/anmelden'}
             className="govuk-link app-nav-header__account"
           >
-            {user ? 'Mein Konto' : 'Anmelden'}
+            {user ? 'Mein Konto' : 'Einloggen'}
           </Link>
           <button
             ref={toggleRef}
@@ -147,7 +147,7 @@ export function Header() {
               aria-current={isActive('/konto') ? 'page' : undefined}
               onClick={() => setOpenPathname(null)}
             >
-              {user ? 'Mein Konto' : 'Anmelden'}
+              {user ? 'Mein Konto' : 'Einloggen'}
             </Link>
           </p>
           <div className="govuk-grid-row">

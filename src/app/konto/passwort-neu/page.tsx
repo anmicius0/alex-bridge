@@ -30,10 +30,9 @@ export default async function Page() {
         fields={[
           {
             name: 'password',
-            label: 'Neues Passwort',
+            label: 'Neues Passwort (mindestens 8 Zeichen)',
             type: 'password',
             autoComplete: 'new-password',
-            hint: 'Mindestens 8 Zeichen.',
           },
           {
             name: 'confirm',

@@ -1,3 +1,4 @@
+import { Suits } from '@components/content/Suits';
 import { pageMetadata } from '@lib/seo';
 import Link from 'next/link';
 import { BackLink } from '@components/govuk/BackLink';
@@ -352,7 +353,7 @@ function FeedbackSection() {
       </Panel>
       <InsetText>
         <p className="govuk-body">
-          Beispiel: Mit 12 Figurenpunkten eröffnen Sie 1♥.
+          Beispiel: Mit 12 Figurenpunkten eröffnen Sie <Suits text="1♥" />.
         </p>
       </InsetText>
       <WarningText>

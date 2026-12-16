@@ -17,7 +17,7 @@ export default function Page() {
       lead="Wir senden Ihnen einen Link zum Zurücksetzen Ihres Passworts."
       breadcrumbs={[
         { label: 'Startseite', href: '/' },
-        { label: 'Anmelden', href: '/konto/anmelden' },
+        { label: 'Einloggen', href: '/konto/anmelden' },
       ]}
     >
       <AccountForm

@@ -25,9 +25,7 @@ explanation: ♠7, 4. höchste Karte der längsten Farbe. Eine Zweiersequenz rei
 
 ### Ausspiel
 
-| Gegner |
-| ------ |
-| 1SA    |
-| 2♣     |
-| 2♦     |
-| 3SA    |
+| Gegner | Gegner |
+| ------ | ------ |
+| 1SA    | 2♣     |
+| 2♦     | 3SA    |

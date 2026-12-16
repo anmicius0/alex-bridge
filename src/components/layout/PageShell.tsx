@@ -14,7 +14,7 @@ type PageShellProps = {
   breadcrumbs?: BreadcrumbItem[];
   headerBand?: PageHeaderBand;
   /** Content-page template: H1 row, then content and sidebar side by side. */
-  title?: string;
+  title?: ReactNode;
   /** First paragraph under the title, plain body text. */
   lead?: string;
   /** Semantic extras between the title and the content, e.g. a date. */

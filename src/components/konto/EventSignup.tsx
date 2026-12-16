@@ -86,9 +86,12 @@ export function EventSignup({
     return (
       <>
         <p className="govuk-body">
-          Melden Sie sich mit Ihrem Konto an, um sich direkt hier anzumelden.
-          Noch kein Konto?{' '}
-          <Link className="govuk-link" href="/konto/registrieren">
+          Loggen Sie sich ein, um sich hier für diesen Kurs anzumelden. Noch
+          kein Konto?{' '}
+          <Link
+            className="govuk-link"
+            href={`/konto/registrieren?next=${encodeURIComponent(`${pathname}#anmeldung`)}`}
+          >
             Konto erstellen
           </Link>
         </p>

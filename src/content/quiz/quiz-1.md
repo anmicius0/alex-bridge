@@ -1,5 +1,5 @@
 ---
-title: 'Antwort auf 1♠: Vierer-Karo mit 11+ FL'
+title: 'Antworten auf 1♠ mit 11+FL'
 date: 2026-09-01
 choices:
   - choiceText: 1SA

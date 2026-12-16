@@ -6,23 +6,9 @@ import { ErrorSummary } from '@components/govuk/ErrorSummary';
 import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { Tag } from '@components/govuk/Tag';
 import { Pagination } from '@components/govuk/Pagination';
-
-function Suits({ text }: { text: string }) {
-  return text
-    .split(/([♥♦])/)
-    .map((part, i) =>
-      /[♥♦]/.test(part) ? (
-        <span key={i} className="app-suit app-suit--red">
-          {part}
-        </span>
-      ) : (
-        part
-      )
-    );
-}
+import { Suits } from '@components/content/Suits';
 
 const letterFor = (index: number) => String.fromCharCode(65 + index);
-const errorText = 'Wählen Sie eine Antwort aus';
 
 type Choice = { choiceText: string; isCorrect: boolean };
 
@@ -68,6 +54,7 @@ export function QuizQuestion({
     submitted && selected !== null && Boolean(choices[selected]?.isCorrect);
   const correctIndex = choices.findIndex((choice) => choice.isCorrect);
   const correctAnswer = `${letterFor(correctIndex)}: ${choices[correctIndex]?.choiceText}`;
+  const errorText = `Wählen Sie eine der Antworten ${letterFor(0)} bis ${letterFor(choices.length - 1)} aus, um sie zu prüfen`;
   const errorSlot = validationError
     ? document.getElementById('error-summary-slot')
     : null;

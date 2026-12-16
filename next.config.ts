@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 import path from 'node:path';
 
 const nextConfig: NextConfig = {
+  // Dev only: ngrok tunnels get a new random subdomain per session.
+  allowedDevOrigins: ['*.ngrok-free.app'],
   sassOptions: {
     loadPaths: [path.join(process.cwd(), 'node_modules')],
     quietDeps: true,

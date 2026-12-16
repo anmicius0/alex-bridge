@@ -1,11 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { Suits } from '@components/content/Suits';
 import portraitImage from '@assets/alex/portrait.webp';
 import { SummaryList } from '@components/govuk/SummaryList';
 import { ActionLink } from '@components/govuk/ActionLink';
 import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { Hero } from '@features/home/components/Hero';
 import { getHolidayGroups, getSortedBlogPosts } from '@lib/collections';
+import { getEntryImage } from '@lib/content';
 import type { Metadata } from 'next';
 import { siteName } from '@lib/site';
 import { jsonLdString, personJsonLd, websiteJsonLd } from '@lib/seo';
@@ -32,12 +34,28 @@ export const metadata: Metadata = {
   },
 };
 
+/** Value of a bold `**📍 Ort:** …` style line in a trip's Markdown body. */
+function getLabelledLine(body: string, label: string) {
+  const match = body.match(
+    new RegExp(`^\\*\\*[^*\\n]*${label}:\\*\\*\\s*(.+)$`, 'm')
+  );
+  return match?.[1]?.trim();
+}
+
 export default async function HomePage() {
   const [posts, { upcoming }] = await Promise.all([
     getSortedBlogPosts(),
     getHolidayGroups(),
   ]);
   const latestPost = posts[0];
+  const nextTrip = upcoming[0];
+  const tripImage = nextTrip && getEntryImage(nextTrip);
+  const tripFacts = nextTrip
+    ? [
+        { key: 'Termin', value: getLabelledLine(nextTrip.body, 'Datum') },
+        { key: 'Ort', value: getLabelledLine(nextTrip.body, 'Ort') },
+      ].filter((row): row is { key: string; value: string } => !!row.value)
+    : [];
 
   return (
     <main
@@ -105,7 +123,7 @@ export default async function HomePage() {
                   className="govuk-notification-banner__link"
                   href={`/blog/${latestPost.id}`}
                 >
-                  {latestPost.data.title}
+                  <Suits text={latestPost.data.title} />
                 </Link>
               </p>
             </NotificationBanner>
@@ -224,79 +242,26 @@ export default async function HomePage() {
 
         <div className="govuk-grid-row app-border-top-blue">
           <section
-            className="govuk-grid-column-two-thirds app-cards"
-            aria-labelledby="hobby-heading"
-          >
-            <h2 className="govuk-heading-l" id="hobby-heading">
-              Ihr neues Hobby
-            </h2>
-            <ul className="app-card-list">
-              <li className="app-card-list__item">
-                <article>
-                  <h3 className="app-cards__heading">
-                    <Link
-                      href="/kurse"
-                      className="govuk-link app-home-cards__link"
-                    >
-                      Bridge Schritt für Schritt lernen
-                    </Link>
-                  </h3>
-                  <p className="govuk-body app-card-list__description">
-                    Entdecken Sie Kurse und Webinare und finden Sie den
-                    passenden Einstieg.
-                  </p>
-                </article>
-              </li>
-              <li className="app-card-list__item">
-                <article>
-                  <h3 className="app-cards__heading">
-                    <Link
-                      href="/quiz"
-                      className="govuk-link app-home-cards__link"
-                    >
-                      Spielzüge und Reizung üben
-                    </Link>
-                  </h3>
-                  <p className="govuk-body app-card-list__description">
-                    Wenden Sie Ihr Wissen mit einer neuen Quizfrage an.
-                  </p>
-                </article>
-              </li>
-              <li className="app-card-list__item">
-                <article>
-                  <h3 className="app-cards__heading">
-                    <Link
-                      href="/holiday"
-                      className="govuk-link app-home-cards__link"
-                    >
-                      Gemeinsam Bridge erleben
-                    </Link>
-                  </h3>
-                  <p className="govuk-body app-card-list__description">
-                    Lernen Sie Mitspielerinnen und Mitspieler auf begleiteten
-                    Bridge-Reisen kennen.
-                  </p>
-                </article>
-              </li>
-            </ul>
-          </section>
-
-          <section
-            className="govuk-grid-column-one-third"
+            className="govuk-grid-column-two-thirds"
             aria-labelledby="trips-heading"
           >
-            <h2 className="govuk-heading-m" id="trips-heading">
+            <h2 className="govuk-heading-l" id="trips-heading">
               Nächste Bridge-Reise
             </h2>
-            {upcoming[0] ? (
-              <p className="govuk-body">
-                <Link
-                  className="govuk-link govuk-!-font-weight-bold"
-                  href={`/holiday/${upcoming[0].id}`}
-                >
-                  {upcoming[0].data.title}
-                </Link>
-              </p>
+            {nextTrip ? (
+              <>
+                <h3 className="govuk-heading-m">
+                  <Link className="govuk-link" href={`/holiday/${nextTrip.id}`}>
+                    <Suits text={nextTrip.data.title} />
+                  </Link>
+                </h3>
+                {tripFacts.length > 0 && <SummaryList rows={tripFacts} />}
+                <p className="govuk-body">
+                  <ActionLink href="/holiday">
+                    Alle Bridge-Reisen ansehen
+                  </ActionLink>
+                </p>
+              </>
             ) : (
               <p className="govuk-body">
                 <ActionLink href="/holiday">
@@ -305,6 +270,18 @@ export default async function HomePage() {
               </p>
             )}
           </section>
+          {tripImage && (
+            <div className="govuk-grid-column-one-third">
+              <Image
+                src={tripImage}
+                alt=""
+                width={1600}
+                height={1067}
+                sizes="(min-width: 48.0625rem) 300px, 100vw"
+                className="app-image"
+              />
+            </div>
+          )}
         </div>
       </div>
     </main>

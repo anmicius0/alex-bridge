@@ -40,7 +40,7 @@ export default async function Page({
   return (
     <PageShell
       title="Mein Konto"
-      lead={`Angemeldet als ${user.email}`}
+      lead={`Eingeloggt als ${user.email}`}
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}
     >
       {passwort && (
@@ -108,8 +108,7 @@ export default async function Page({
           },
           {
             name: 'dbvNumber',
-            label: 'DBV-Nummer (optional)',
-            hint: 'Ihre Mitgliedsnummer beim Deutschen Bridge-Verband.',
+            label: 'Mitgliedsnummer beim Deutschen Bridge-Verband (optional)',
           },
         ]}
       />
@@ -146,7 +145,7 @@ export default async function Page({
           className="govuk-button govuk-button--secondary"
           data-module="govuk-button"
         >
-          Vom Konto abmelden
+          Ausloggen
         </button>
       </form>
     </PageShell>

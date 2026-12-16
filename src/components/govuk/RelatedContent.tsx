@@ -1,3 +1,4 @@
+import { Suits } from '@components/content/Suits';
 import Link from 'next/link';
 import { useId } from 'react';
 
@@ -32,7 +33,7 @@ export function RelatedContent({
           {links.map((item) => (
             <li className="govuk-!-margin-bottom-3" key={item.href}>
               <Link href={item.href} className="govuk-link">
-                {item.label}
+                <Suits text={item.label} />
               </Link>
             </li>
           ))}
@@ -54,7 +55,7 @@ export function RelatedContent({
                 {section.links.map((item) => (
                   <li className="govuk-!-margin-bottom-3" key={item.href}>
                     <Link href={item.href} className="govuk-link">
-                      {item.label}
+                      <Suits text={item.label} />
                     </Link>
                   </li>
                 ))}

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { PageShell } from '@components/layout/PageShell';
 import { DateDisplay } from '@components/content/DateDisplay';
 import { QuizQuestion } from '@features/quiz/components/QuizQuestion';
+import { Suits } from '@components/content/Suits';
 import { RelatedContent } from '@components/govuk/RelatedContent';
 import { CourseRegistration } from '@components/content/CourseSections';
 import {
@@ -50,9 +51,7 @@ export default async function ContentPage(props: Props) {
   const { collection, slug } = await props.params;
   const entry = await findEntry(collection, slug);
   if (!entry) notFound();
-  const content = await renderMarkdown(entry.body, {
-    colourSuits: entry.collection === 'quiz',
-  });
+  const content = await renderMarkdown(entry.body);
   const category = { blog: 'Blog', holiday: 'Reisen', quiz: 'Quiz' }[
     entry.collection
   ];
@@ -82,10 +81,10 @@ export default async function ContentPage(props: Props) {
   return (
     <PageShell
       width="two-thirds"
-      title={entry.data.title}
+      title={<Suits text={entry.data.title} />}
       meta={
         entry.collection === 'quiz' ? (
-          <p className="govuk-body-s">#{quizzes.length - 1 - quizIndex}</p>
+          <p className="govuk-body-s">#{quizzes.length - quizIndex}</p>
         ) : (
           articleDate && (
             <p className="govuk-body-s">

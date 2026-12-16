@@ -6,7 +6,7 @@
 - `src/styles/govuk.scss` imports the official GOV.UK Frontend Sass and extends
   it with a small set of site patterns: `.app-prose`, `.app-image`,
   `.app-related-items`, `.app-page-header`, `.app-breadcrumb-band`,
-  `.app-card-list`, `.app-cards`, `.app-home-cards__link`,
+  `.app-card-list`, `.app-cards`,
   `.app-border-top-blue`, and the collapsible `.app-nav-header`.
 - Use GOV.UK component classes and Sass tokens for all interface styling.
   Site-level `$app-*` tokens sit at the top of `govuk.scss` (see DESIGN.md,

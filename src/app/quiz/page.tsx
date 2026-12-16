@@ -3,6 +3,7 @@ import { PageShell } from '@components/layout/PageShell';
 import { EmptyState } from '@components/content/EmptyState';
 import Link from 'next/link';
 import { getRoutableQuizzes } from '@lib/collections';
+import { Suits } from '@components/content/Suits';
 const description = 'Tägliche Rätsel für Reizung und Spiel';
 export const metadata = pageMetadata({
   title: 'Quiz',
@@ -27,11 +28,11 @@ export default async function QuizPage() {
             {entries.map((e, index) => (
               <li className="app-card-list__item" key={e.id}>
                 <p className="govuk-body-s govuk-!-margin-bottom-1">
-                  #{entries.length - 1 - index}
+                  #{entries.length - index}
                 </p>
                 <h3 className="govuk-heading-s app-cards__heading">
                   <Link className="govuk-link" href={`/quiz/${e.id}`}>
-                    {e.data.title}
+                    <Suits text={e.data.title} />
                   </Link>
                 </h3>
               </li>

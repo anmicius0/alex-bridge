@@ -2,6 +2,7 @@ import { pageMetadata } from '@lib/seo';
 import Link from 'next/link';
 import { PageShell } from '@components/layout/PageShell';
 import { AccountForm } from '@components/konto/AccountForm';
+import { loginHref, safeNext } from '@lib/account';
 import { getPhoneCountries } from '@lib/phone';
 import { signUp } from '../actions';
 
@@ -12,7 +13,12 @@ export const metadata = pageMetadata({
   noindex: true,
 });
 
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const nextPath = safeNext((await searchParams).next, '/');
   return (
     <PageShell
       title="Konto erstellen"
@@ -24,6 +30,8 @@ export default function Page() {
         action={signUp}
         phoneCountries={getPhoneCountries()}
         submitLabel="Konto erstellen"
+        pendingLabel="Konto wird erstellt …"
+        hidden={{ next: nextPath }}
         fields={[
           {
             name: 'fullName',
@@ -43,17 +51,24 @@ export default function Page() {
           },
           {
             name: 'password',
-            label: 'Passwort',
+            label: 'Passwort (mindestens 8 Zeichen)',
             type: 'password',
             autoComplete: 'new-password',
-            hint: 'Mindestens 8 Zeichen.',
           },
         ]}
       >
         <p className="govuk-body">
           Sie haben schon ein Konto?{' '}
-          <Link className="govuk-link" href="/konto/anmelden">
-            Anmelden
+          <Link
+            className="govuk-link"
+            href={nextPath === '/' ? '/konto/anmelden' : loginHref(nextPath)}
+          >
+            Einloggen
+          </Link>
+        </p>
+        <p className="govuk-body">
+          <Link className="govuk-link" href="/konto/passwort-vergessen">
+            Passwort vergessen?
           </Link>
         </p>
       </AccountForm>

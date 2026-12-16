@@ -42,10 +42,12 @@ export default async function Page({
         />
       )}
       <p className="govuk-body">
-        Möchten Sie Ihr Konto wirklich löschen? Ihr Profil und alle
-        Anmeldungen werden unwiderruflich entfernt.
+        Möchten Sie Ihr Konto wirklich löschen? Ihr Profil und alle Anmeldungen
+        werden unwiderruflich entfernt.
       </p>
-      <WarningText>Diese Aktion kann nicht rückgängig gemacht werden.</WarningText>
+      <WarningText>
+        Diese Aktion kann nicht rückgängig gemacht werden.
+      </WarningText>
       <form action={deleteAccount} className="govuk-button-group">
         <button
           id="loeschen"

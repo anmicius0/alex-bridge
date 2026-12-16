@@ -7,8 +7,8 @@ import { safeNext } from '@lib/account';
 import { signIn } from '../actions';
 
 export const metadata = pageMetadata({
-  title: 'Anmelden',
-  description: 'Anmelden',
+  title: 'Einloggen',
+  description: 'Einloggen',
   path: '/konto/anmelden',
   noindex: true,
 });
@@ -20,25 +20,31 @@ export default async function Page({
 }) {
   const { next, fehler } = await searchParams;
   const nextPath = safeNext(next);
-  const registerHref = '/konto/registrieren';
+  const registerHref = next
+    ? `/konto/registrieren?next=${encodeURIComponent(nextPath)}`
+    : '/konto/registrieren';
 
   return (
     <PageShell
-      title="Anmelden"
+      title="Einloggen"
+      lead="Loggen Sie sich mit der E-Mail-Adresse und dem Passwort ein, die Sie beim Erstellen Ihres Kontos gewählt haben."
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}
     >
       {fehler && (
         <NotificationBanner title="Hinweis">
           <p className="govuk-notification-banner__heading">
-            Der Bestätigungslink ist ungültig oder abgelaufen. Bitte melden Sie
-            sich an oder fordern Sie einen neuen Link an.
+            Der Bestätigungslink hat nicht funktioniert. Wenn Sie ihn schon
+            einmal geöffnet haben, ist Ihr Konto bereits bestätigt – loggen Sie
+            sich einfach ein. Sonst loggen Sie sich ein, und wir senden Ihnen
+            einen neuen Link.
           </p>
         </NotificationBanner>
       )}
       <AccountForm
         id="login"
         action={signIn}
-        submitLabel="Anmelden"
+        submitLabel="Einloggen"
+        pendingLabel="Sie werden eingeloggt …"
         hidden={{ next: nextPath }}
         fields={[
           {

@@ -13,7 +13,7 @@ choices:
 explanation: 3♣ ist die Konvention "vierte Farbe Forcing" und fragt nach einem Stopper.
 ---
 
-## Ihr Partner eröffnet mit 1♦, Sie reizen 2♦ und er reizt 2♥. Was reizen Sie mit folgender Hand?
+## Ihr Partner eröffnet mit 1♠, Sie reizen 2♦ und er reizt 2♥. Was reizen Sie mit folgender Hand?
 
 ### Ihre Hand
 

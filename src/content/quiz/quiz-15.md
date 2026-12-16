@@ -1,5 +1,5 @@
 ---
-title: 'Figurenpunkte zählen in der SA-Reizung'
+title: 'Figurenpunkte bei der SA - Sequenzen'
 date: 2026-10-01
 choices:
   - choiceText: '12FL'

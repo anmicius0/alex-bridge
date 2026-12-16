@@ -1,7 +1,13 @@
 'use client';
 
-import { useActionState, useEffect, useState } from 'react';
-import type { ComponentType } from 'react';
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import type { ComponentProps, ComponentType } from 'react';
 import { ErrorSummary } from '@components/govuk/ErrorSummary';
 import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import type { FormState } from '@lib/account';
@@ -134,10 +140,89 @@ function PhoneInputs({
   );
 }
 
+const noopSubscribe = () => () => {};
+
+/**
+ * GOV.UK password input: the "Anzeigen" toggle reveals the password as plain
+ * text. The button only appears once JavaScript runs, and the password is
+ * hidden again on submit so browsers never store it as plain text.
+ */
+function PasswordInput(props: ComponentProps<'input'>) {
+  const [shown, setShown] = useState(false);
+  const ref = useRef<HTMLInputElement>(null);
+  const hydrated = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false
+  );
+  useEffect(() => {
+    const form = ref.current?.form;
+    const hide = () => setShown(false);
+    form?.addEventListener('submit', hide);
+    return () => form?.removeEventListener('submit', hide);
+  }, []);
+
+  return (
+    <div className="govuk-password-input__wrapper">
+      <input
+        {...props}
+        ref={ref}
+        className={`${props.className} govuk-password-input__input`}
+        type={shown ? 'text' : 'password'}
+        spellCheck={false}
+        autoCapitalize="none"
+      />
+      {hydrated && (
+        <button
+          type="button"
+          className="govuk-button govuk-button--secondary govuk-password-input__toggle app-password-toggle"
+          data-module="govuk-button"
+          aria-controls={props.id}
+          aria-label={shown ? 'Passwort verbergen' : 'Passwort anzeigen'}
+          onClick={() => setShown(!shown)}
+        >
+          <svg
+            className="app-password-toggle__icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            />
+            {shown && (
+              <path d="M3 3l18 18" stroke="currentColor" strokeWidth="2" />
+            )}
+          </svg>
+          {shown ? 'Verbergen' : 'Anzeigen'}
+        </button>
+      )}
+      <span className="govuk-visually-hidden" aria-live="polite">
+        {hydrated &&
+          (shown
+            ? 'Ihr Passwort wird angezeigt'
+            : 'Ihr Passwort ist verborgen')}
+      </span>
+    </div>
+  );
+}
+
 export function AccountForm({
   action,
   fields,
   submitLabel,
+  pendingLabel = 'Bitte warten …',
   id,
   username,
   hidden = {},
@@ -148,6 +233,8 @@ export function AccountForm({
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   fields: AccountField[];
   submitLabel: string;
+  /** Button text while the request runs. */
+  pendingLabel?: string;
   /** Form id/name, so password managers can recognise login and signup. */
   id?: string;
   /** Account e-mail for password managers on forms without a username field. */
@@ -196,7 +283,7 @@ export function AccountForm({
           return (
             <div
               key={field.name}
-              className={`govuk-form-group${error ? ' govuk-form-group--error' : ''}`}
+              className={`govuk-form-group${type === 'password' ? ' govuk-password-input' : ''}${error ? ' govuk-form-group--error' : ''}`}
             >
               <label
                 className="govuk-label govuk-label--s"
@@ -227,12 +314,11 @@ export function AccountForm({
                   }
                   number={state.values?.phone ?? defaults.phone ?? ''}
                 />
-              ) : (
-                <input
+              ) : type === 'password' ? (
+                <PasswordInput
                   className={`govuk-input govuk-input--width-${field.width ?? 20}${error ? ' govuk-input--error' : ''}`}
                   id={field.name}
                   name={field.name}
-                  type={type}
                   autoComplete={field.autoComplete}
                   {...(field.autoComplete === 'new-password' && {
                     minLength: PASSWORD_MIN,
@@ -240,13 +326,25 @@ export function AccountForm({
                     // Safari/iCloud Keychain generator rules (non-standard).
                     passwordrules: `minlength: ${PASSWORD_MIN}; maxlength: ${PASSWORD_MAX};`,
                   })}
+                  aria-describedby={
+                    [
+                      field.hint && `${field.name}-hint`,
+                      error && `${field.name}-error`,
+                    ]
+                      .filter(Boolean)
+                      .join(' ') || undefined
+                  }
+                />
+              ) : (
+                <input
+                  className={`govuk-input govuk-input--width-${field.width ?? 20}${error ? ' govuk-input--error' : ''}`}
+                  id={field.name}
+                  name={field.name}
+                  type={type}
+                  autoComplete={field.autoComplete}
                   spellCheck={type === 'text' ? false : undefined}
                   defaultValue={
-                    type === 'password'
-                      ? undefined
-                      : (state.values?.[field.name] ??
-                        defaults[field.name] ??
-                        '')
+                    state.values?.[field.name] ?? defaults[field.name] ?? ''
                   }
                   aria-describedby={
                     [
@@ -265,10 +363,12 @@ export function AccountForm({
           type="submit"
           className="govuk-button"
           data-module="govuk-button"
-          disabled={pending}
           aria-disabled={pending}
+          onClick={(event) => {
+            if (pending) event.preventDefault();
+          }}
         >
-          {submitLabel}
+          {pending ? pendingLabel : submitLabel}
         </button>
       </form>
       {children}

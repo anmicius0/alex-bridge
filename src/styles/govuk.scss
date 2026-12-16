@@ -46,7 +46,7 @@ $app-rule-brand: $govuk-border-width; // 5px homepage section and series rules
 // Sizes
 $app-header-height: 60px; // header bar and Menü toggle
 $app-touch-target: 44px; // minimum tap target (WCAG 2.5.5)
-$app-icon-small: 16px; // chevrons
+$app-icon-small: 16px; // chevrons, password eye
 $app-icon-medium: 27px; // ActionLink arrow
 $app-icon-large: 40px; // large ActionLink disc
 $app-logo-mark: 24px; // spade, mobile
@@ -708,10 +708,6 @@ body:not(.js-enabled) .app-nav-header__drawer[hidden] {
   padding-top: govuk-spacing(4);
 }
 
-.app-home-cards__link {
-  text-decoration: underline;
-}
-
 .app-card-list__description {
   @include govuk-font($size: 19);
   margin: 0;
@@ -1163,4 +1159,13 @@ body:not(.js-enabled) .app-nav-header__drawer[hidden] {
 .govuk-input::placeholder {
   color: govuk-functional-colour(text);
   opacity: $app-placeholder-opacity;
+}
+
+/* Password reveal toggle (GOV.UK password input) with an eye icon beside the
+   text label; the icon is decorative, the label carries the meaning. */
+.app-password-toggle__icon {
+  width: $app-icon-small;
+  height: $app-icon-small;
+  margin-right: govuk-spacing(1);
+  vertical-align: -0.25em;
 }

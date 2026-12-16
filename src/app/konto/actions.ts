@@ -1,6 +1,6 @@
 'use server';
 
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -22,6 +22,7 @@ import {
 } from '@features/calendar/calendar';
 import { formatDate } from '@lib/format';
 import { toE164 } from '@lib/phone';
+import { setFlash } from '@lib/flash.server';
 
 const text = (formData: FormData, key: string) =>
   String(formData.get(key) ?? '').trim();
@@ -83,6 +84,18 @@ async function origin() {
   return `${proto}://${host}`;
 }
 
+const noAddress =
+  'Wir kennen Ihre E-Mail-Adresse nicht mehr. Bitte erstellen Sie Ihr Konto noch einmal.';
+
+const SIGNUP_COOKIE = {
+  maxAge: 60 * 60,
+  path: '/konto',
+  httpOnly: true,
+} as const;
+
+const confirmRedirect = async (next: string) =>
+  `${await origin()}/auth/confirm?next=${encodeURIComponent(next)}`;
+
 export async function signUp(
   _prev: FormState,
   formData: FormData
@@ -94,6 +107,7 @@ export async function signUp(
     ...phoneInput.values,
   };
   const password = String(formData.get('password') ?? '');
+  const nextPath = safeNext(text(formData, 'next'), '/');
   const parsed = z
     .object({
       fullName: z.string().min(1, 'Geben Sie Ihren Namen ein').max(120),
@@ -113,12 +127,12 @@ export async function signUp(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName, phone: phoneInput.e164 },
-      emailRedirectTo: `${await origin()}/auth/confirm?next=/konto`,
+      emailRedirectTo: await confirmRedirect(nextPath),
     },
   });
   if (error) {
@@ -129,6 +143,23 @@ export async function signUp(
       values,
     };
   }
+  // Supabase hides existing accounts: no error, but no identities.
+  if (data.user?.identities?.length === 0) {
+    return {
+      errors: {
+        form: 'Mit dieser E-Mail-Adresse gibt es schon ein Konto. Loggen Sie sich ein oder setzen Sie Ihr Passwort zurück, falls Sie es vergessen haben.',
+      },
+      values,
+    };
+  }
+  // With e-mail confirmation off, Supabase returns a session: logged in now.
+  if (data.session) {
+    await setFlash('eingeloggt');
+    redirect(nextPath);
+  }
+  const jar = await cookies();
+  jar.set('signup_email', parsed.data.email, SIGNUP_COOKIE);
+  jar.set('signup_next', nextPath, SIGNUP_COOKIE);
   redirect('/konto/bestaetigung');
 }
 
@@ -152,16 +183,29 @@ export async function signIn(
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
+    if (error.code === 'email_not_confirmed') {
+      await supabase.auth.resend({
+        type: 'signup',
+        email: parsed.data.email,
+        options: {
+          emailRedirectTo: await confirmRedirect(safeNext(values.next, '/')),
+        },
+      });
+      return {
+        errors: {
+          form: 'Ihre E-Mail-Adresse ist noch nicht bestätigt. Wir haben Ihnen gerade eine neue E-Mail mit dem Bestätigungslink gesendet. Öffnen Sie den Link darin, dann sind Sie eingeloggt.',
+        },
+        values,
+      };
+    }
     return {
       errors: {
-        form:
-          error.code === 'email_not_confirmed'
-            ? 'Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse über den Link in der E-Mail.'
-            : 'E-Mail-Adresse oder Passwort ist nicht korrekt.',
+        form: 'E-Mail-Adresse oder Passwort ist nicht korrekt. Prüfen Sie Ihre Eingabe oder setzen Sie Ihr Passwort zurück.',
       },
       values,
     };
   }
+  await setFlash('eingeloggt');
   redirect(safeNext(values.next));
 }
 
@@ -221,7 +265,32 @@ export async function updatePassword(
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  await setFlash('ausgeloggt');
   redirect('/');
+}
+
+export async function resendConfirmation(_prev: FormState): Promise<FormState> {
+  const jar = await cookies();
+  const address = jar.get('signup_email')?.value;
+  if (!address) return { errors: { form: noAddress } };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: address,
+    options: {
+      emailRedirectTo: await confirmRedirect(
+        safeNext(jar.get('signup_next')?.value, '/')
+      ),
+    },
+  });
+  if (error) {
+    return {
+      errors: {
+        form: 'Die E-Mail konnte gerade nicht gesendet werden. Bitte warten Sie einen Moment und versuchen Sie es erneut.',
+      },
+    };
+  }
+  return { message: 'Wir haben die E-Mail erneut gesendet.' };
 }
 
 export async function updateProfile(
@@ -289,7 +358,7 @@ export async function registerForEvent(
   eventTitle: string
 ): Promise<EventResult> {
   const user = await getUser();
-  if (!user) return { ok: false, error: 'Melden Sie sich an.' };
+  if (!user) return { ok: false, error: 'Loggen Sie sich ein.' };
   const store = createSupabaseRegistrations(await createClient());
   const result = await registerFor(
     store,
@@ -306,7 +375,7 @@ export async function cancelRegistration(
   eventSlug: string
 ): Promise<EventResult> {
   const user = await getUser();
-  if (!user) return { ok: false, error: 'Melden Sie sich an.' };
+  if (!user) return { ok: false, error: 'Loggen Sie sich ein.' };
   const store = createSupabaseRegistrations(await createClient());
   const result = await cancelRegistrationFor(store, user.id, eventSlug);
   if (result.ok) revalidatePath('/konto');
@@ -324,7 +393,7 @@ export async function saveSessionRegistrations(
   dates: string[]
 ): Promise<EventResult & { dates?: string[] }> {
   const user = await getUser();
-  if (!user) return { ok: false, error: 'Melden Sie sich an.' };
+  if (!user) return { ok: false, error: 'Loggen Sie sich ein.' };
   const href = `/${courseSlug.replace(/^\//, '')}`;
   const today = getBerlinToday();
   const sessions = getSessionsFor(href);

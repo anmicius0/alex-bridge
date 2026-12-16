@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Header } from '@components/layout/Header';
 import { Footer } from '@components/layout/Footer';
+import { FlashBanner } from '@components/layout/FlashBanner';
 import { GovukInit } from '@components/layout/GovukInit';
 import { siteName } from '@lib/site';
 import './govuk-compiled.css';
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Zum Hauptinhalt springen
         </a>
         <Header />
+        <FlashBanner />
         {children}
         <Footer />
         <GovukInit />

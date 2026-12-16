@@ -45,17 +45,14 @@ function colourSuits(node: HastNode) {
 
 const rehypeColourSuits = () => colourSuits;
 
-export async function renderMarkdown(
-  markdown: string,
-  { colourSuits: withSuits = false } = {}
-) {
+export async function renderMarkdown(markdown: string) {
   const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeRaw)
-    .use(rehypeSanitize, schema);
-  if (withSuits) processor.use(rehypeColourSuits);
+    .use(rehypeSanitize, schema)
+    .use(rehypeColourSuits);
   const file = await processor
     .use(rehypeReact, { Fragment, jsx, jsxs })
     .process(markdown);

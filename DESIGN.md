@@ -131,10 +131,13 @@ service, so it must not imply government affiliation.
 - Tier 1 follows the GOV.UK homepage rhythm: one blue Generic Header bar and a
   full-width blue hero: a single h1 tagline ("Bring dein Bridge auf ein neues Niveau – Onlineunterricht mit Alexander"; no intro paragraph), then one inverse GOV.UK start button "Kurse finden" (/kurse). The hero has no portrait or other image. Follow the hero with a
   white quick-links section using six ActionLinks in a three-column grid (two rows, like "Popular on GOV.UK"; large ActionLinks use a 40px pale-blue #d2e2f1 disc with a black arrow, top-aligned to wrapping text, and items are spaced govuk-spacing(5) apart), then a quiet latest-blog strip.
-  Lay out Alexander's profile (lead, "Mein Angebot" summary list, and the full biography as dated summary lists) and portrait, then the hobby card list and next
-  trip, in two-thirds/one-third rows. The next trip is a `Nächste Bridge-Reise`
-  heading and the trip title as one bold link (the title carries the dates), no
-  summary card. Structure the profile as a level-two
+  Lay out Alexander's profile (lead, "Mein Angebot" summary list, and the full biography as dated summary lists) and portrait in a two-thirds/one-third row, then the next
+  trip in the same two-thirds/one-third row pattern. The next trip is a
+  `Nächste Bridge-Reise` `govuk-heading-l`, the trip title as a
+  `govuk-heading-m` link, a summary list with `Termin` and `Ort` (read from the
+  trip's bold `Datum:`/`Ort:` lines; missing rows are omitted), and an
+  ActionLink "Alle Bridge-Reisen ansehen"; the trip's first body image fills the
+  one-third column (decorative, empty alt). No summary card. Structure the profile as a level-two
   heading, one `govuk-body-l` lead, and short `govuk-heading-m` level-three
   sections ("Mein Angebot", "Mein Weg zum Bridge", "Unterricht seit meiner Jugend",
   "Online-Unterricht"): dated summary lists (key = age or year, value = one short
@@ -261,8 +264,8 @@ and the calendar dot.
 #### Which page template to use
 
 - Homepage: `/`. Use the blue hero, white quick-links section,
-  latest-content strip, profile and portrait, hobby card list, and upcoming-trip
-  summary. Do not reuse the section title band or add a redundant primary-nav
+  latest-content strip, profile and portrait, and upcoming-trip
+  feature row. Do not reuse the section title band or add a redundant primary-nav
   sidebar.
 - Section landing: `/kurse`, `/holiday`, `/blog`, `/file`, and `/quiz`. Use the
   full-width light-blue (`#d2e2f1`) breadcrumb and title bands with standard dark
@@ -361,6 +364,12 @@ and the calendar dot.
   `width-20` input, at every screen size. The placeholder shows an example
   number in muted text as a format cue, in addition to the label and never
   instead of it.
+- Every password field is a GOV.UK password input (`PasswordInput` in
+  `AccountForm`): a secondary toggle button beside the input (below it on
+  mobile) with a decorative eye icon (`app-password-toggle__icon`, `$app-icon-small`, struck
+  through when shown) and the text `Anzeigen` / `Verbergen`; the text, not the
+  icon, carries the meaning. It appears only with JavaScript, announces the
+  state politely, and the password is hidden again on submit.
 - Use radios for one choice from a few, checkboxes for several choices. Group
   them in a fieldset with a legend. Use a select only for long familiar lists,
   such as months.
@@ -376,8 +385,10 @@ and the calendar dot.
 - Repeat the same message at the field, with a visually hidden `Fehler:` and
   `govuk-form-group--error`. Connect it with `aria-describedby`.
 - Keep the messages until the next submit, and prefix the browser title.
-- Say how to fix it, without a full stop: `Wählen Sie eine Antwort aus`,
-  `Geben Sie Ihre E-Mail-Adresse ein`. Avoid `ungültig`, `Pflichtfeld`, `Bitte`.
+- Say how to fix it, calmly and specifically, without a full stop: `Wählen Sie
+  eine der Antworten A bis D aus, um sie zu prüfen` (quiz; letters follow the
+  choices), `Geben Sie Ihre E-Mail-Adresse ein`. Name what to do, never blame.
+  Avoid `Fehler` in visible text, `ungültig`, `Pflichtfeld`, `Bitte`.
 
 #### Choosing a message
 
@@ -393,10 +404,14 @@ and the calendar dot.
 
 - Use at most one notification banner per page. Never use it for validation.
 - The quiz has no Panel: an answer is feedback, not a confirmation page.
-- Quiz question bodies, answer choices, and the Erläuterung colour ♥ and ♦ in the GOV.UK red
+- Suit colours apply site-wide: every ♥ and ♦ in rendered text (titles,
+  cards, links, Markdown bodies, quiz choices and Erläuterung) is GOV.UK red
   (`govuk-functional-colour(error)`, class `app-suit--red`); ♠ and ♣ keep the
-  text colour. Colour never carries meaning alone: the suit symbol itself stays.
-- Quiz cards and quiz detail meta show the quiz number (`#0` = oldest
+  text colour. Use `<Suits>` (`src/components/content/Suits.tsx`) for strings
+  and `renderMarkdown` for bodies; never hard-code a coloured span. The only
+  exception is the spade logotype mark. Colour never carries meaning alone:
+  the suit symbol itself stays.
+- Quiz cards and quiz detail meta show the quiz number (`#1` = oldest
   published quiz, counting up chronologically) in `govuk-body-s`, never the
   date.
 
@@ -491,10 +506,29 @@ generic header and site copyright only in the footer.
   white text link (`app-nav-header__account`) left of `Menü`. Below tablet it
   is hidden (it overlapped the wordmark at 390px) and the same link appears at
   the top of the Menü drawer (`app-nav-header__drawer-account`, bold 19px,
-  1px border below, hidden from tablet). Label: `Anmelden` when logged out, `Mein Konto` when logged in.
+  1px border below, hidden from tablet). Label: `Einloggen` when logged out, `Mein Konto` when logged in.
 - Account pages (`/konto/*`) use plain GOV.UK form patterns only: labels,
-  hints, inline error messages and the error summary above the form; no new
-  visual patterns. Account pages are `noindex`.
+  inline error messages and the error summary above the form; no new visual
+  patterns. Account pages are `noindex`. No hint lines or small print under
+  labels: rules go into the label itself (`Passwort (mindestens 8 Zeichen)`,
+  `… (optional)`) or into normal `govuk-body` sentences.
+- The form button never gets `disabled`. While the request runs its label
+  changes (`Konto wird erstellt …`, `Sie werden eingeloggt …`, default
+  `Bitte warten …`) and repeat clicks are ignored (`aria-disabled`).
+- Logged-out course signup text links to `Konto erstellen` and carries the
+  return target (`?next=<path>#anmeldung`); login and signup forward `next`
+  to each other.
+- Flash message: after logging in or out, or confirming the e-mail address,
+  one success notification banner (`FlashBanner`, in the root layout above
+  the page content) shows a single sentence. It is skipped on pages that
+  already show their own banner (one banner per page).
+- `/konto/bestaetigung` ("check your e-mail"): green confirmation panel, the
+  address in bold, numbered steps in body text, a `Keine E-Mail bekommen?`
+  level-3 heading with the spam advice, a secondary `E-Mail erneut senden`
+  button and a link `Neues Konto erstellen`. No hint text.
+- Wording: the account uses `Einloggen` / `Ausloggen` / `Konto erstellen`;
+  `Anmelden`, `Anmeldung` and `Abmelden` mean booking or cancelling a course
+  or trip only, never logging in or out.
 - Admin pages (`/admin/*`, German label `Verwaltung`): white utility layout
   with breadcrumbs `Startseite › Verwaltung › …`, plain GOV.UK tables, summary
   lists, forms and buttons only. Tables may use the full width (`PageShell`

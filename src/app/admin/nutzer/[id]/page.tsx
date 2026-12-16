@@ -126,7 +126,7 @@ export default async function Page({
               },
               { key: 'Registriert am', value: formatDate(user.created_at) },
               {
-                key: 'Letzte Anmeldung',
+                key: 'Letzter Login',
                 value: user.last_sign_in_at
                   ? formatDate(user.last_sign_in_at)
                   : 'Noch nie',

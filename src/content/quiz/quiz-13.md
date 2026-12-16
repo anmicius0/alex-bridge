@@ -1,5 +1,5 @@
 ---
-title: 'Dritte Farbe Forcing nach 1SA-Wiedergebot'
+title: 'Reizung nach 1SA-Wiedergebot'
 date: 2026-09-27
 choices:
   - choiceText: 1♣ - 1♠ - 1SA - 2♣?

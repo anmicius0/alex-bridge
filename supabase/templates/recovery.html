@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="de"><body style="margin:0;background:#f4f8fb;font-family:Arial,Helvetica,sans-serif;color:#0b0c0c;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f8fb"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #cecece">
+<tr><td style="background:#1d70b8;padding:16px 24px;border-bottom:10px solid #d2e2f1"><span style="font-family:Arial,Helvetica,sans-serif;color:#0b0c0c;color:#ffffff;font-size:24px;font-weight:bold">&#9824;&nbsp;Bridge mit Alexander</span></td></tr>
+<tr><td style="padding:30px 24px">
+<h1 style="font-family:Arial,Helvetica,sans-serif;color:#0b0c0c;font-size:28px;line-height:1.2;margin:0 0 20px">Passwort zurücksetzen</h1>
+<p style="font-family:Arial,Helvetica,sans-serif;color:#0b0c0c;font-size:19px;line-height:1.4;margin:0 0 25px">Wir haben eine Anfrage erhalten, das Passwort für Ihr Konto zurückzusetzen.</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#00703c;box-shadow:0 2px 0 #002d18;border-bottom:2px solid #002d18"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;redirect_to={{ .RedirectTo }}" style="font-family:Arial,Helvetica,sans-serif;color:#0b0c0c;display:inline-block;padding:10px 16px;font-size:19px;color:#ffffff;text-decoration:none">Neues Passwort festlegen</a></td></tr></table>
+<p style="font-family:Arial,Helvetica,sans-serif;color:#0b0c0c;font-size:16px;line-height:1.4;margin:20px 0 0">Funktioniert die Schaltfläche nicht? Kopieren Sie diesen Link in Ihren Browser:<br><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;redirect_to={{ .RedirectTo }}" style="color:#1d70b8;word-break:break-all">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;redirect_to={{ .RedirectTo }}</a></p>
+<p style="font-family:Arial,Helvetica,sans-serif;color:#0b0c0c;font-size:16px;line-height:1.4;margin:25px 0 0;color:#484949">Wenn Sie das nicht angefordert haben, können Sie diese E-Mail ignorieren. Ihr Passwort bleibt unverändert.</p>
+</td></tr>
+<tr><td style="padding:20px 24px;border-top:1px solid #cecece;background:#f4f8fb"><p style="font-family:Arial,Helvetica,sans-serif;color:#0b0c0c;font-size:14px;line-height:1.4;margin:0;color:#484949">Bridge mit Alexander · <a href="{{ .SiteURL }}" style="color:#484949">bridge-mit-alexander.de</a><br>Sie erhalten diese E-Mail, weil sie auf bridge-mit-alexander.de für {{ .Email }} angefordert wurde. <a href="{{ .SiteURL }}/datenschutz" style="color:#484949">Datenschutz</a></p></td></tr>
+</table></td></tr></table></body></html>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Suits } from '@components/content/Suits';
 import {
   getEntryAttachments,
   getEntryDate,
@@ -72,14 +73,14 @@ export function NewsIndex({
                     <h3 className="govuk-heading-s app-cards__heading">
                       {href ? (
                         <Link href={href} className="govuk-link">
-                          {entry.data.title}
+                          <Suits text={entry.data.title} />
                         </Link>
                       ) : onlyAttachment ? (
                         <a href={onlyAttachment.href} className="govuk-link">
-                          {entry.data.title}
+                          <Suits text={entry.data.title} />
                         </a>
                       ) : (
-                        entry.data.title
+                        <Suits text={entry.data.title} />
                       )}
                     </h3>
                     {onlyAttachment && (
@@ -135,7 +136,7 @@ export function NewsIndex({
                             className="govuk-link"
                             href={`/${entry.collection}/${entry.id}`}
                           >
-                            {entry.data.title}
+                            <Suits text={entry.data.title} />
                           </Link>
                         </h3>
                         <Tag colour="grey">Abgeschlossen</Tag>

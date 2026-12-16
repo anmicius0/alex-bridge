@@ -1,5 +1,5 @@
 ---
-title: 'Transfer nach 2SA-Eröffnung'
+title: 'Antwort auf 2SA-Eröffnung'
 date: 2026-09-05
 choices:
   - choiceText: PASSE
