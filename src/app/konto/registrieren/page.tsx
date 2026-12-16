@@ -20,6 +20,7 @@ export default function Page() {
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}
     >
       <AccountForm
+        id="signup"
         action={signUp}
         phoneCountries={getPhoneCountries()}
         submitLabel="Konto erstellen"
@@ -33,7 +34,7 @@ export default function Page() {
             name: 'email',
             label: 'E-Mail-Adresse',
             type: 'email',
-            autoComplete: 'email',
+            autoComplete: 'username',
           },
           {
             name: 'phone',

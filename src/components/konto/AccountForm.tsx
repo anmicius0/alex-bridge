@@ -20,6 +20,10 @@ export type AccountField = {
   required?: boolean;
 };
 
+// Match the server-side rules in `src/app/konto/actions.ts`.
+const PASSWORD_MIN = 8;
+const PASSWORD_MAX = 72;
+
 const normalize = (text: string) =>
   text
     .normalize('NFD')
@@ -134,6 +138,8 @@ export function AccountForm({
   action,
   fields,
   submitLabel,
+  id,
+  username,
   hidden = {},
   defaults = {},
   phoneCountries = [],
@@ -142,6 +148,10 @@ export function AccountForm({
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   fields: AccountField[];
   submitLabel: string;
+  /** Form id/name, so password managers can recognise login and signup. */
+  id?: string;
+  /** Account e-mail for password managers on forms without a username field. */
+  username?: string;
   hidden?: Record<string, string>;
   defaults?: Record<string, string>;
   /** Built on the server so option text matches on hydration. */
@@ -163,7 +173,18 @@ export function AccountForm({
         </NotificationBanner>
       )}
       <ErrorSummary errors={summary} />
-      <form action={formAction} noValidate>
+      <form action={formAction} id={id} name={id} noValidate>
+        {username && (
+          // Tells password managers which saved login a new password belongs to.
+          <input
+            type="email"
+            name="username"
+            autoComplete="username"
+            value={username}
+            readOnly
+            hidden
+          />
+        )}
         {Object.entries(hidden).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
@@ -213,6 +234,12 @@ export function AccountForm({
                   name={field.name}
                   type={type}
                   autoComplete={field.autoComplete}
+                  {...(field.autoComplete === 'new-password' && {
+                    minLength: PASSWORD_MIN,
+                    maxLength: PASSWORD_MAX,
+                    // Safari/iCloud Keychain generator rules (non-standard).
+                    passwordrules: `minlength: ${PASSWORD_MIN}; maxlength: ${PASSWORD_MAX};`,
+                  })}
                   spellCheck={type === 'text' ? false : undefined}
                   defaultValue={
                     type === 'password'

@@ -21,10 +21,16 @@ export default function Page() {
       ]}
     >
       <AccountForm
+        id="password-reset"
         action={requestPasswordReset}
         submitLabel="Link senden"
         fields={[
-          { name: 'email', label: 'E-Mail-Adresse', type: 'email', autoComplete: 'email' },
+          {
+            name: 'email',
+            label: 'E-Mail-Adresse',
+            type: 'email',
+            autoComplete: 'username',
+          },
         ]}
       />
     </PageShell>

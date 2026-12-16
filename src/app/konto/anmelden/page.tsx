@@ -36,12 +36,23 @@ export default async function Page({
         </NotificationBanner>
       )}
       <AccountForm
+        id="login"
         action={signIn}
         submitLabel="Anmelden"
         hidden={{ next: nextPath }}
         fields={[
-          { name: 'email', label: 'E-Mail-Adresse', type: 'email', autoComplete: 'email' },
-          { name: 'password', label: 'Passwort', type: 'password', autoComplete: 'current-password' },
+          {
+            name: 'email',
+            label: 'E-Mail-Adresse',
+            type: 'email',
+            autoComplete: 'username',
+          },
+          {
+            name: 'password',
+            label: 'Passwort',
+            type: 'password',
+            autoComplete: 'current-password',
+          },
         ]}
       >
         <p className="govuk-body">

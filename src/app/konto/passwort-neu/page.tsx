@@ -14,7 +14,8 @@ export const metadata = pageMetadata({
 });
 
 export default async function Page() {
-  if (!(await getUser())) redirect(loginHref('/konto/passwort-neu'));
+  const user = await getUser();
+  if (!user) redirect(loginHref('/konto/passwort-neu'));
 
   return (
     <PageShell
@@ -22,6 +23,8 @@ export default async function Page() {
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}
     >
       <AccountForm
+        id="new-password"
+        username={user.email}
         action={updatePassword}
         submitLabel="Passwort speichern"
         fields={[
