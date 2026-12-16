@@ -15,3 +15,6 @@ export const whatsappRegistrationUrl = (course: string) =>
   `${contact.whatsappUrl}?text=${encodeURIComponent(
     `Hallo Alexander, ich möchte mich für ${course} anmelden.`
   )}`;
+
+export const siteDescription =
+  'Bridge lernen mit Alexander Smirnov, Deutscher Meister und erfahrener Bridge-Lehrer: Kurse, Seminare und Bridge-Reisen in Lübeck, Travemünde und online.';

@@ -6,5 +6,23 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   ...next,
-  { ignores: ['.next/**', 'out/**', 'dist/**', 'node_modules/**', '.vercel/**', '.astro/**'] }
+  {
+    ignores: [
+      '.next/**',
+      'out/**',
+      'dist/**',
+      'node_modules/**',
+      '.vercel/**',
+      '.astro/**',
+      '.claude/**',
+    ],
+  },
+  {
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_' },
+      ],
+    },
+  }
 );

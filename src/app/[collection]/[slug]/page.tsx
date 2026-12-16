@@ -56,10 +56,7 @@ export default async function ContentPage(props: Props) {
     entry.collection
   ];
   const articleDate = getEntryDate(entry);
-  const quizzes =
-    entry.collection === 'quiz'
-      ? await getRoutableQuizzes()
-      : [];
+  const quizzes = entry.collection === 'quiz' ? await getRoutableQuizzes() : [];
   const quizIndex =
     entry.collection === 'quiz'
       ? quizzes.findIndex((quiz) => quiz.id === entry.id)
@@ -136,6 +133,7 @@ export default async function ContentPage(props: Props) {
         <div className="app-prose">{content}</div>
         {entry.collection === 'quiz' && (
           <QuizQuestion
+            quizId={entry.id}
             choices={entry.data.choices}
             explanation={entry.data.explanation}
             nextQuestionUrl={nextQuiz ? `/quiz/${nextQuiz.id}` : undefined}
@@ -143,13 +141,14 @@ export default async function ContentPage(props: Props) {
           />
         )}
       </article>
-      {entry.collection === 'holiday' && getBerlinToday(entry.data.time) >= today && (
-        <CourseRegistration
-          course={`die Reise „${entry.data.title}“`}
-          slug={`holiday/${entry.id}`}
-          title={entry.data.title}
-        />
-      )}
+      {entry.collection === 'holiday' &&
+        getBerlinToday(entry.data.time) >= today && (
+          <CourseRegistration
+            course={`die Reise „${entry.data.title}“`}
+            slug={`holiday/${entry.id}`}
+            title={entry.data.title}
+          />
+        )}
     </PageShell>
   );
 }

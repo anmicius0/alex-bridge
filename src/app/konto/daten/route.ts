@@ -1,5 +1,6 @@
 import { getUser, createClient } from '@lib/supabase/server';
 import { createSupabaseRegistrations } from '@lib/registrations.server';
+import { createSupabaseQuizAnswers } from '@lib/quiz-progress.server';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,9 +9,12 @@ export async function GET() {
   if (!user) return new Response('Nicht angemeldet', { status: 401 });
 
   const supabase = await createClient();
-  const [profile, registrations] = await Promise.all([
+  const [profile, registrations, quizAnswers] = await Promise.all([
     supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
     createSupabaseRegistrations(supabase)
+      .exportForUser(user.id)
+      .catch(() => []),
+    createSupabaseQuizAnswers(supabase)
       .exportForUser(user.id)
       .catch(() => []),
   ]);
@@ -21,6 +25,7 @@ export async function GET() {
       email: user.email,
       profile: profile.data,
       registrations,
+      quizAnswers,
     },
     null,
     2

@@ -25,43 +25,43 @@ export async function renderOgImage({ title, brand = true }: Card) {
   // 630px, so every element is centred inside that safe column.
   const titleSize = title.length > 48 ? 56 : title.length > 24 ? 68 : 84;
   return new ImageResponse(
-    (
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: blue,
+        color: '#fff',
+        fontFamily: 'New Transport',
+        fontWeight: 700,
+        textAlign: 'center',
+        borderBottom: '20px solid #d2e2f1',
+      }}
+    >
+      <svg width="96" height="96" viewBox="0 0 32 32">
+        <path fill="#fff" d={spade} />
+      </svg>
       <div
         style={{
-          width: '100%',
-          height: '100%',
           display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
           justifyContent: 'center',
-          background: blue,
-          color: '#fff',
-          fontFamily: 'New Transport',
-          fontWeight: 700,
-          textAlign: 'center',
-          borderBottom: '20px solid #d2e2f1',
+          maxWidth: 580,
+          marginTop: 32,
+          fontSize: titleSize,
+          lineHeight: 1.05,
         }}
       >
-        <svg width="96" height="96" viewBox="0 0 32 32">
-          <path fill="#fff" d={spade} />
-        </svg>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'center',
-            maxWidth: 580,
-            marginTop: 32,
-            fontSize: titleSize,
-            lineHeight: 1.05,
-          }}
-        >
-          {title}
-        </div>
-        {brand && (
-          <div style={{ fontSize: 34, marginTop: 32, opacity: 0.85 }}>{siteName}</div>
-        )}
+        {title}
       </div>
-    ),
+      {brand && (
+        <div style={{ fontSize: 34, marginTop: 32, opacity: 0.85 }}>
+          {siteName}
+        </div>
+      )}
+    </div>,
     {
       ...ogSize,
       fonts: [

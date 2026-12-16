@@ -6,23 +6,29 @@ import { SummaryList } from '@components/govuk/SummaryList';
 import { ActionLink } from '@components/govuk/ActionLink';
 import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { Hero } from '@features/home/components/Hero';
-import { getHolidayGroups, getSortedBlogPosts } from '@lib/collections';
+import {
+  getHolidayGroups,
+  getRoutableQuizzes,
+  getSortedBlogPosts,
+} from '@lib/collections';
+import { pickWeeklyItem } from '@features/quiz/weekly';
 import { getEntryImage } from '@lib/content';
+import { DateDisplay } from '@components/content/DateDisplay';
+import { getBerlinToday, getSchedule } from '@features/calendar/calendar';
+import { getCourseByHref } from '@features/calendar/courses';
+import { formatTime } from '@lib/format';
 import type { Metadata } from 'next';
-import { siteName } from '@lib/site';
+import { siteDescription, siteName } from '@lib/site';
 import { jsonLdString, personJsonLd, websiteJsonLd } from '@lib/seo';
-
-const homeDescription =
-  'Alexander Smirnov ist Ihr professioneller Bridge-Lehrer und Coach (Deutscher Meister). Buchen Sie Premium-Bridge-Kurse, Seminare und Reisen in Lübeck, Travemünde und online.';
 
 export const metadata: Metadata = {
   title: { absolute: siteName },
-  description: homeDescription,
+  description: siteDescription,
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
     title: siteName,
-    description: homeDescription,
+    description: siteDescription,
     url: '/',
     siteName,
     locale: 'de_DE',
@@ -30,9 +36,12 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: siteName,
-    description: homeDescription,
+    description: siteDescription,
   },
 };
+
+/** The Berlin date drives the course list, so refresh at least hourly. */
+export const revalidate = 3600;
 
 /** Value of a bold `**📍 Ort:** …` style line in a trip's Markdown body. */
 function getLabelledLine(body: string, label: string) {
@@ -43,11 +52,28 @@ function getLabelledLine(body: string, label: string) {
 }
 
 export default async function HomePage() {
-  const [posts, { upcoming }] = await Promise.all([
+  const [posts, { upcoming }, quizzes] = await Promise.all([
     getSortedBlogPosts(),
     getHolidayGroups(),
+    getRoutableQuizzes(),
   ]);
+  // Quizzes are newest first; rotate through them oldest first.
+  const weeklyQuiz = pickWeeklyItem([...quizzes].reverse());
   const latestPost = posts[0];
+  const today = getBerlinToday();
+  const upcomingCourses = getSchedule()
+    .filter((entry) => entry.date >= today)
+    .slice(0, 3)
+    .map((entry) => {
+      const definition = entry.href ? getCourseByHref(entry.href) : undefined;
+      return {
+        date: entry.date,
+        time: entry.time,
+        href: entry.href,
+        title: definition?.title ?? entry.title,
+        format: definition?.format,
+      };
+    });
   const nextTrip = upcoming[0];
   const tripImage = nextTrip && getEntryImage(nextTrip);
   const tripFacts = nextTrip
@@ -103,11 +129,6 @@ export default async function HomePage() {
             <li className="govuk-grid-column-one-third app-home-quick-links__item">
               <ActionLink href="/file" large>
                 Unterlagen
-              </ActionLink>
-            </li>
-            <li className="govuk-grid-column-one-third app-home-quick-links__item">
-              <ActionLink href="/kurse/blitzseminare" large>
-                Bridge-Blitzseminare 2027
               </ActionLink>
             </li>
           </ul>
@@ -239,6 +260,77 @@ export default async function HomePage() {
             />
           </div>
         </div>
+
+        <div className="govuk-grid-row app-border-top-blue">
+          <section
+            className="govuk-grid-column-two-thirds"
+            aria-labelledby="courses-heading"
+          >
+            <h2 className="govuk-heading-l" id="courses-heading">
+              Nächste Kurstermine
+            </h2>
+            {upcomingCourses.length > 0 ? (
+              <dl className="govuk-summary-list">
+                {upcomingCourses.map((course, index) => (
+                  <div className="govuk-summary-list__row" key={index}>
+                    <dt className="govuk-summary-list__key">
+                      <DateDisplay date={course.date} style="full" />
+                      {course.time && (
+                        <>
+                          <br />
+                          {formatTime(course.time)}
+                        </>
+                      )}
+                    </dt>
+                    <dd className="govuk-summary-list__value">
+                      {course.href ? (
+                        <Link className="govuk-link" href={course.href}>
+                          {course.title}
+                        </Link>
+                      ) : (
+                        course.title
+                      )}
+                      {course.format && (
+                        <>
+                          <br />
+                          {course.format}
+                        </>
+                      )}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="govuk-body">
+                Zurzeit sind keine weiteren Kurstermine geplant.
+              </p>
+            )}
+            <p className="govuk-body">
+              <ActionLink href="/kurse">Alle Kurse und Termine</ActionLink>
+            </p>
+          </section>
+        </div>
+
+        {weeklyQuiz && (
+          <div className="govuk-grid-row app-border-top-blue">
+            <section
+              className="govuk-grid-column-two-thirds"
+              aria-labelledby="weekly-quiz-heading"
+            >
+              <h2 className="govuk-heading-l" id="weekly-quiz-heading">
+                Quiz der Woche
+              </h2>
+              <h3 className="govuk-heading-m">
+                <Link className="govuk-link" href={`/quiz/${weeklyQuiz.id}`}>
+                  <Suits text={weeklyQuiz.data.title} />
+                </Link>
+              </h3>
+              <p className="govuk-body">
+                <ActionLink href="/quiz">Alle Quizfragen</ActionLink>
+              </p>
+            </section>
+          </div>
+        )}
 
         <div className="govuk-grid-row app-border-top-blue">
           <section

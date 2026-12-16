@@ -4,11 +4,10 @@ import { Header } from '@components/layout/Header';
 import { Footer } from '@components/layout/Footer';
 import { FlashBanner } from '@components/layout/FlashBanner';
 import { GovukInit } from '@components/layout/GovukInit';
-import { siteName } from '@lib/site';
+import { siteDescription, siteName } from '@lib/site';
 import './govuk-compiled.css';
 
-const description =
-  'Alexander Smirnov ist Ihr professioneller Bridge-Lehrer und Coach (Deutscher Meister). Buchen Sie Premium-Bridge-Kurse, Seminare und Reisen in Lübeck, Travemünde und online.';
+const description = siteDescription;
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://bridge-mit-alexander.de'),

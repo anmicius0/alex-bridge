@@ -130,8 +130,10 @@ service, so it must not imply government affiliation.
     second heading.
 - Tier 1 follows the GOV.UK homepage rhythm: one blue Generic Header bar and a
   full-width blue hero: a single h1 tagline ("Bring dein Bridge auf ein neues Niveau – Onlineunterricht mit Alexander"; no intro paragraph), then one inverse GOV.UK start button "Kurse finden" (/kurse). The hero has no portrait or other image. Follow the hero with a
-  white quick-links section using six ActionLinks in a three-column grid (two rows, like "Popular on GOV.UK"; large ActionLinks use a 40px pale-blue #d2e2f1 disc with a black arrow, top-aligned to wrapping text, and items are spaced govuk-spacing(5) apart), then a quiet latest-blog strip.
-  Lay out Alexander's profile (lead, "Mein Angebot" summary list, and the full biography as dated summary lists) and portrait in a two-thirds/one-third row, then the next
+  white quick-links section using five ActionLinks in a three-column grid (two rows, like "Popular on GOV.UK"; large ActionLinks use a 40px pale-blue #d2e2f1 disc with a black arrow, top-aligned to wrapping text, and items are spaced govuk-spacing(5) apart), then a quiet latest-blog strip.
+  The `Nächste Kurstermine` row, placed between the profile row and the next-trip row (`app-border-top-blue`, two-thirds column, `govuk-heading-l`): the next three sessions from the schedule (date >= Berlin today) as a summary list, key = full date (`DateDisplay`, `full`) plus start time, value = course title linked to its page plus format on a second line; without upcoming sessions a short sentence replaces the list. It ends with an ActionLink "Alle Kurse und Termine" (/kurse). The page revalidates hourly so the Berlin date stays current.
+  The `Quiz der Woche` row follows it (`app-border-top-blue`, two-thirds column, `govuk-heading-l`): one quiz chosen by Berlin calendar week, rotating oldest-first through all published quizzes, shown as a `govuk-heading-m` link (with suit symbols) to the quiz, then an ActionLink "Alle Quizfragen" (/quiz). The row is hidden when there are no quizzes.
+  Lay out Alexander's profile (lead, "Mein Angebot" summary list, and the full biography as dated summary lists) and portrait in a two-thirds/one-third row, then the `Nächste Kurstermine` row, then the `Quiz der Woche` row, then the next
   trip in the same two-thirds/one-third row pattern. The next trip is a
   `Nächste Bridge-Reise` `govuk-heading-l`, the trip title as a
   `govuk-heading-m` link, a summary list with `Termin` and `Ort` (read from the
@@ -264,7 +266,7 @@ and the calendar dot.
 #### Which page template to use
 
 - Homepage: `/`. Use the blue hero, white quick-links section,
-  latest-content strip, profile and portrait, and upcoming-trip
+  latest-content strip, profile and portrait, next course dates, quiz of the week, and upcoming-trip
   feature row. Do not reuse the section title band or add a redundant primary-nav
   sidebar.
 - Section landing: `/kurse`, `/holiday`, `/blog`, `/file`, and `/quiz`. Use the
@@ -403,6 +405,7 @@ and the calendar dot.
 | A finished transaction, on its own page       | Panel                                     |
 
 - Use at most one notification banner per page. Never use it for validation.
+- Quiz list progress: signed-in users see a `govuk-body` line above the list ("Sie haben X von Y Quizfragen beantwortet, Z davon richtig.") and a green `Richtig` or red `Falsch` Tag under each answered quiz title (first answer counts); signed-out users see a one-sentence sign-in link instead.
 - The quiz has no Panel: an answer is feedback, not a confirmation page.
 - Suit colours apply site-wide: every ♥ and ♦ in rendered text (titles,
   cards, links, Markdown bodies, quiz choices and Erläuterung) is GOV.UK red

@@ -40,7 +40,10 @@ export default function Page() {
         <ul>
           <li>keine Analyse- oder Marketing-Tools,</li>
           <li>keine Cookies zu Tracking- oder Werbezwecken,</li>
-          <li>kein Newsletter, Benutzerkonten nur auf freiwilliger Basis (siehe Abschnitt 5a),</li>
+          <li>
+            kein Newsletter, Benutzerkonten nur auf freiwilliger Basis (siehe
+            Abschnitt 5a),
+          </li>
           <li>
             keine Zahlungsabwicklung auf der Website (Zahlung per Überweisung).
           </li>
@@ -75,22 +78,24 @@ export default function Page() {
           Für die Anmeldung per WhatsApp gelten zusätzlich die Bedingungen und
           die Datenverarbeitung der WhatsApp Ireland Limited (Meta-Konzern);
           dabei können Daten auch in die USA übertragen werden. Auf die
-          Datenverarbeitung durch WhatsApp haben wir keinen Einfluss —
-          beachten Sie deren Datenschutzerklärung.
+          Datenverarbeitung durch WhatsApp haben wir keinen Einfluss — beachten
+          Sie deren Datenschutzerklärung.
         </p>
         <h2>5a. Benutzerkonto</h2>
         <p>
           Wenn Sie ein Konto erstellen, speichern wir Ihren Namen, Ihre
           E-Mail-Adresse, Ihr (verschlüsseltes) Passwort sowie freiwillig Ihre
-          Telefonnummer und DBV-Nummer. Außerdem speichern wir Ihre
-          Anmeldungen zu Kursen und Reisen. Die Daten werden beim Dienstleister
-          Supabase (Auftragsverarbeitung) in einem Rechenzentrum in der EU
-          (Frankfurt) gespeichert (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;b DSGVO).
-          Für die Anmeldung setzt die Website technisch notwendige Cookies
-          (Sitzung); Tracking findet nicht statt. Geschützte Unterlagen stehen
-          nur angemeldeten Nutzern zur Verfügung. Sie können Ihre Daten im
-          Konto jederzeit herunterladen, ändern oder das Konto selbst löschen;
-          dabei werden alle Daten entfernt.
+          Telefonnummer und DBV-Nummer. Außerdem speichern wir Ihre Anmeldungen
+          zu Kursen und Reisen sowie, wenn Sie angemeldet ein Quiz beantworten,
+          welche Quizfrage Sie beantwortet haben, ob richtig oder falsch und
+          wann; so zeigen wir Ihnen Ihren Fortschritt an. Die Daten werden beim
+          Dienstleister Supabase (Auftragsverarbeitung) in einem Rechenzentrum
+          in der EU (Frankfurt) gespeichert (Art.&nbsp;6 Abs.&nbsp;1 lit.&nbsp;b
+          DSGVO). Für die Anmeldung setzt die Website technisch notwendige
+          Cookies (Sitzung); Tracking findet nicht statt. Geschützte Unterlagen
+          stehen nur angemeldeten Nutzern zur Verfügung. Sie können Ihre Daten
+          im Konto jederzeit herunterladen, ändern oder das Konto selbst
+          löschen; dabei werden alle Daten entfernt.
         </p>
         <h2>6. Externe Links</h2>
         <p>

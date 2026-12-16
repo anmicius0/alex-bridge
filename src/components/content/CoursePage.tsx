@@ -6,6 +6,9 @@ import {
   CourseRegistration,
 } from '@components/content/CourseSections';
 import { getBerlinToday, getSessionsFor } from '@features/calendar/calendar';
+import { getCourseByHref } from '@features/calendar/courses';
+import { getEndTime, getStartTime } from '@lib/format';
+import { courseEventsJsonLd, jsonLdString } from '@lib/seo';
 import { RelatedContent } from '@components/govuk/RelatedContent';
 
 const courseLinks = [
@@ -45,6 +48,22 @@ export function CoursePage({
   const hasEnded =
     sessions.length > 0 && sessions.every((entry) => entry.date < today);
 
+  const definition = currentHref ? getCourseByHref(currentHref) : undefined;
+  const events =
+    currentHref && definition
+      ? courseEventsJsonLd({
+          courseTitle: title,
+          description,
+          href: currentHref,
+          start: getStartTime(definition.time),
+          end: getEndTime(definition.time),
+          formatType: definition.formatType,
+          location: definition.location,
+          cost: definition.cost,
+          sessions: sessions.filter((entry) => entry.date >= today),
+        })
+      : [];
+
   return (
     <PageShell
       width="two-thirds"
@@ -79,6 +98,12 @@ export function CoursePage({
             : facts
         }
       />
+      {events.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(events) }}
+        />
+      )}
       {children}
       {registration &&
         (hasEnded ? (

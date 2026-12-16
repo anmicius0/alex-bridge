@@ -58,3 +58,7 @@ export const formatTime = (start: string, end?: string) =>
 /** Start of a time label as sortable `HH:MM`, e.g. for `<time dateTime>`. */
 export const getStartTime = (label: string) =>
   label.match(/\d{1,2}:\d{2}/)?.[0].padStart(5, '0');
+
+/** End of a time label as sortable `HH:MM`, e.g. `10:00` for `9:30 bis 10:00 Uhr`. */
+export const getEndTime = (label: string) =>
+  label.match(/bis (\d{1,2}:\d{2})/)?.[1]?.padStart(5, '0');

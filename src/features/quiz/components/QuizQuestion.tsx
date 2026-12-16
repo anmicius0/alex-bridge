@@ -7,17 +7,20 @@ import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { Tag } from '@components/govuk/Tag';
 import { Pagination } from '@components/govuk/Pagination';
 import { Suits } from '@components/content/Suits';
+import { recordQuizAnswer } from '@features/quiz/actions';
 
 const letterFor = (index: number) => String.fromCharCode(65 + index);
 
 type Choice = { choiceText: string; isCorrect: boolean };
 
 export function QuizQuestion({
+  quizId,
   choices,
   explanation,
   nextQuestionUrl,
   nextQuestionLabel,
 }: {
+  quizId: string;
   choices: Choice[];
   explanation: string;
   nextQuestionUrl?: string;
@@ -47,6 +50,8 @@ export function QuizQuestion({
     }
     setValidationError(false);
     setSubmitted(true);
+    // Fire and forget: saving progress must never break the quiz.
+    recordQuizAnswer(quizId, selected).catch(() => {});
     requestAnimationFrame(() => resultRef.current?.focus());
   };
 
@@ -137,7 +142,8 @@ export function QuizQuestion({
                         className="govuk-label govuk-radios__label"
                         htmlFor={inputId}
                       >
-                        <strong>{letter}:</strong> <Suits text={choice.choiceText} />
+                        <strong>{letter}:</strong>{' '}
+                        <Suits text={choice.choiceText} />
                       </label>
                     </div>
                   );

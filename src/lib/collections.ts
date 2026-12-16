@@ -1,7 +1,11 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import matter from 'gray-matter';
-import { collectionSchemas, type CardCollection, type CollectionEntry } from '@lib/schemas';
+import {
+  collectionSchemas,
+  type CardCollection,
+  type CollectionEntry,
+} from '@lib/schemas';
 import { getEntryDate, type CardEntry } from '@lib/content';
 import { ErrorHandler } from '@lib/error-handler';
 import { getBerlinToday } from '@features/calendar/calendar';
@@ -24,20 +28,36 @@ async function defaultFetch<C extends QueryCollection>(
   // original depth-first file order.
   async function walk(directory: string): Promise<string[]> {
     let entries;
-    try { entries = await readdir(directory, { withFileTypes: true }); } catch { return []; }
-    const nested = await Promise.all(entries.map(async (entry) => {
-      const full = path.join(directory, entry.name);
-      if (entry.isDirectory()) return walk(full);
-      return entry.isFile() && entry.name.endsWith('.md') ? [full] : [];
-    }));
+    try {
+      entries = await readdir(directory, { withFileTypes: true });
+    } catch {
+      return [];
+    }
+    const nested = await Promise.all(
+      entries.map(async (entry) => {
+        const full = path.join(directory, entry.name);
+        if (entry.isDirectory()) return walk(full);
+        return entry.isFile() && entry.name.endsWith('.md') ? [full] : [];
+      })
+    );
     return nested.flat();
   }
   const files = await walk(root);
-  return Promise.all(files.map(async (file) => {
-    const parsed = matter(await readFile(file, 'utf8'));
-    const id = path.relative(root, file).replaceAll('\\', '/').replace(/\.md$/, '');
-    return { id, collection, data: collectionSchemas[collection].parse(parsed.data), body: parsed.content.trim() } as CollectionEntry<C>;
-  }));
+  return Promise.all(
+    files.map(async (file) => {
+      const parsed = matter(await readFile(file, 'utf8'));
+      const id = path
+        .relative(root, file)
+        .replaceAll('\\', '/')
+        .replace(/\.md$/, '');
+      return {
+        id,
+        collection,
+        data: collectionSchemas[collection].parse(parsed.data),
+        body: parsed.content.trim(),
+      } as CollectionEntry<C>;
+    })
+  );
 }
 
 export interface QueryOptions {

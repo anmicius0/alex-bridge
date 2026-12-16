@@ -76,7 +76,8 @@ export function isScheduledSessionSlug(
   if (!match) return false;
   const [, course, date] = match;
   return (
-    date !== undefined && date >= today &&
+    date !== undefined &&
+    date >= today &&
     entries.some((entry) => entry.href === `/${course}` && entry.date === date)
   );
 }

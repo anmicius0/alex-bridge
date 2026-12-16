@@ -4,6 +4,10 @@ import { EmptyState } from '@components/content/EmptyState';
 import Link from 'next/link';
 import { getRoutableQuizzes } from '@lib/collections';
 import { Suits } from '@components/content/Suits';
+import { Tag } from '@components/govuk/Tag';
+import { getUser, createClient } from '@lib/supabase/server';
+import { createSupabaseQuizAnswers } from '@lib/quiz-progress.server';
+import { loginHref } from '@lib/account';
 const description = 'Tägliche Rätsel für Reizung und Spiel';
 export const metadata = pageMetadata({
   title: 'Quiz',
@@ -13,6 +17,20 @@ export const metadata = pageMetadata({
 });
 export default async function QuizPage() {
   const entries = await getRoutableQuizzes();
+  const user = await getUser();
+  const answers = new Map<string, boolean>();
+  if (user) {
+    try {
+      const rows = await createSupabaseQuizAnswers(
+        await createClient()
+      ).listForUser(user.id);
+      for (const row of rows) answers.set(row.quiz_id, row.is_correct);
+    } catch {
+      // Progress is optional; show the list without it.
+    }
+  }
+  const answered = entries.filter((e) => answers.has(e.id));
+  const correct = answered.filter((e) => answers.get(e.id)).length;
   return (
     <PageShell
       width="full"
@@ -21,6 +39,19 @@ export default async function QuizPage() {
     >
       {entries.length ? (
         <>
+          {user ? (
+            <p className="govuk-body">
+              Sie haben {answered.length} von {entries.length} Quizfragen
+              beantwortet, {correct} davon richtig.
+            </p>
+          ) : (
+            <p className="govuk-body">
+              <Link className="govuk-link" href={loginHref('/quiz')}>
+                Melden Sie sich an
+              </Link>
+              , um Ihren Fortschritt zu speichern.
+            </p>
+          )}
           <h2 className="govuk-heading-m app-cards__heading--underline">
             Quizfragen
           </h2>
@@ -35,6 +66,13 @@ export default async function QuizPage() {
                     <Suits text={e.data.title} />
                   </Link>
                 </h3>
+                {answers.has(e.id) && (
+                  <p className="govuk-body-s govuk-!-margin-bottom-0">
+                    <Tag colour={answers.get(e.id) ? 'green' : 'red'}>
+                      {answers.get(e.id) ? 'Richtig' : 'Falsch'}
+                    </Tag>
+                  </p>
+                )}
               </li>
             ))}
           </ul>
