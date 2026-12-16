@@ -222,7 +222,7 @@ export function AccountForm({
   action,
   fields,
   submitLabel,
-  pendingLabel = 'Bitte warten …',
+  pendingLabel = 'Einen Moment …',
   id,
   username,
   hidden = {},

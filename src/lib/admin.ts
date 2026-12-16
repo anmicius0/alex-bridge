@@ -47,24 +47,44 @@ export type AdminRegistration = {
   created_at: string;
 };
 
+/** Rows per request; PostgREST caps responses, so larger sets are paged. */
+const PAGE_SIZE = 1000;
+
 export async function listUsers(supabase: Supabase): Promise<AdminUser[]> {
-  const { data, error } = await supabase.rpc('admin_list_users');
-  if (error) throw error;
-  return (data ?? []) as AdminUser[];
+  const users: AdminUser[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .rpc('admin_list_users')
+      .range(from, from + PAGE_SIZE - 1);
+    if (error) throw error;
+    const page = (data ?? []) as AdminUser[];
+    users.push(...page);
+    if (page.length < PAGE_SIZE) return users;
+  }
 }
 
 export async function listRegistrations(
   supabase: Supabase,
   userId?: string
 ): Promise<AdminRegistration[]> {
-  let query = supabase
-    .from('registrations')
-    .select('id, user_id, event_slug, event_title, note, created_at')
-    .order('created_at', { ascending: false });
-  if (userId) query = query.eq('user_id', userId);
-  const { data, error } = await query;
-  if (error) throw error;
-  return (data ?? []) as AdminRegistration[];
+  // Fresh query per page: builders are single-use requests.
+  const pageQuery = (from: number) => {
+    let query = supabase
+      .from('registrations')
+      .select('id, user_id, event_slug, event_title, note, created_at')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false });
+    if (userId) query = query.eq('user_id', userId);
+    return query.range(from, from + PAGE_SIZE - 1);
+  };
+  const rows: AdminRegistration[] = [];
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await pageQuery(from);
+    if (error) throw error;
+    const page = (data ?? []) as AdminRegistration[];
+    rows.push(...page);
+    if (page.length < PAGE_SIZE) return rows;
+  }
 }
 
 export type KnownEvent = {

@@ -31,11 +31,9 @@ const loading = <p className="govuk-body">Anmeldestatus wird geladen …</p>;
 /** Account-based signup. Client-side so course pages stay static. */
 export function EventSignup({
   slug,
-  title,
   sessions,
 }: {
   slug: string;
-  title: string;
   /** Enables per-session picking (weekly series). */
   sessions?: SignupSession[];
 }) {
@@ -136,7 +134,7 @@ export function EventSignup({
         return;
       }
       startTransition(async () => {
-        const result = await saveSessionRegistrations(slug, title, dates);
+        const result = await saveSessionRegistrations(slug, dates);
         setError(result.error);
         if (result.ok) setSaved(result.dates ?? dates);
         await load();
@@ -262,7 +260,7 @@ export function EventSignup({
           className="govuk-button"
           data-module="govuk-button"
           disabled={pending}
-          onClick={() => run(() => registerForEvent(slug, title))}
+          onClick={() => run(() => registerForEvent(slug))}
         >
           Jetzt anmelden
         </button>

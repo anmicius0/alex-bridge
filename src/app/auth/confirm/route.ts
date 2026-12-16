@@ -28,13 +28,24 @@ function parseRedirect(value: string | null) {
   }
 }
 
+const OTP_TYPES: readonly EmailOtpType[] = [
+  'email',
+  'signup',
+  'recovery',
+  'invite',
+  'magiclink',
+  'email_change',
+];
+const otpType = (value: string | null) =>
+  OTP_TYPES.find((type) => type === value) ?? null;
+
 const isLocalhost = (origin: string) =>
   /^http:\/\/localhost(:\d+)?$/.test(origin);
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const tokenHash = searchParams.get('token_hash');
-  const type = searchParams.get('type') as EmailOtpType | null;
+  const type = otpType(searchParams.get('type'));
   const redirectTo = parseRedirect(searchParams.get('redirect_to'));
   const fallback = type === 'recovery' ? '/konto/passwort-neu' : '/konto';
   const next = safeNext(searchParams.get('next') ?? redirectTo?.next, fallback);

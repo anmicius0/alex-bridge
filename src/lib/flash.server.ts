@@ -7,5 +7,6 @@ export async function setFlash(key: FlashKey) {
     maxAge: 60,
     path: '/',
     sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
   });
 }

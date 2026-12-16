@@ -29,13 +29,12 @@ export async function cancelRegistration(formData: FormData) {
   const { supabase } = await requireAdmin();
   const id = Number(text(formData, 'id'));
   const next = text(formData, 'next');
-  if (Number.isSafeInteger(id)) {
-    const { error } = await supabase
-      .from('registrations')
-      .delete()
-      .eq('id', id);
-    if (error) back(next, 'fehler', 'abmelden');
-  }
+  if (!Number.isSafeInteger(id) || id <= 0) back(next, 'fehler', 'abmelden');
+  const { error } = await supabase
+    .from('registrations')
+    .delete()
+    .eq('id', id);
+  if (error) back(next, 'fehler', 'abmelden');
   refresh();
   back(next, 'gespeichert', 'abgemeldet');
 }

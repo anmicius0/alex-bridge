@@ -22,6 +22,8 @@ import {
 } from '@features/calendar/calendar';
 import { formatDate } from '@lib/format';
 import { toE164 } from '@lib/phone';
+import { siteUrl } from '@lib/seo';
+import { getKnownEvents } from '@lib/admin';
 import { setFlash } from '@lib/flash.server';
 
 const text = (formData: FormData, key: string) =>
@@ -80,17 +82,21 @@ function sortErrors(errors: Record<string, string>, order: string[]) {
 async function origin() {
   const h = await headers();
   const host = h.get('x-forwarded-host') ?? h.get('host');
-  const proto = h.get('x-forwarded-proto') ?? 'https';
+  // Production always uses the canonical URL; request headers are spoofable.
+  if (process.env.NODE_ENV === 'production' || !host) return siteUrl;
+  const proto = h.get('x-forwarded-proto') ?? 'http';
   return `${proto}://${host}`;
 }
 
 const noAddress =
-  'Wir kennen Ihre E-Mail-Adresse nicht mehr. Bitte erstellen Sie Ihr Konto noch einmal.';
+  'Wir kennen Ihre E-Mail-Adresse nicht mehr. Erstellen Sie Ihr Konto noch einmal.';
 
 const SIGNUP_COOKIE = {
   maxAge: 60 * 60,
   path: '/konto',
   httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
 } as const;
 
 const confirmRedirect = async (next: string) =>
@@ -138,7 +144,7 @@ export async function signUp(
   if (error) {
     return {
       errors: {
-        form: 'Die Registrierung ist fehlgeschlagen. Bitte prüfen Sie Ihre Angaben und versuchen Sie es erneut.',
+        form: 'Die Registrierung ist fehlgeschlagen. Prüfen Sie Ihre Angaben und versuchen Sie es erneut',
       },
       values,
     };
@@ -255,7 +261,7 @@ export async function updatePassword(
     if (message) return { errors: { password: message } };
     return {
       errors: {
-        form: 'Das Passwort konnte nicht geändert werden. Bitte versuchen Sie es erneut.',
+        form: 'Das Passwort konnte nicht geändert werden. Versuchen Sie es erneut',
       },
     };
   }
@@ -286,7 +292,7 @@ export async function resendConfirmation(_prev: FormState): Promise<FormState> {
   if (error) {
     return {
       errors: {
-        form: 'Die E-Mail konnte gerade nicht gesendet werden. Bitte warten Sie einen Moment und versuchen Sie es erneut.',
+        form: 'Die E-Mail konnte gerade nicht gesendet werden. Warten Sie einen Moment und versuchen Sie es erneut',
       },
     };
   }
@@ -335,7 +341,7 @@ export async function updateProfile(
   if (error) {
     return {
       errors: {
-        form: 'Ihre Daten konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.',
+        form: 'Ihre Daten konnten nicht gespeichert werden. Versuchen Sie es erneut',
       },
       values,
     };
@@ -354,17 +360,22 @@ async function isKnownEvent(slug: string) {
 }
 
 export async function registerForEvent(
-  eventSlug: string,
-  eventTitle: string
+  eventSlug: string
 ): Promise<EventResult> {
   const user = await getUser();
   if (!user) return { ok: false, error: 'Loggen Sie sich ein.' };
+  // The title comes from the server's own schedule, never from the client.
+  const known = (await getKnownEvents()).find(
+    (event) => event.slug === eventSlug
+  );
+  if (!known)
+    return { ok: false, error: 'Diese Veranstaltung ist nicht bekannt.' };
   const store = createSupabaseRegistrations(await createClient());
   const result = await registerFor(
     store,
     user.id,
     eventSlug,
-    eventTitle,
+    known.title,
     isKnownEvent
   );
   if (result.ok) revalidatePath('/konto');
@@ -389,7 +400,6 @@ export async function cancelRegistration(
  */
 export async function saveSessionRegistrations(
   courseSlug: string,
-  courseTitle: string,
   dates: string[]
 ): Promise<EventResult & { dates?: string[] }> {
   const user = await getUser();
@@ -397,6 +407,7 @@ export async function saveSessionRegistrations(
   const href = `/${courseSlug.replace(/^\//, '')}`;
   const today = getBerlinToday();
   const sessions = getSessionsFor(href);
+  const courseTitle = sessions[0]?.series ?? sessions[0]?.title ?? href;
   const upcoming = sessions.filter((entry) => entry.date >= today);
   if (
     !Array.isArray(dates) ||

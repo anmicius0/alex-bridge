@@ -3,17 +3,17 @@ title: 'Bridge-Woche Timmendorf: Alleinspiel, 17. bis 21. Februar 2027'
 time: 2027-02-17
 ---
 
-## BRIDGE-WOCHE: ALLEINSPIEL IN TRUMPFKONTRAKTEN & SANS-ATOUT
+## Bridge-Woche: Alleinspiel in Trumpfkontrakten & Sans-Atout
 
-![](/images/holiday/2027-02-17-alleinspiel-timmendorf/timmendorf-poel.webp)
+![Hafen von Timmendorf auf Poel im Abendlicht mit Leuchtturm und Segelbooten](/images/holiday/2027-02-17-alleinspiel-timmendorf/timmendorf-poel.webp)
 
 **Dozent:** Alexander Smirnov
 
-**📅 Datum:** 17. bis 21. Februar 2027 — zwei Seminare, einzeln oder als Kombipaket buchbar
+**Datum:** 17. bis 21. Februar 2027 — zwei Seminare, einzeln oder als Kombipaket buchbar
 
-**📍 Ort:** Maritim Seehotel, Strandallee 73, 23669 Timmendorfer Strand
+**Ort:** Maritim Seehotel, Strandallee 73, 23669 Timmendorfer Strand
 
-## 🎯 Thema: Verbessern Sie Ihr Alleinspiel und Ihren Spielplan
+## Thema: Verbessern Sie Ihr Alleinspiel und Ihren Spielplan
 
 Zwei Seminare mit vielen neuen Beispielen und Übungshänden — vom Trumpfziehen mit Plan bis zum Spiel gegen den gefährlichen Gegner in Sans-Atout.
 

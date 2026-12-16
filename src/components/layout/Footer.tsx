@@ -71,11 +71,13 @@ export function Footer() {
                   AGB
                 </Link>
               </li>
-              <li className="govuk-footer__inline-list-item">
-                <Link className="govuk-footer__link" href="/design-system">
-                  Design-System
-                </Link>
-              </li>
+              {process.env.NODE_ENV !== 'production' && (
+                <li className="govuk-footer__inline-list-item">
+                  <Link className="govuk-footer__link" href="/design-system">
+                    Design-System
+                  </Link>
+                </li>
+              )}
             </ul>
             <div className="govuk-footer__meta-custom">
               © {year} Bridge mit Alexander. Alle Rechte vorbehalten.

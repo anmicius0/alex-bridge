@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import { Suits } from '@components/content/Suits';
 import { pageMetadata } from '@lib/seo';
 import Link from 'next/link';
@@ -34,6 +35,7 @@ const statusTags: [string, TagColour][] = [
 ];
 
 export default function DesignSystemPage() {
+  if (process.env.NODE_ENV === 'production') notFound();
   return (
     <PageShell
       width="two-thirds"

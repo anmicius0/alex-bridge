@@ -13,19 +13,27 @@ export async function GET() {
     supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
     createSupabaseRegistrations(supabase)
       .exportForUser(user.id)
-      .catch(() => []),
+      .then(
+        (rows) => ({ rows }),
+        () => null
+      ),
     createSupabaseQuizAnswers(supabase)
       .exportForUser(user.id)
-      .catch(() => []),
+      .then(
+        (rows) => ({ rows }),
+        () => null
+      ),
   ]);
+  if (profile.error || !registrations || !quizAnswers)
+    return new Response('Der Export ist fehlgeschlagen', { status: 500 });
 
   const body = JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
       email: user.email,
       profile: profile.data,
-      registrations,
-      quizAnswers,
+      registrations: registrations.rows,
+      quizAnswers: quizAnswers.rows,
     },
     null,
     2

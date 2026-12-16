@@ -112,7 +112,6 @@ export function CoursePage({
           <CourseRegistration
             course={registration}
             slug={(currentHref ?? registration).replace(/^\//, '')}
-            title={title}
             sessions={
               sessionSignup
                 ? sessions.map(({ date, time, shortTopic }) => ({

@@ -12,7 +12,7 @@ import {
   getSortedBlogPosts,
 } from '@lib/collections';
 import { pickWeeklyItem } from '@features/quiz/weekly';
-import { getEntryImage } from '@lib/content';
+import { getEntryImage, getEntryImageAlt } from '@lib/content';
 import { DateDisplay } from '@components/content/DateDisplay';
 import { getBerlinToday, getSchedule } from '@features/calendar/calendar';
 import { getCourseByHref } from '@features/calendar/courses';
@@ -366,7 +366,7 @@ export default async function HomePage() {
             <div className="govuk-grid-column-one-third">
               <Image
                 src={tripImage}
-                alt=""
+                alt={getEntryImageAlt(nextTrip)}
                 width={1600}
                 height={1067}
                 sizes="(min-width: 48.0625rem) 300px, 100vw"

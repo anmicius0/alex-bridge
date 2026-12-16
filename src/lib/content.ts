@@ -112,6 +112,12 @@ export function getEntryImage(entry: CardEntry): string | undefined {
   return getBodyImages(entry.body)[0];
 }
 
+/** Alt text of the first body image; empty when the image has none. */
+export function getEntryImageAlt(entry: CardEntry): string {
+  const match = /!\[([^\]]*)\]\(/.exec(entry.body ?? '');
+  return match?.[1]?.trim() ?? '';
+}
+
 /** File attachments mapped to `{ name, href }`; undefined when absent. */
 export function getEntryAttachments(
   entry: CardEntry

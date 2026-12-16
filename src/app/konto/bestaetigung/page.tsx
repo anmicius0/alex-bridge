@@ -16,7 +16,7 @@ export default async function Page() {
   const email = (await cookies()).get('signup_email')?.value;
   return (
     <PageShell breadcrumbs={[{ label: 'Startseite', href: '/' }]}>
-      <Panel title="Fast geschafft: Bitte bestätigen Sie Ihre E-Mail-Adresse" />
+      <Panel title="Fast geschafft: Bestätigen Sie Ihre E-Mail-Adresse" />
       <p className="govuk-body">
         {email ? (
           <>

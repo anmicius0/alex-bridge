@@ -65,13 +65,11 @@ export function CourseSchedule({ items }: { items: CourseScheduleItem[] }) {
 export function CourseRegistration({
   course,
   slug,
-  title,
   sessions,
 }: {
   course: string;
   /** Stable event id, e.g. `kurse/blitzseminare` or `holiday/<id>` */
   slug: string;
-  title: string;
   /** Weekly series: lets signed-in users pick single sessions */
   sessions?: SignupSession[];
 }) {
@@ -80,7 +78,7 @@ export function CourseRegistration({
       <h2 className="govuk-heading-m" id="anmeldung-heading">
         Anmeldung
       </h2>
-      <EventSignup slug={slug} title={title} sessions={sessions} />
+      <EventSignup slug={slug} sessions={sessions} />
       <p className="govuk-body">
         Sie können sich auch per{' '}
         <a className="govuk-link" href={whatsappRegistrationUrl(course)}>

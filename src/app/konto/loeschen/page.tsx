@@ -36,7 +36,7 @@ export default async function Page({
           errors={[
             {
               href: '#loeschen',
-              text: 'Das Konto konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.',
+              text: 'Das Konto konnte nicht gelöscht werden. Versuchen Sie es erneut',
             },
           ]}
         />

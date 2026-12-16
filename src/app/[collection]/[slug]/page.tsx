@@ -146,7 +146,6 @@ export default async function ContentPage(props: Props) {
           <CourseRegistration
             course={`die Reise „${entry.data.title}“`}
             slug={`holiday/${entry.id}`}
-            title={entry.data.title}
           />
         )}
     </PageShell>

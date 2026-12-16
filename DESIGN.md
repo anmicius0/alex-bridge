@@ -227,20 +227,20 @@ Site Sass uses tokens, not literal colours, rule widths, sizes or line
 heights. The only literals left are small optical offsets, such as icon nudges
 and the calendar dot.
 
-| Group      | Token                                                       | Value                                  |
-| :--------- | :---------------------------------------------------------- | :------------------------------------- |
-| Colour     | `$app-band-colour`                                          | blue tint-80 `#d2e2f1`: title bands, ActionLink disc |
-| Colour     | `$app-muted-background`                                     | black tint-95: calendar header, empty cells |
-| Colour     | `$app-selected-background`                                  | functional `surface-background`        |
-| Colour     | borders                                                     | always `govuk-functional-colour(border)` |
-| Rules      | `$app-rule-hairline` / `-related` / `-brand`                | 1px / 2px / `$govuk-border-width` (5px) |
-| Sizes      | `$app-header-height`                                        | 60px                                   |
-| Sizes      | `$app-touch-target`                                         | 44px minimum tap target                |
-| Sizes      | `$app-icon-small` / `-medium` / `-large`                    | 16px / 27px / 40px                     |
-| Sizes      | `$app-logo-mark` / `-tablet`                                | 24px / 30px                            |
-| Sizes      | `$app-fact-label-width`, `$app-portrait-mobile`             | 7rem, 160px                            |
-| Type       | `$app-line-height-body` / `-lead` / `-compact`              | 1.5 / 1.45 / 1.25                      |
-| Stacking   | `$app-z-cell-target` / `-content`                           | 1 / 2                                  |
+| Group    | Token                                           | Value                                                |
+| :------- | :---------------------------------------------- | :--------------------------------------------------- |
+| Colour   | `$app-band-colour`                              | blue tint-80 `#d2e2f1`: title bands, ActionLink disc |
+| Colour   | `$app-muted-background`                         | black tint-95: calendar header, empty cells          |
+| Colour   | `$app-selected-background`                      | functional `surface-background`                      |
+| Colour   | borders                                         | always `govuk-functional-colour(border)`             |
+| Rules    | `$app-rule-hairline` / `-related` / `-brand`    | 1px / 2px / `$govuk-border-width` (5px)              |
+| Sizes    | `$app-header-height`                            | 60px                                                 |
+| Sizes    | `$app-touch-target`                             | 44px minimum tap target                              |
+| Sizes    | `$app-icon-small` / `-medium` / `-large`        | 16px / 27px / 40px                                   |
+| Sizes    | `$app-logo-mark` / `-tablet`                    | 24px / 30px                                          |
+| Sizes    | `$app-fact-label-width`, `$app-portrait-mobile` | 7rem, 160px                                          |
+| Type     | `$app-line-height-body` / `-lead` / `-compact`  | 1.5 / 1.45 / 1.25                                    |
+| Stacking | `$app-z-cell-target` / `-content`               | 1 / 2                                                |
 
 - Font sizes come from the GOV.UK scale (`govuk-font`, `govuk-font-size`). The
   homepage hero H1 is scale step 48 (32px mobile, 48px from tablet). The only
@@ -261,7 +261,8 @@ and the calendar dot.
   the current part is plain text with `aria-current`. Give the nav a specific
   accessible name and 40px (`govuk-!-margin-bottom-8`) space below. Place it
   directly under the page title on long single-page references such as
-  `/design-system`, linking to each section heading's id.
+  `/design-system` (a development-only page: 404 in production, footer link
+  hidden there), linking to each section heading's id.
 
 #### Which page template to use
 
@@ -388,7 +389,7 @@ and the calendar dot.
   `govuk-form-group--error`. Connect it with `aria-describedby`.
 - Keep the messages until the next submit, and prefix the browser title.
 - Say how to fix it, calmly and specifically, without a full stop: `Wählen Sie
-  eine der Antworten A bis D aus, um sie zu prüfen` (quiz; letters follow the
+eine der Antworten A bis D aus, um sie zu prüfen` (quiz; letters follow the
   choices), `Geben Sie Ihre E-Mail-Adresse ein`. Name what to do, never blame.
   Avoid `Fehler` in visible text, `ungültig`, `Pflichtfeld`, `Bitte`.
 
@@ -517,7 +518,7 @@ generic header and site copyright only in the footer.
   `… (optional)`) or into normal `govuk-body` sentences.
 - The form button never gets `disabled`. While the request runs its label
   changes (`Konto wird erstellt …`, `Sie werden eingeloggt …`, default
-  `Bitte warten …`) and repeat clicks are ignored (`aria-disabled`).
+  `Einen Moment …`) and repeat clicks are ignored (`aria-disabled`).
 - Logged-out course signup text links to `Konto erstellen` and carries the
   return target (`?next=<path>#anmeldung`); login and signup forward `next`
   to each other.
