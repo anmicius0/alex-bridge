@@ -25,7 +25,7 @@ explanation: 5♣ zeigt 3 Key Cards (Asse oder den ♥K)
 
 Was soll Nord auf 4SA mit folgender Hand reizen?
 
-### Nord's Hand
+### Nords Hand
 
 - ♠ A 2
 - ♥ A K 5 2

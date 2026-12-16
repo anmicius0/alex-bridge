@@ -10,7 +10,7 @@ choices:
     isCorrect: false
   - choiceText: ♦D
     isCorrect: false
-explanation: ♠7, 4. höchste Karte der längsten Farbe. Eine zweier Sequenz reicht
+explanation: ♠7, 4. höchste Karte der längsten Farbe. Eine Zweiersequenz reicht
   nicht aus, um die höchste Karte der Sequenz auszuspielen.
 ---
 

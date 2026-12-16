@@ -1,5 +1,5 @@
 ---
-title: 'Wiedergebot nach 1♣ – 1♠: 2SA mit 18–19 FL'
+title: 'Wiedergebot nach 1♣ – 1♠ mit starker Hand'
 date: 2026-09-21
 choices:
   - choiceText: '2♥'

@@ -21,18 +21,14 @@ const getAttachmentTitle = (name: string) =>
   name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
 
 export function NewsIndex({
-  title,
   sectionHeading,
-  lede,
   entries,
   emptyText,
   emptyLink,
   archiveHeading,
   archiveEntries = [],
 }: {
-  title?: string;
   sectionHeading?: string;
-  lede?: string;
   entries: CardEntry[];
   emptyText: string;
   emptyLink?: { href: string; label: string };
@@ -41,9 +37,6 @@ export function NewsIndex({
 }) {
   return (
     <>
-      {title && <h1 className="govuk-heading-xl">{title}</h1>}
-      {lede && <p className="govuk-body-l">{lede}</p>}
-
       {sectionHeading && (
         <h2 className="govuk-heading-m app-cards__heading--underline">
           {sectionHeading}

@@ -12,6 +12,16 @@ export type AgendaEntry = {
   formatType?: 'online' | 'in-person';
 };
 
+const weekdays: Array<[string, string]> = [
+  ['Mo', 'Montag'],
+  ['Di', 'Dienstag'],
+  ['Mi', 'Mittwoch'],
+  ['Do', 'Donnerstag'],
+  ['Fr', 'Freitag'],
+  ['Sa', 'Samstag'],
+  ['So', 'Sonntag'],
+];
+
 function getCalendarWeeks(month: string) {
   const firstOfMonth = new Date(`${month}-01T00:00:00Z`);
   const year = firstOfMonth.getUTCFullYear();
@@ -54,15 +64,6 @@ export function CourseCalendar({
   const markedDays = Array.from(entriesByDay.entries()).sort(([a], [b]) =>
     a.localeCompare(b)
   );
-  const weekdays: Array<[string, string]> = [
-    ['Mo', 'Montag'],
-    ['Di', 'Dienstag'],
-    ['Mi', 'Mittwoch'],
-    ['Do', 'Donnerstag'],
-    ['Fr', 'Freitag'],
-    ['Sa', 'Samstag'],
-    ['So', 'Sonntag'],
-  ];
 
   return (
     <>
@@ -199,7 +200,6 @@ export function CourseCalendar({
             );
             const count = dayEntries.length;
             const isToday = today === date;
-            const isSelected = selectedDay === date;
             const label =
               formatDate(date, 'full') +
               ', ' +
@@ -207,8 +207,7 @@ export function CourseCalendar({
               (count === 1 ? ' Termin' : ' Termine') +
               ', Themen: ' +
               topics.join(', ') +
-              (isToday ? ', heute' : '') +
-              (isSelected ? ', ausgewählt' : '');
+              (isToday ? ', heute' : '');
             const href =
               '/kurse?month=' +
               month +
@@ -226,9 +225,7 @@ export function CourseCalendar({
                   className="govuk-link"
                   href={href}
                   scroll={false}
-                  aria-current={
-                    isToday ? 'date' : isSelected ? 'true' : undefined
-                  }
+                  aria-current={isToday ? 'date' : undefined}
                   aria-label={label}
                 >
                   {formatDate(date, 'short')}

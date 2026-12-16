@@ -4,11 +4,7 @@ import Link from 'next/link';
 export interface SummaryListRow {
   key: string;
   value: ReactNode;
-  action?: {
-    href: string;
-    label: string;
-    visuallyHiddenText?: string;
-  };
+  action?: { href: string; label: string };
 }
 
 export function SummaryList({
@@ -39,12 +35,6 @@ export function SummaryList({
             <dd className="govuk-summary-list__actions">
               <Link className="govuk-link" href={row.action.href}>
                 {row.action.label}
-                {row.action.visuallyHiddenText && (
-                  <span className="govuk-visually-hidden">
-                    {' '}
-                    {row.action.visuallyHiddenText}
-                  </span>
-                )}
               </Link>
             </dd>
           )}
@@ -60,7 +50,7 @@ export function SummaryCard({
   children,
 }: {
   title: string;
-  action?: { href: string; label: string; visuallyHiddenText?: string };
+  action?: { href: string; label: string };
   children: ReactNode;
 }) {
   return (
@@ -72,12 +62,6 @@ export function SummaryCard({
             <li className="govuk-summary-card__action">
               <Link className="govuk-link" href={action.href}>
                 {action.label}
-                {action.visuallyHiddenText && (
-                  <span className="govuk-visually-hidden">
-                    {' '}
-                    {action.visuallyHiddenText}
-                  </span>
-                )}
               </Link>
             </li>
           </ul>

@@ -35,7 +35,7 @@ async function defaultFetch<C extends QueryCollection>(
   const files = await walk(root);
   return Promise.all(files.map(async (file) => {
     const parsed = matter(await readFile(file, 'utf8'));
-    const id = path.relative(root, file).replace(/\\/g, '/').replace(/\.md$/, '');
+    const id = path.relative(root, file).replaceAll('\\', '/').replace(/\.md$/, '');
     return { id, collection, data: collectionSchemas[collection].parse(parsed.data), body: parsed.content.trim() } as CollectionEntry<C>;
   }));
 }
@@ -84,11 +84,6 @@ function byDateAsc<T extends CardEntry>(entries: readonly T[]): T[] {
     (a, b) =>
       (getEntryDate(a)?.valueOf() ?? 0) - (getEntryDate(b)?.valueOf() ?? 0)
   );
-}
-
-/** Europe/Berlin calendar day of an instant, as a comparable ISO date. */
-function berlinDay(date: Date): string {
-  return getBerlinToday(date);
 }
 
 export function getAllBlogPosts(
@@ -146,12 +141,12 @@ export async function getHolidayGroups(
 ): Promise<HolidayGroups> {
   const { fetch, now = new Date() } = options;
   const allHolidays = await getAllHolidays({ fetch });
-  const today = berlinDay(now);
+  const today = getBerlinToday(now);
 
   const upcoming: CollectionEntry<'holiday'>[] = [];
   const past: CollectionEntry<'holiday'>[] = [];
   for (const holiday of allHolidays) {
-    if (berlinDay(holiday.data.time) >= today) {
+    if (getBerlinToday(holiday.data.time) >= today) {
       upcoming.push(holiday);
     } else {
       past.push(holiday);

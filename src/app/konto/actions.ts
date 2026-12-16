@@ -54,23 +54,25 @@ function parsePhone(formData: FormData): {
   return { values, e164 };
 }
 
-function fail(error: z.ZodError, values: Record<string, string>): FormState {
+function issueErrors(error: z.ZodError) {
   const errors: Record<string, string> = {};
   for (const issue of error.issues) {
     const key = String(issue.path[0] ?? 'form');
     errors[key] ??= issue.message;
   }
-  return { errors, values };
+  return errors;
+}
+
+function fail(error: z.ZodError, values: Record<string, string>): FormState {
+  return { errors: issueErrors(error), values };
 }
 
 /** Orders errors like the form fields so the summary reads top to bottom. */
 function sortErrors(errors: Record<string, string>, order: string[]) {
-  const rank = (key: string) => {
-    const i = order.indexOf(key);
-    return i === -1 ? -1 : i;
-  };
   return Object.fromEntries(
-    Object.entries(errors).sort(([a], [b]) => rank(a) - rank(b))
+    Object.entries(errors).sort(
+      ([a], [b]) => order.indexOf(a) - order.indexOf(b)
+    )
   );
 }
 
@@ -100,8 +102,9 @@ export async function signUp(
     })
     .safeParse({ ...values, password });
   if (!parsed.success || phoneInput.error) {
-    const result = parsed.success ? { errors: {} } : fail(parsed.error, values);
-    const errors: Record<string, string> = { ...result.errors };
+    const errors: Record<string, string> = parsed.success
+      ? {}
+      : issueErrors(parsed.error);
     if (phoneInput.error) errors.phone = phoneInput.error;
     return {
       errors: sortErrors(errors, ['fullName', 'email', 'phone', 'password']),
@@ -242,7 +245,7 @@ export async function updateProfile(
   if (!parsed.success || phoneInput.error) {
     const errors: Record<string, string> = parsed.success
       ? {}
-      : fail(parsed.error, values).errors!;
+      : issueErrors(parsed.error);
     if (phoneInput.error) errors.phone = phoneInput.error;
     return {
       errors: sortErrors(errors, ['fullName', 'phone', 'dbvNumber']),

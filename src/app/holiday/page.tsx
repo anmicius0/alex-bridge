@@ -14,7 +14,7 @@ export default async function HolidayPage() {
     <PageShell
       width="full"
       headerBand={{
-        title: 'Reisen',
+        title: 'Reisen mit Alexander',
         description: 'Begleitete Reisen mit Bridge-Unterricht',
       }}
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}

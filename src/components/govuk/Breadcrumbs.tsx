@@ -5,16 +5,10 @@ export interface BreadcrumbItem {
   href?: string;
 }
 
-export function Breadcrumbs({
-  items,
-  inverse = false,
-}: {
-  items: BreadcrumbItem[];
-  inverse?: boolean;
-}) {
+export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   return (
     <nav
-      className={`govuk-breadcrumbs govuk-breadcrumbs--collapse-on-mobile govuk-!-display-none-print${inverse ? ' govuk-breadcrumbs--inverse' : ''}`}
+      className="govuk-breadcrumbs govuk-breadcrumbs--collapse-on-mobile govuk-!-display-none-print"
       aria-label="Brotkrümelnavigation"
     >
       <ol className="govuk-breadcrumbs__list">

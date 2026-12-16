@@ -14,7 +14,7 @@ export default async function FilesPage() {
     <PageShell
       width="full"
       headerBand={{
-        title: 'Unterlagen',
+        title: 'Unterlagen mit Alexander',
         description: 'Handouts und Materialien zum Herunterladen',
       }}
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}

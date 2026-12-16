@@ -64,32 +64,32 @@ export default async function HomePage() {
           <ul className="govuk-grid-row app-home-quick-links__list">
             <li className="govuk-grid-column-one-third app-home-quick-links__item">
               <ActionLink href="/kurse" large>
-                Kurse entdecken
+                Kurse
               </ActionLink>
             </li>
             <li className="govuk-grid-column-one-third app-home-quick-links__item">
               <ActionLink href="/quiz" large>
-                Bridge-Wissen üben
+                Quiz
               </ActionLink>
             </li>
             <li className="govuk-grid-column-one-third app-home-quick-links__item">
               <ActionLink href="/holiday" large>
-                Bridge-Reisen ansehen
+                Reisen
               </ActionLink>
             </li>
             <li className="govuk-grid-column-one-third app-home-quick-links__item">
               <ActionLink href="/blog" large>
-                Blog lesen
+                Blog
               </ActionLink>
             </li>
             <li className="govuk-grid-column-one-third app-home-quick-links__item">
               <ActionLink href="/file" large>
-                Unterlagen herunterladen
+                Unterlagen
               </ActionLink>
             </li>
             <li className="govuk-grid-column-one-third app-home-quick-links__item">
               <ActionLink href="/kurse/blitzseminare" large>
-                Blitzseminare buchen
+                Bridge-Blitzseminare 2027
               </ActionLink>
             </li>
           </ul>
@@ -142,10 +142,6 @@ export default async function HomePage() {
                 {
                   key: 'Reisen',
                   value: 'Begleitete Bridge-Reisen mit Unterricht',
-                },
-                {
-                  key: 'Standorte',
-                  value: 'Lübeck, Travemünde, Timmendorfer Strand und online',
                 },
               ]}
             />

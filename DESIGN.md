@@ -266,7 +266,9 @@ and the calendar dot.
   sidebar.
 - Section landing: `/kurse`, `/holiday`, `/blog`, `/file`, and `/quiz`. Use the
   full-width light-blue (`#d2e2f1`) breadcrumb and title bands with standard dark
-  breadcrumbs and text, a parent breadcrumb, XL title, and optional concise
+  breadcrumbs and text, a parent breadcrumb, XL title branded as
+  "<Bereich> mit Alexander" (e.g. "Quiz mit Alexander"; nav labels stay short),
+  and optional concise
   lead in a two-thirds column. Put the collection or task
   list in the white single-column topic-list layout; add related content when
   it helps users reach a useful sibling destination.
@@ -391,9 +393,12 @@ and the calendar dot.
 
 - Use at most one notification banner per page. Never use it for validation.
 - The quiz has no Panel: an answer is feedback, not a confirmation page.
-- Quiz question bodies and answer choices colour ♥ and ♦ in the GOV.UK red
+- Quiz question bodies, answer choices, and the Erläuterung colour ♥ and ♦ in the GOV.UK red
   (`govuk-functional-colour(error)`, class `app-suit--red`); ♠ and ♣ keep the
   text colour. Colour never carries meaning alone: the suit symbol itself stays.
+- Quiz cards and quiz detail meta show the quiz number (`#0` = oldest
+  published quiz, counting up chronologically) in `govuk-body-s`, never the
+  date.
 
 #### Empty states
 

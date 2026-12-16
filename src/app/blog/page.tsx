@@ -14,7 +14,7 @@ export default async function BlogPage() {
     <PageShell
       width="full"
       headerBand={{
-        title: 'Blog',
+        title: 'Blog mit Alexander',
         description: 'Turnierberichte, Tipps und Neuigkeiten',
       }}
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}

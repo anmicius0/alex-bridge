@@ -78,11 +78,11 @@ function PhoneInputs({
 
   return (
     <div className="app-phone">
+      <label className="govuk-visually-hidden" htmlFor="phoneCountry">
+        Land
+      </label>
       {Autocomplete ? (
         <>
-          <label className="govuk-visually-hidden" htmlFor="phoneCountry">
-            Land
-          </label>
           <Autocomplete
             id="phoneCountry"
             name=""
@@ -101,9 +101,6 @@ function PhoneInputs({
         </>
       ) : (
         <>
-          <label className="govuk-visually-hidden" htmlFor="phoneCountry">
-            Land
-          </label>
           <select
             className="govuk-select"
             id="phoneCountry"

@@ -10,7 +10,7 @@ choices:
     isCorrect: false
   - choiceText: ♣A
     isCorrect: false
-explanation: ♥D ist der korrekte Anspiel von der Sequenz (Dame-Bube).
+explanation: ♥D ist das korrekte Ausspiel von der Sequenz (Dame-Bube).
 ---
 
 ## Die Gegner reizen 1♠- 2♠- 4♠. Ihr Partner und Sie passen. Was spielen Sie zum ersten Stich aus?
@@ -22,9 +22,9 @@ explanation: ♥D ist der korrekte Anspiel von der Sequenz (Dame-Bube).
 - ♦ D 8 7 5 2
 - ♣ A 2
 
-### Anspiel
+### Ausspiel
 
-| Gegner |
-| ------ | ----- |
-| 1♠ | 2♠ |
-| 4♠ | Passe |
+| Gegner | Gegner |
+| ------ | ------ |
+| 1♠     | 2♠     |
+| 4♠     | Passe  |

@@ -84,10 +84,14 @@ export default async function ContentPage(props: Props) {
       width="two-thirds"
       title={entry.data.title}
       meta={
-        articleDate && (
-          <p className="govuk-body-s">
-            <DateDisplay date={articleDate} />
-          </p>
+        entry.collection === 'quiz' ? (
+          <p className="govuk-body-s">#{quizzes.length - 1 - quizIndex}</p>
+        ) : (
+          articleDate && (
+            <p className="govuk-body-s">
+              <DateDisplay date={articleDate} />
+            </p>
+          )
         )
       }
       sidebar={

@@ -8,6 +8,15 @@ import {
 import { getBerlinToday, getSessionsFor } from '@features/calendar/calendar';
 import { RelatedContent } from '@components/govuk/RelatedContent';
 
+const courseLinks = [
+  { label: 'Bridge-Blitzseminare 2027', href: '/kurse/blitzseminare' },
+  {
+    label: 'Tipps für die Wettbewerbsreizung',
+    href: '/kurse/wettbewerbsreizung',
+  },
+  { label: 'Special Topics', href: '/kurse/special-topics' },
+];
+
 export function CoursePage({
   title,
   description,
@@ -27,14 +36,9 @@ export function CoursePage({
   sessionSignup?: boolean;
   children: ReactNode;
 }) {
-  const currentCourses = [
-    { label: 'Bridge-Blitzseminare 2027', href: '/kurse/blitzseminare' },
-    {
-      label: 'Tipps für die Wettbewerbsreizung',
-      href: '/kurse/wettbewerbsreizung',
-    },
-    { label: 'Special Topics', href: '/kurse/special-topics' },
-  ].filter((link) => link.href !== currentHref);
+  const currentCourses = courseLinks.filter(
+    (link) => link.href !== currentHref
+  );
 
   const sessions = currentHref ? getSessionsFor(currentHref) : [];
   const today = getBerlinToday();

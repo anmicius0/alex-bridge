@@ -1,5 +1,5 @@
 ---
-title: 'Antwort auf 1♣: Vierer-Karo mit 11+ FL'
+title: 'Antwort auf 1♠: Vierer-Karo mit 11+ FL'
 date: 2026-09-01
 choices:
   - choiceText: 1SA
@@ -15,7 +15,7 @@ explanation: '2♦ zeigt mind. 4er Karo und 11+ FL, 2♥ würde 5er zeigen und z
   dass der Coeurfit verloren geht. '
 ---
 
-## Ihr Partner eröffnet mit 1♣. Was reizen Sie mit folgender Hand?
+## Ihr Partner eröffnet mit 1♠. Was reizen Sie mit folgender Hand?
 
 ### Ihre Hand
 
@@ -28,4 +28,4 @@ explanation: '2♦ zeigt mind. 4er Karo und 11+ FL, 2♥ würde 5er zeigen und z
 
 | Partner | Sie |
 | ------- | --- |
-| 1♣      | ?   |
+| 1♠      | ?   |

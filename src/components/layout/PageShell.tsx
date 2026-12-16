@@ -3,7 +3,6 @@ import {
   Breadcrumbs,
   type BreadcrumbItem,
 } from '@components/govuk/Breadcrumbs';
-import { BackLink } from '@components/govuk/BackLink';
 
 export interface PageHeaderBand {
   title: string;
@@ -13,8 +12,6 @@ export interface PageHeaderBand {
 type PageShellProps = {
   width?: 'two-thirds' | 'full';
   breadcrumbs?: BreadcrumbItem[];
-  backHref?: string;
-  backLabel?: string;
   headerBand?: PageHeaderBand;
   /** Content-page template: H1 row, then content and sidebar side by side. */
   title?: string;
@@ -49,22 +46,10 @@ function ContentColumns({
   );
 }
 
-function BackNavigation({
-  breadcrumbs,
-  backHref,
-  backLabel,
-}: Pick<PageShellProps, 'breadcrumbs' | 'backHref' | 'backLabel'>) {
-  if (breadcrumbs) return <Breadcrumbs items={breadcrumbs} />;
-  if (backHref) return <BackLink href={backHref} label={backLabel} />;
-  return null;
-}
-
 /** Tier 2 section hubs: light-blue breadcrumb and title bands. */
 function BandPageShell({
   width,
   breadcrumbs,
-  backHref,
-  backLabel,
   headerBand,
   sidebar,
   children,
@@ -89,9 +74,6 @@ function BandPageShell({
       >
         <div className="app-page-header govuk-!-margin-bottom-9">
           <div className="govuk-width-container">
-            {!breadcrumbs && backHref && (
-              <BackLink href={backHref} label={backLabel} />
-            )}
             <div className="govuk-grid-row">
               <div className="govuk-grid-column-two-thirds">
                 <h1 className="govuk-heading-xl">{headerBand.title}</h1>
@@ -116,26 +98,19 @@ function BandPageShell({
 function WhitePageShell({
   width = 'two-thirds',
   breadcrumbs,
-  backHref,
-  backLabel,
   title,
   lead,
   meta,
   sidebar,
   children,
 }: PageShellProps) {
-  const isStandalone = !breadcrumbs && !backHref;
   const isContentPage = title !== undefined && width === 'two-thirds';
 
   return (
     <div className="govuk-width-container">
-      <BackNavigation
-        breadcrumbs={breadcrumbs}
-        backHref={backHref}
-        backLabel={backLabel}
-      />
+      {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
       <main
-        className={`govuk-main-wrapper${isStandalone ? ' govuk-main-wrapper--l' : ''}`}
+        className={`govuk-main-wrapper${!breadcrumbs ? ' govuk-main-wrapper--l' : ''}`}
         id="main-content"
         tabIndex={-1}
       >

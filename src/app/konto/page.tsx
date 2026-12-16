@@ -3,10 +3,9 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { PageShell } from '@components/layout/PageShell';
 import { AccountForm } from '@components/konto/AccountForm';
-import { getPhoneCountries } from '@lib/phone';
 import { NotificationBanner } from '@components/govuk/NotificationBanner';
 import { loginHref } from '@lib/account';
-import { splitPhone } from '@lib/phone';
+import { getPhoneCountries, splitPhone } from '@lib/phone';
 import { createClient, getUser } from '@lib/supabase/server';
 import { createSupabaseRegistrations } from '@lib/registrations.server';
 import { cancelRegistrationForm, signOut, updateProfile } from './actions';
@@ -51,7 +50,7 @@ export default async function Page({
       )}
 
       <h2 className="govuk-heading-m">Meine Anmeldungen</h2>
-      {registrations && registrations.length > 0 ? (
+      {registrations.length > 0 ? (
         <ul className="govuk-list">
           {registrations.map((r) => (
             <li key={r.event_slug} className="govuk-!-margin-bottom-4">

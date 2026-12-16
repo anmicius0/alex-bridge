@@ -6,11 +6,9 @@ export interface ErrorSummaryItem {
 }
 
 export function ErrorSummary({
-  title = 'Es liegt ein Problem vor',
   errors,
   summaryRef,
 }: {
-  title?: string;
   errors: ErrorSummaryItem[];
   summaryRef?: Ref<HTMLDivElement>;
 }) {
@@ -24,7 +22,7 @@ export function ErrorSummary({
       data-module="govuk-error-summary"
     >
       <div role="alert">
-        <h2 className="govuk-error-summary__title">{title}</h2>
+        <h2 className="govuk-error-summary__title">Es liegt ein Problem vor</h2>
         <div className="govuk-error-summary__body">
           <ul className="govuk-list govuk-error-summary__list">
             {errors.map((error) => (

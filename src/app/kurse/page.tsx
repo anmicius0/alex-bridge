@@ -666,7 +666,7 @@ export default async function CoursesPage({
     ? getDevelopmentTestCourses(today)
     : [];
   const courses: Course[] = [...publishedCourses, ...testCourses];
-  const agenda = [...getAgendaEntries(courses)].sort(
+  const agenda = getAgendaEntries(courses).sort(
     (a, b) =>
       a.date.localeCompare(b.date) ||
       compareStartTime(a, b) ||
@@ -677,7 +677,7 @@ export default async function CoursesPage({
   return (
     <PageShell
       width="full"
-      headerBand={{ title: 'Kurse', description }}
+      headerBand={{ title: 'Kurse mit Alexander', description }}
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}
     >
       <ContentsList

@@ -195,7 +195,9 @@ export function QuizQuestion({
           <h2 className="govuk-heading-m" id="quiz-explanation">
             Erläuterung
           </h2>
-          <p className="govuk-body">{explanation}</p>
+          <p className="govuk-body">
+            <Suits text={explanation} />
+          </p>
         </section>
       )}
 

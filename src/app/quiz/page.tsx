@@ -1,6 +1,5 @@
 import { pageMetadata } from '@lib/seo';
 import { PageShell } from '@components/layout/PageShell';
-import { DateDisplay } from '@components/content/DateDisplay';
 import { EmptyState } from '@components/content/EmptyState';
 import Link from 'next/link';
 import { getRoutableQuizzes } from '@lib/collections';
@@ -16,7 +15,7 @@ export default async function QuizPage() {
   return (
     <PageShell
       width="full"
-      headerBand={{ title: 'Quiz', description }}
+      headerBand={{ title: 'Quiz mit Alexander', description }}
       breadcrumbs={[{ label: 'Startseite', href: '/' }]}
     >
       {entries.length ? (
@@ -25,13 +24,11 @@ export default async function QuizPage() {
             Quizfragen
           </h2>
           <ul className="app-card-list">
-            {entries.map((e) => (
+            {entries.map((e, index) => (
               <li className="app-card-list__item" key={e.id}>
-                {e.data.date && (
-                  <p className="govuk-body-s govuk-!-margin-bottom-1">
-                    <DateDisplay date={e.data.date} style="full" />
-                  </p>
-                )}
+                <p className="govuk-body-s govuk-!-margin-bottom-1">
+                  #{entries.length - 1 - index}
+                </p>
                 <h3 className="govuk-heading-s app-cards__heading">
                   <Link className="govuk-link" href={`/quiz/${e.id}`}>
                     {e.data.title}

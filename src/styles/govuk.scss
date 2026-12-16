@@ -431,13 +431,6 @@ body:not(.js-enabled) .app-nav-header__drawer[hidden] {
   }
 }
 
-.app-chevron-icon {
-  width: $app-icon-small;
-  height: $app-icon-small;
-  flex-shrink: 0;
-  color: govuk-functional-colour(brand);
-}
-
 .app-card-list__row {
   display: flex;
   align-items: center;

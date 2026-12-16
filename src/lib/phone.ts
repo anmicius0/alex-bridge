@@ -78,8 +78,10 @@ export function getPhoneCountries(): PhoneCountry[] {
     }));
 }
 
+const countryCodes = new Set<string>(getCountries());
+
 export function isCountryCode(value: string): value is CountryCode {
-  return (getCountries() as string[]).includes(value);
+  return countryCodes.has(value);
 }
 
 /** Splits a stored E.164 number into country and national number. */

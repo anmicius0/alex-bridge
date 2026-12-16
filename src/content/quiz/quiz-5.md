@@ -1,5 +1,5 @@
 ---
-title: 'Konventionen: Splinter'
+title: 'Konventionen: Welche gibt es wirklich?'
 date: 2026-09-08
 choices:
   - choiceText: SPRINTER
