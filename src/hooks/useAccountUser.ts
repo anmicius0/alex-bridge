@@ -28,3 +28,21 @@ export function useAccountUser() {
 
   return state;
 }
+
+/** Whether the signed-in user is an admin; the database decides, not the UI. */
+export function useIsAdmin(userId: string | undefined) {
+  const [admin, setAdmin] = useState<{ id: string; value: boolean }>();
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    void createClient()
+      .rpc('is_admin')
+      .then(({ data }) => {
+        if (active) setAdmin({ id: userId, value: data === true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+  return Boolean(userId && admin?.id === userId && admin.value);
+}

@@ -420,6 +420,8 @@ sind keine Reisen geplant.` Never leave a heading without content. For
 | `Richtig`                             | Green  |
 | `Falsch`                              | Red    |
 | `Vergangen`, `Abgeschlossen`          | Grey   |
+| `Admin`                               | Purple |
+| `Unbestätigt`                         | Orange |
 
 #### Tables
 
@@ -493,3 +495,13 @@ generic header and site copyright only in the footer.
 - Account pages (`/konto/*`) use plain GOV.UK form patterns only: labels,
   hints, inline error messages and the error summary above the form; no new
   visual patterns. Account pages are `noindex`.
+- Admin pages (`/admin/*`, German label `Verwaltung`): white utility layout
+  with breadcrumbs `Startseite › Verwaltung › …`, plain GOV.UK tables, summary
+  lists, forms and buttons only. Tables may use the full width (`PageShell`
+  `width="full"`, with the H1 rendered in the content). One table per event
+  with a caption; `Abmelden` is a secondary button per row, deleting a user is a
+  warning button on its own confirmation page. Pages are `noindex`, hidden
+  (404) from non-admins, and every page and action re-checks the admin role.
+- For admins the Menü drawer adds a `Verwaltung` link to the primary list
+  (the drawer account line is hidden from tablet up); `/konto` lists it under
+  `Weitere Aktionen`. The header bar is unchanged.

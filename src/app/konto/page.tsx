@@ -28,12 +28,14 @@ export default async function Page({
     searchParams,
     createClient(),
   ]);
-  const [{ data: profile }, registrations] = await Promise.all([
-    supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
-    createSupabaseRegistrations(supabase)
-      .listForUser(user.id)
-      .catch(() => []),
-  ]);
+  const [{ data: profile }, registrations, { data: isAdmin }] =
+    await Promise.all([
+      supabase.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+      createSupabaseRegistrations(supabase)
+        .listForUser(user.id)
+        .catch(() => []),
+      supabase.rpc('is_admin'),
+    ]);
 
   return (
     <PageShell
@@ -114,6 +116,13 @@ export default async function Page({
 
       <h2 className="govuk-heading-m">Weitere Aktionen</h2>
       <ul className="govuk-list">
+        {isAdmin === true && (
+          <li>
+            <Link className="govuk-link" href="/admin">
+              Verwaltung
+            </Link>
+          </li>
+        )}
         <li>
           {/* Route handler (file download), not a page */}
           <a className="govuk-link" href="/konto/daten" download>

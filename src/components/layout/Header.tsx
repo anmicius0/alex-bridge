@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { useAccountUser } from '@hooks/useAccountUser';
+import { useAccountUser, useIsAdmin } from '@hooks/useAccountUser';
 
 const links = [
   { name: 'Startseite', path: '/' },
@@ -35,7 +35,11 @@ const courses = [
 export function Header() {
   const pathname = usePathname();
   const { user } = useAccountUser();
+  const isAdmin = useIsAdmin(user?.id);
   const [openPathname, setOpenPathname] = useState<string | null>(null);
+  const navLinks = isAdmin
+    ? [...links, { name: 'Verwaltung', path: '/admin' }]
+    : links;
   const isOpen = openPathname === pathname;
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -155,11 +159,11 @@ export function Header() {
                 className="app-nav-header__list app-nav-header__list--primary"
                 style={
                   {
-                    '--app-nav-rows': Math.ceil(links.length / 2),
+                    '--app-nav-rows': Math.ceil(navLinks.length / 2),
                   } as React.CSSProperties
                 }
               >
-                {links.map((link) => {
+                {navLinks.map((link) => {
                   const active = isActive(link.path);
                   return (
                     <li className="app-nav-header__list-item" key={link.path}>
